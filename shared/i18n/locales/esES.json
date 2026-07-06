@@ -1,0 +1,216 @@
+{
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "create": "Crear",
+    "update": "Actualizar",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "export": "Exportar",
+    "import": "Importar",
+    "loading": "Cargando...",
+    "error": "Error",
+    "success": "Éxito",
+    "warning": "Advertencia",
+    "info": "Información",
+    "close": "Cerrar",
+    "open": "Abrir",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "finish": "Finalizar",
+    "retry": "Reintentar"
+  },
+  "navigation": {
+    "dashboard": "Panel de Control",
+    "projects": "Proyectos",
+    "templates": "Plantillas",
+    "modules": "Módulos",
+    "settings": "Configuración",
+    "profile": "Perfil",
+    "logout": "Cerrar Sesión",
+    "home": "Inicio",
+    "help": "Ayuda",
+    "documentation": "Documentación"
+  },
+  "projects": {
+    "title": "Proyectos",
+    "create": "Nuevo Proyecto",
+    "edit": "Editar Proyecto",
+    "delete": "Eliminar Proyecto",
+    "clone": "Clonar Proyecto",
+    "deploy": "Desplegar",
+    "build": "Construir",
+    "settings": "Configuración del Proyecto",
+    "overview": "Resumen",
+    "files": "Archivos",
+    "logs": "Registros",
+    "performance": "Rendimiento",
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "error": "Error",
+      "building": "Construyendo",
+      "deploying": "Desplegando"
+    }
+  },
+  "templates": {
+    "title": "Plantillas de Proyecto",
+    "create": "Crear Plantilla",
+    "edit": "Editar Plantilla",
+    "delete": "Eliminar Plantilla",
+    "category": "Categoría",
+    "complexity": "Complejidad",
+    "technologies": "Tecnologías",
+    "estimated_time": "Tiempo Estimado",
+    "team_size": "Tamaño del Equipo",
+    "view_details": "Ver Detalles",
+    "start_project": "Iniciar Proyecto"
+  },
+  "modules": {
+    "title": "Módulos Reutilizables",
+    "install": "Instalar Módulo",
+    "uninstall": "Desinstalar Módulo",
+    "configure": "Configurar Módulo",
+    "dependencies": "Dependencias",
+    "version": "Versión",
+    "author": "Autor",
+    "license": "Licencia",
+    "changelog": "Historial de Cambios",
+    "documentation": "Documentación",
+    "issues": "Problemas",
+    "pull_requests": "Solicitudes de Pull"
+  },
+  "development": {
+    "title": "Entorno de Desarrollo",
+    "setup": "Configurar Entorno",
+    "build": "Construir",
+    "test": "Probar",
+    "lint": "Verificar Código",
+    "format": "Formatear Código",
+    "debug": "Depurar",
+    "profile": "Perfilizar",
+    "optimize": "Optimizar",
+    "bundle": "Empaquetar"
+  },
+  "deployment": {
+    "title": "Despliegue e Infraestructura",
+    "environments": {
+      "development": "Desarrollo",
+      "staging": "Preproducción",
+      "production": "Producción"
+    },
+    "services": "Servicios",
+    "containers": "Contenedores",
+    "orchestration": "Orquestación",
+    "monitoring": "Monitoreo",
+    "logs": "Registros",
+    "metrics": "Métricas",
+    "alerts": "Alertas"
+  },
+  "settings": {
+    "title": "Configuración",
+    "general": "General",
+    "appearance": "Apariencia",
+    "language": "Idioma",
+    "theme": "Tema",
+    "notifications": "Notificaciones",
+    "security": "Seguridad",
+    "privacy": "Privacidad",
+    "data": "Datos",
+    "export": "Exportar Datos",
+    "import": "Importar Datos"
+  },
+  "appearance": {
+    "title": "Configuración de Apariencia",
+    "theme": {
+      "title": "Tema",
+      "auto": "Automático",
+      "light": "Claro",
+      "dark": "Oscuro",
+      "system": "Sistema"
+    },
+    "font": {
+      "title": "Fuente",
+      "size": "Tamaño de Fuente",
+      "family": "Familia de Fuente"
+    },
+    "layout": {
+      "title": "Diseño",
+      "sidebar": "Barra Lateral",
+      "navigation": "Navegación",
+      "spacing": "Espaciado"
+    },
+    "colors": {
+      "title": "Colores",
+      "primary": "Primario",
+      "secondary": "Secundario",
+      "accent": "Destacado",
+      "background": "Fondo",
+      "text": "Texto"
+    }
+  },
+  "errors": {
+    "not_found": "No Encontrado",
+    "unauthorized": "No Autorizado",
+    "forbidden": "Prohibido",
+    "server_error": "Error del Servidor",
+    "network_error": "Error de Red",
+    "validation_error": "Error de Validación",
+    "unknown_error": "Error Desconocido"
+  },
+  "messages": {
+    "welcome": "¡Bienvenido al Hub de Proyectos de IA!",
+    "project_created": "¡Proyecto creado exitosamente!",
+    "project_updated": "¡Proyecto actualizado exitosamente!",
+    "project_deleted": "¡Proyecto eliminado exitosamente!",
+    "module_installed": "¡Módulo instalado exitosamente!",
+    "module_uninstalled": "¡Módulo desinstalado exitosamente!",
+    "settings_saved": "¡Configuración guardada exitosamente!",
+    "network_error": "Error de conexión. Verifique su internet.",
+    "loading": "Cargando...",
+    "saving": "Guardando...",
+    "deleting": "Eliminando...",
+    "deploying": "Desplegando..."
+  },
+  "platform": {
+    "windows": {
+      "title": "Windows",
+      "version": "Versión",
+      "edition": "Edición",
+      "architecture": "Arquitectura",
+      "path": "Ruta de Instalación"
+    },
+    "debian": {
+      "title": "Debian",
+      "version": "Versión",
+      "distribution": "Distribución",
+      "architecture": "Arquitectura",
+      "package_manager": "Gestor de Paquetes"
+    },
+    "ubuntu": {
+      "title": "Ubuntu",
+      "version": "Versión",
+      "architecture": "Arquitectura",
+      "desktop": "Entorno de Escritorio",
+      "path": "Ruta de Instalación"
+    }
+  },
+  "features": {
+    "dark_mode": "Modo Oscuro",
+    "light_mode": "Modo Claro",
+    "system_theme": "Tema del Sistema",
+    "multi_platform": "Multiplataforma",
+    "responsive_design": "Diseño Responsivo",
+    "offline_support": "Soporte Offline",
+    "real_time_sync": "Sincronización en Tiempo Real",
+    "collaborative": "Colaborativo",
+    "version_control": "Control de Versiones",
+    "ai_assistant": "Asistente de IA",
+    "automation": "Automatización",
+    "analytics": "Análisis de Datos",
+    "security": "Seguridad"
+  }
+}

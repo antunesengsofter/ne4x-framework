@@ -1,0 +1,216 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "update": "Update",
+    "search": "Search",
+    "filter": "Filter",
+    "export": "Export",
+    "import": "Import",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "warning": "Warning",
+    "info": "Information",
+    "close": "Close",
+    "open": "Open",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "finish": "Finish",
+    "retry": "Retry"
+  },
+  "navigation": {
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "templates": "Templates",
+    "modules": "Modules",
+    "settings": "Settings",
+    "profile": "Profile",
+    "logout": "Logout",
+    "home": "Home",
+    "help": "Help",
+    "documentation": "Documentation"
+  },
+  "projects": {
+    "title": "Projects",
+    "create": "New Project",
+    "edit": "Edit Project",
+    "delete": "Delete Project",
+    "clone": "Clone Project",
+    "deploy": "Deploy",
+    "build": "Build",
+    "settings": "Project Settings",
+    "overview": "Overview",
+    "files": "Files",
+    "logs": "Logs",
+    "performance": "Performance",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "error": "Error",
+      "building": "Building",
+      "deploying": "Deploying"
+    }
+  },
+  "templates": {
+    "title": "Project Templates",
+    "create": "Create Template",
+    "edit": "Edit Template",
+    "delete": "Delete Template",
+    "category": "Category",
+    "complexity": "Complexity",
+    "technologies": "Technologies",
+    "estimated_time": "Estimated Time",
+    "team_size": "Team Size",
+    "view_details": "View Details",
+    "start_project": "Start Project"
+  },
+  "modules": {
+    "title": "Reusable Modules",
+    "install": "Install Module",
+    "uninstall": "Uninstall Module",
+    "configure": "Configure Module",
+    "dependencies": "Dependencies",
+    "version": "Version",
+    "author": "Author",
+    "license": "License",
+    "changelog": "Changelog",
+    "documentation": "Documentation",
+    "issues": "Issues",
+    "pull_requests": "Pull Requests"
+  },
+  "development": {
+    "title": "Development Environment",
+    "setup": "Setup Environment",
+    "build": "Build",
+    "test": "Test",
+    "lint": "Lint Code",
+    "format": "Format Code",
+    "debug": "Debug",
+    "profile": "Profile",
+    "optimize": "Optimize",
+    "bundle": "Bundle"
+  },
+  "deployment": {
+    "title": "Deployment & Infrastructure",
+    "environments": {
+      "development": "Development",
+      "staging": "Staging",
+      "production": "Production"
+    },
+    "services": "Services",
+    "containers": "Containers",
+    "orchestration": "Orchestration",
+    "monitoring": "Monitoring",
+    "logs": "Logs",
+    "metrics": "Metrics",
+    "alerts": "Alerts"
+  },
+  "settings": {
+    "title": "Settings",
+    "general": "General",
+    "appearance": "Appearance",
+    "language": "Language",
+    "theme": "Theme",
+    "notifications": "Notifications",
+    "security": "Security",
+    "privacy": "Privacy",
+    "data": "Data",
+    "export": "Export Data",
+    "import": "Import Data"
+  },
+  "appearance": {
+    "title": "Appearance Settings",
+    "theme": {
+      "title": "Theme",
+      "auto": "Auto",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "font": {
+      "title": "Font",
+      "size": "Font Size",
+      "family": "Font Family"
+    },
+    "layout": {
+      "title": "Layout",
+      "sidebar": "Sidebar",
+      "navigation": "Navigation",
+      "spacing": "Spacing"
+    },
+    "colors": {
+      "title": "Colors",
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "accent": "Accent",
+      "background": "Background",
+      "text": "Text"
+    }
+  },
+  "errors": {
+    "not_found": "Not Found",
+    "unauthorized": "Unauthorized",
+    "forbidden": "Forbidden",
+    "server_error": "Server Error",
+    "network_error": "Network Error",
+    "validation_error": "Validation Error",
+    "unknown_error": "Unknown Error"
+  },
+  "messages": {
+    "welcome": "Welcome to the AI Projects Hub!",
+    "project_created": "Project created successfully!",
+    "project_updated": "Project updated successfully!",
+    "project_deleted": "Project deleted successfully!",
+    "module_installed": "Module installed successfully!",
+    "module_uninstalled": "Module uninstalled successfully!",
+    "settings_saved": "Settings saved successfully!",
+    "network_error": "Connection error. Check your internet.",
+    "loading": "Loading...",
+    "saving": "Saving...",
+    "deleting": "Deleting...",
+    "deploying": "Deploying..."
+  },
+  "platform": {
+    "windows": {
+      "title": "Windows",
+      "version": "Version",
+      "edition": "Edition",
+      "architecture": "Architecture",
+      "path": "Installation Path"
+    },
+    "debian": {
+      "title": "Debian",
+      "version": "Version",
+      "distribution": "Distribution",
+      "architecture": "Architecture",
+      "package_manager": "Package Manager"
+    },
+    "ubuntu": {
+      "title": "Ubuntu",
+      "version": "Version",
+      "architecture": "Architecture",
+      "desktop": "Desktop Environment",
+      "path": "Installation Path"
+    }
+  },
+  "features": {
+    "dark_mode": "Dark Mode",
+    "light_mode": "Light Mode",
+    "system_theme": "System Theme",
+    "multi_platform": "Multi Platform",
+    "responsive_design": "Responsive Design",
+    "offline_support": "Offline Support",
+    "real_time_sync": "Real Time Sync",
+    "collaborative": "Collaborative",
+    "version_control": "Version Control",
+    "ai_assistant": "AI Assistant",
+    "automation": "Automation",
+    "analytics": "Analytics",
+    "security": "Security"
+  }
+}
