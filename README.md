@@ -1,6 +1,6 @@
 # Projetos de IA
 
-Repositório de projetos de inteligência artificial e desenvolvimento full-stack.
+Hub centralizado para projetos de Inteligência Artificial utilizando diversas ferramentas e plataformas.
 
 ## Stack Tecnológica
 

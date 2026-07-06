@@ -1,0 +1,8 @@
+# Ignorar configurações locais específicas ou segredos
+.disabled/
+.env
+*.log
+secrets.yaml
+*.tmp
+*.db
+*.sqlite
