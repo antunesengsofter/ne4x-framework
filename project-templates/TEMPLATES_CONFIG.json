@@ -1,0 +1,369 @@
+{
+  "version": "1.0.0",
+  "name": "Project Templates Catalog",
+  "description": "Catálogo de templates baseado em projetos mapeados",
+  "templates": {
+    "small-projects": {
+      "business": {
+        "scheduling": {
+          "name": "Scheduling System",
+          "description": "Sistema de agendamento e marcação de compromissos",
+          "technologies": ["Node.js", "Vue.js", "PostgreSQL"],
+          "complexity": "baixa",
+          "development_time": "1-2 semanas",
+          "ideal_for": "MVPs, pequenos negócios",
+          "based_on": "agenda-pro",
+          "features": [
+            "Agendamento de compromissos",
+            "Gestão de calendários",
+            "Notificações",
+            "Disponibilidade"
+          ]
+        }
+      },
+      "communication": {
+        "social-media": {
+          "name": "Social Media Manager",
+          "description": "Gerenciador de redes sociais",
+          "technologies": ["React", "Node.js", "MongoDB"],
+          "complexity": "baixa",
+          "development_time": "2-3 semanas",
+          "ideal_for": "Marketing digital",
+          "based_on": "stackposts",
+          "features": [
+            "Agendamento de posts",
+            "Métricas",
+            "Multi-contas"
+          ]
+        },
+        "whatsapp-basic": {
+          "name": "WhatsApp Basic",
+          "description": "Atendimento básico via WhatsApp",
+          "technologies": ["Node.js", "WhatsApp API"],
+          "complexity": "baixa",
+          "development_time": "2-3 semanas",
+          "ideal_for": "Pequenos negócios",
+          "based_on": "whaticket-free",
+          "features": [
+            "Atendimento simple",
+            "Mensagens pré-definidas",
+            "Básicas"
+          ]
+        }
+      },
+      "ai-tools": {
+        "chatbot-basic": {
+          "name": "Chatbot Basic",
+          "description": "Chatbot simples para sites",
+          "technologies": ["Python", "Flask", "OpenAI"],
+          "complexity": "baixa",
+          "development_time": "1-2 semanas",
+          "ideal_for": "Atendimento online",
+          "based_on": "typebot",
+          "features": [
+            "Respostas pré-definidas",
+            "Integração websites",
+            "Análise básica"
+          ]
+        }
+      }
+    },
+    "medium-projects": {
+      "business": {
+        "crm-light": {
+          "name": "CRM Light",
+          "description": "Sistema CRM para pequenas empresas",
+          "technologies": ["Vue.js", "Node.js", "PostgreSQL"],
+          "complexity": "média",
+          "development_time": "1-2 meses",
+          "ideal_for": "Equipes de vendas",
+          "based_on": ["wacrm", "crm-v2"],
+          "features": [
+            "Gestão de clientes",
+            "Pipeline de vendas",
+            "Relatórios básicos",
+            "Contatos"
+          ]
+        },
+        "inventory-management": {
+          "name": "Inventory Management",
+          "description": "Sistema de gestão de estoque",
+          "technologies": ["React", "Node.js", "MySQL"],
+          "complexity": "média",
+          "development_time": "2-3 meses",
+          "ideal_for": "Varejo e atacado",
+          "based_on": ["contabil"],
+          "features": [
+            "Controle de estoque",
+            "Fornecedores",
+            "Pedidos",
+            "Relatórios"
+          ]
+        }
+      },
+      "communication": {
+        "whatsapp-business": {
+          "name": "WhatsApp Business SaaS",
+          "description": "Plataforma completa para WhatsApp com automação",
+          "technologies": ["Next.js", "TypeScript", "PostgreSQL", "Drizzle ORM"],
+          "complexity": "média",
+          "development_time": "3-4 meses",
+          "ideal_for": "Agências e grandes empresas",
+          "based_on": "whats-saas-main",
+          "features": [
+            "Flow builder visual",
+            "Campanhas em massa",
+            "Integração com IA",
+            "Multi-tenant",
+            "Relatórios avançados"
+          ]
+        },
+        "helpdesk": {
+          "name": "Helpdesk System",
+          "description": "Sistema de atendimento multicanal",
+          "technologies": ["Vue.js", "Node.js", "MongoDB"],
+          "complexity": "média",
+          "development_time": "2-3 meses",
+          "ideal_for": "Suporte ao cliente",
+          "based_on": ["chatwoot"],
+          "features": [
+            "Múltiplos canais",
+            "Tickets",
+            "Conhecimento base",
+            "SLA"
+          ]
+        }
+      },
+      "ai-tools": {
+        "ai-agent": {
+          "name": "AI Agent Framework",
+          "description": "Framework para agentes inteligentes auto-melhoráveis",
+          "technologies": ["Python", "FastAPI", "ChromaDB", "LangChain"],
+          "complexity": "média",
+          "development_time": "2-3 meses",
+          "ideal_for": "Automação inteligente",
+          "based_on": "hermes-agent-main",
+          "features": [
+            "Memória contínua",
+            "Skills dinâmicas",
+            "Multi-LLM support",
+            "Interface múltipla",
+            "Aprendizado automático"
+          ]
+        },
+        "content-generator": {
+          "name": "Content Generator AI",
+          "description": "Gerador de conteúdo com IA",
+          "technologies": ["Next.js", "Python", "OpenAI", "LangChain"],
+          "complexity": "média",
+          "development_time": "2-3 meses",
+          "ideal_for": "Marketing e criação de conteúdo",
+          "based_on": ["langchain"],
+          "features": [
+            "Geração de texto",
+            "Blog posts",
+            "Redes sociais",
+            "SEO optimization"
+          ]
+        }
+      },
+      "productivity": {
+        "hrm-basic": {
+          "name": "HRM Basic",
+          "description": "Sistema básico de gestão de RH",
+          "technologies": ["Vue.js", "Node.js", "PostgreSQL"],
+          "complexity": "média",
+          "development_time": "2-3 meses",
+          "ideal_for": "Pequenos departamentos",
+          "based_on": "hrmsaas",
+          "features": [
+            "Folha de pagamento",
+            "Afastamentos",
+            "Recrutamento",
+            "Performance"
+          ]
+        }
+      }
+    },
+    "large-projects": {
+      "business": {
+        "crm-saas": {
+          "name": "CRM SaaS Enterprise",
+          "description": "Plataforma CRM completa para grandes empresas",
+          "technologies": ["Vue.js 3", "Python FastAPI", "PostgreSQL", "Redis", "Elasticsearch"],
+          "complexity": "alta",
+          "development_time": "6-12 meses",
+          "ideal_for": "Empresas grandes",
+          "based_on": ["perfex", "wacrm", "crm"],
+          "features": [
+            "Multi-tenant",
+            "Pipeline avançado",
+            "Automação de marketing",
+            "Analytics completo",
+            "Múltiplos canais",
+            "Mobile app",
+            "IA integrada",
+            "API REST"
+          ]
+        },
+        "erp-core": {
+          "name": "ERP Core System",
+          "description": "Sistema ERP completo para gestão empresarial",
+          "technologies": ["Java", "Spring Boot", "PostgreSQL", "React"],
+          "complexity": "alta",
+          "development_time": "8-12 meses",
+          "ideal_for": "Indústrias e grandes corporações",
+          "based_on": ["erp-t2ti", "erp"],
+          "features": [
+            "Financeiro",
+            "Estoque",
+            "Vendas",
+            "Compras",
+            "Produção",
+            "Recursos Humanos",
+            "Relatórios gerenciais"
+          ]
+        },
+        "accounting-saas": {
+          "name": "Accounting SaaS",
+          "description": "Sistema contábil SaaS completo",
+          "technologies": ["Vue.js", "Node.js", "PostgreSQL", "NodeRed"],
+          "complexity": "alta",
+          "development_time": "6-9 meses",
+          "ideal_for": "Contadores e escritórios",
+          "based_on": ["accountgosaas", "perfex"],
+          "features": [
+            "Lançamentos contábeis",
+            "Demonstrações financeiras",
+            "Fiscal",
+            "Impostos",
+            "Integração com bancos"
+          ]
+        }
+      },
+      "communication": {
+        "whatsapp-enterprise": {
+          "name": "WhatsApp Enterprise SaaS",
+          "description": "Plataforma enterprise para WhatsApp",
+          "technologies": ["Next.js", "TypeScript", "PostgreSQL", "Kubernetes"],
+          "complexity": "alta",
+          "development_time": "6-9 meses",
+          "ideal_for": "Grandes empresas e provedores",
+          "based_on": ["whats-saas-main", "whatsjet-saas"],
+          "features": [
+            "Multi-tenant avançado",
+            "API WhatsApp Business",
+            "Automação avançada",
+            "Analytics em tempo real",
+            "SLA e monitoramento",
+            "White-label",
+            "Integrações CRM"
+          ]
+        },
+        "omnichannel-platform": {
+          "name": "Omnichannel Platform",
+          "description": "Plataforma multicanal para comunicação",
+          "technologies": ["Next.js", "Node.js", "RabbitMQ", "PostgreSQL"],
+          "complexity": "alta",
+          "development_time": "8-12 meses",
+          "ideal_for": "Call centers e atendimento",
+          "based_on": ["n8n", "chatwoot"],
+          "features": [
+            "WhatsApp",
+            "Telegram",
+            "Facebook",
+            "Instagram",
+            "Email",
+            "SMS",
+            "Voz"
+          ]
+        }
+      },
+      "ai-tools": {
+        "ai-orchestrator": {
+          "name": "AI Orchestrator",
+          "description": "Sistema de orquestração de agentes AI",
+          "technologies": ["Python", "Kubernetes", "Redis", "MongoDB"],
+          "complexity": "alta",
+          "development_time": "6-9 meses",
+          "ideal_for": "Automação complexa",
+          "based_on": ["crewai", "ai_agent/evo-nexus-main"],
+          "features": [
+            "Multi-agent coordination",
+            "Distributed execution",
+            "Fault tolerance",
+            "Scalability",
+            "Real-time monitoring",
+            "Auto-scaling"
+          ]
+        },
+        "ml-platform": {
+          "name": "Machine Learning Platform",
+          "description": "Plataforma completa para ML/AI",
+          "technologies": ["Python", "TensorFlow", "Kubernetes", "MLflow"],
+          "complexity": "alta",
+          "development_time": "9-12 meses",
+          "ideal_for": "Data science teams",
+          "based_on": ["langchain", "openclaw"],
+          "features": [
+            "Model registry",
+            "Experiment tracking",
+            "MLOps",
+            "AutoML",
+            "Monitoring",
+            "Deployment"
+          ]
+        }
+      },
+      "ecommerce": {
+        "ecommerce-saas": {
+          "name": "E-commerce SaaS",
+          "description": "Plataforma e-commerce SaaS",
+          "technologies": ["Next.js", "Node.js", "PostgreSQL", "Stripe"],
+          "complexity": "alta",
+          "development_time": "6-9 meses",
+          "ideal_for": "Lojas online",
+          "based_on": ["whats-store-saas"],
+          "features": [
+            "Catálogo de produtos",
+            "Carrinho",
+            "Pagamentos",
+            "Pedidos",
+            "Relatórios",
+            "Lojas multi-vendedor"
+          ]
+        }
+      }
+    }
+  },
+  "recommended_combinations": {
+    "startup_package": ["crm-light", "whatsapp-basic", "scheduling"],
+    "small_business": ["crm-saas", "whatsapp-business", "hrm-basic"],
+    "enterprise_package": ["crm-enterprise", "whatsapp-enterprise", "erp-core", "ai-orchestrator"],
+    "ai_company": ["ai-agent", "content-generator", "ml-platform"]
+  },
+  "technologies_used": {
+    "frontend": ["Vue.js", "React", "Next.js", "TypeScript"],
+    "backend": ["Node.js", "Python", "Java", "PHP"],
+    "database": ["PostgreSQL", "MySQL", "MongoDB", "Redis"],
+    "ai": ["OpenAI", "LangChain", "ChromaDB", "TensorFlow"],
+    "deployment": ["Docker", "Kubernetes", "Vercel", "AWS"]
+  },
+  "development_guidelines": {
+    "small_projects": {
+      "team_size": "1-2 developers",
+      "budget": "R$ 5.000 - R$ 20.000",
+      "timeline": "1-3 months"
+    },
+    "medium_projects": {
+      "team_size": "3-5 developers",
+      "budget": "R$ 20.000 - R$ 100.000",
+      "timeline": "3-6 months"
+    },
+    "large_projects": {
+      "team_size": "5-10+ developers",
+      "budget": "R$ 100.000+",
+      "timeline": "6-12+ months"
+    }
+  }
+}
