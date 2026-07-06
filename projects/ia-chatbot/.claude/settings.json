@@ -1,0 +1,11 @@
+{
+  "model": "claude-sonnet-5",
+  "hooks": {
+    "before_save": "npm run lint",
+    "after_commit": "npm run test"
+  },
+  "memory": {
+    "enabled": true,
+    "path": "../memory"
+  }
+}

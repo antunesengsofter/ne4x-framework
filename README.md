@@ -1,6 +1,6 @@
-# Projetos de IA
+# Projetos IA Hub 🚀
 
-Hub centralizado para projetos de Inteligência Artificial utilizando diversas ferramentas e plataformas.
+Hub profissional para desenvolvimento de projetos de IA com múltiplas stacks tecnológicas integradas.
 
 ## Stack Tecnológica
 
