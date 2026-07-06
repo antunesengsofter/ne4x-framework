@@ -1,0 +1,198 @@
+{
+  "main": {
+    "id": "fb11a40132c5b737",
+    "type": "split",
+    "children": [
+      {
+        "id": "21ba234fe5a10726",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "7a82ed672b68e854",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "loki-mode/references/agent-types.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "agent-types"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "d0a9fda7738f754f",
+    "type": "split",
+    "children": [
+      {
+        "id": "17751edb8af431c3",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0f6a74a0bc4d4dab",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Explorador de arquivos"
+            }
+          },
+          {
+            "id": "27d6a9873115bd82",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "flutter",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Procurar"
+            }
+          },
+          {
+            "id": "69b9c4b008b5290d",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Marcadores"
+            }
+          }
+        ],
+        "currentTab": 1
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "4248a59d72837c3c",
+    "type": "split",
+    "children": [
+      {
+        "id": "c66e4400a932fc56",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "1070a979e9ce7896",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "loki-mode/references/agent-types.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Links inversos para agent-types"
+            }
+          },
+          {
+            "id": "f9cce000a9781326",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "loki-mode/references/agent-types.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Links de saída para agent-types"
+            }
+          },
+          {
+            "id": "09266e24fc8882e7",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Etiquetas"
+            }
+          },
+          {
+            "id": "bf77e854c15744e5",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Todas as propriedades"
+            }
+          },
+          {
+            "id": "2713742e34ecd8ff",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "loki-mode/references/agent-types.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Sumário de agent-types"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Abrir a troca rápida": false,
+      "graph:Abrir visualização em gráfico": false,
+      "canvas:Criar novo canvas": false,
+      "daily-notes:Abrir a nota de hoje": false,
+      "templates:Inserir modelo": false,
+      "command-palette:Abrir paleta de comandos": false,
+      "bases:Criar nova base": false
+    }
+  },
+  "active": "7a82ed672b68e854",
+  "lastOpenFiles": [
+    "docs/users/bundles.md",
+    "ai-dev-jobs-mcp/SKILL.md",
+    "agent-framework-azure-ai-py/SKILL.md",
+    "007/references/incident-playbooks.md",
+    "007/references/api-security-patterns.md",
+    "007/references/ai-agent-security.md",
+    "1password/SKILL.md",
+    "00-andruia-consultant/SKILL.md"
+  ]
+}

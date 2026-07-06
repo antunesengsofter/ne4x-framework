@@ -1,0 +1,118 @@
+{
+  "version": "1.0.0",
+  "project": "Projetos IA Hub",
+  "skills": {
+    "ai-development": {
+      "name": "AI Agent Development",
+      "path": ".claude/skills/ai-agent-development",
+      "description": "Workflow para desenvolvimento de agentes IA",
+      "used_for": ["python-api", "all-projects"]
+    },
+    "ai-toolkit": {
+      "name": "AI Engineering Toolkit",
+      "path": ".claude/skills/ai-engineering-toolkit",
+      "description": "Ferramentas de engenharia de IA",
+      "used_for": ["python-api", "go-service", "all-projects"]
+    },
+    "api-design": {
+      "name": "API Design Principles",
+      "path": ".claude/skills/api-design-principles",
+      "description": "Princípios de design de APIs",
+      "used_for": ["python-api", "go-service", "vue-web"]
+    },
+    "testing": {
+      "name": "Unit Test Generation",
+      "path": ".claude/skills/unit-testing-test-generate",
+      "description": "Geração de testes unitários",
+      "used_for": ["python-api", "go-service", "vue-web", "flutter-mobile"]
+    },
+    "landing-page": {
+      "name": "Landing Page Generator",
+      "path": ".claude/skills/landing-page-generator",
+      "description": "Gerador de landing pages",
+      "used_for": ["vue-web", "cli-tool"]
+    },
+    "flutter-expert": {
+      "name": "Flutter Expert",
+      "path": ".claude/skills/flutter-expert",
+      "description": "Desenvolvimento Flutter avançado",
+      "used_for": ["flutter-mobile"]
+    },
+    "app-builder": {
+      "name": "App Builder",
+      "path": ".claude/skills/app-builder",
+      "description": "Construtor de aplicativos",
+      "used_for": ["flutter-mobile", "vue-web"]
+    },
+    "backend-architect": {
+      "name": "Backend Architect",
+      "path": ".claude/skills/backend-architect",
+      "description": "Arquitetura backend",
+      "used_for": ["python-api", "go-service"]
+    },
+    "ui-ux": {
+      "name": "UI/UX Pro Max",
+      "path": ".claude/skills/ui-ux-pro-max",
+      "description": "Design de UI/UX profissional",
+      "used_for": ["vue-web", "flutter-mobile"]
+    },
+    "frontend-design": {
+      "name": "Frontend Design",
+      "path": ".claude/skills/frontend-design",
+      "description": "Design frontend",
+      "used_for": ["vue-web", "cli-tool"]
+    },
+    "devops-deploy": {
+      "name": "DevOps Deploy",
+      "path": ".claude/skills/devops-deploy",
+      "description": "Deploy com DevOps",
+      "used_for": ["python-api", "go-service", "all-projects"]
+    },
+    "git-workflows": {
+      "name": "Git Advanced Workflows",
+      "path": ".claude/skills/git-advanced-workflows",
+      "description": "Workflows Git avançados",
+      "used_for": ["all-projects"]
+    }
+  },
+  "agents": {
+    "orchestrator": {
+      "name": "Agent Orchestrator",
+      "path": ".claude/agents/agent-orchestrator",
+      "description": "Orquestrador de agentes",
+      "used_for": ["all-projects"]
+    },
+    "manager": {
+      "name": "Agent Manager",
+      "path": ".claude/agents/agent-manager-skill",
+      "description": "Gerente de agentes",
+      "used_for": ["all-projects"]
+    },
+    "browser": {
+      "name": "Agent Browser",
+      "path": ".claude/agents/agent-browser",
+      "description": "Agente navegador",
+      "used_for": ["python-api", "cli-tool"]
+    }
+  },
+  "bundles": {
+    "full-stack": {
+      "name": "Full Stack Development",
+      "skills": ["ai-development", "api-design", "testing", "backend-architect", "frontend-design"],
+      "agents": ["orchestrator", "manager"],
+      "description": "Para desenvolvimento full-stack completo"
+    },
+    "mobile-development": {
+      "name": "Mobile Development",
+      "skills": ["flutter-expert", "app-builder", "testing", "ui-ux"],
+      "agents": ["manager"],
+      "description": "Para desenvolvimento mobile"
+    },
+    "backend-development": {
+      "name": "Backend Development",
+      "skills": ["ai-toolkit", "api-design", "testing", "backend-architect", "devops-deploy"],
+      "agents": ["orchestrator"],
+      "description": "Para desenvolvimento backend"
+    }
+  }
+}
