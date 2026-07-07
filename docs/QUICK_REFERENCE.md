@@ -1,7 +1,6 @@
-# Guia Rápido de Referência
-# Para Desenvolvedores Junior
+# Quick Reference Guide 🚀
 
-Este guia contém os comandos e informações mais importantes para começar rápido.
+Guia rápido de comandos e referências essenciais para o Projetos IA Hub.
 
 ## 🚀 Começando Rápido
 

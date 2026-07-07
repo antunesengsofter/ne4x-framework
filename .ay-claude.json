@@ -3,7 +3,7 @@
   "name": "Projetos IA Hub",
   "description": "Hub centralizado para projetos de IA com múltiplas stacks tecnológicas",
   "author": "Antunes",
-  "repository": "https://github.com/antunes/projetos-ia",
+  "repository": "https://github.com/antunesengsofter/projetos-ia",
   "license": "MIT",
   "templates": {
     "python-fastapi": {
