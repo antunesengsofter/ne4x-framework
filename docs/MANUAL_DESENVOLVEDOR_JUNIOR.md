@@ -104,45 +104,61 @@ cp .env.example .env
 | cli-tool | Node.js | Ferramentas de linha de comando | ⭐ |
 
 #### 3.2 Criar seu Primeiro Projeto
-```bash
-# Template mais recomendado para iniciantes
-ay-claude template create python-fastapi meu-primeiro-projeto
 
-# Ou use o script de inicialização
+Você pode criar um novo projeto a partir de qualquer template usando a CLI nativa do hub:
+
+```bash
+# Método 1: Usando a CLI do Hub diretamente
+node index.js create python-fastapi meu-primeiro-projeto
+
+# Método 2: Usando o script PowerShell (Windows)
+.\scripts\init-project.ps1 -Template python-fastapi -ProjectName meu-primeiro-projeto
+
+# Método 3: Usando o script Bash (Linux/macOS)
 ./scripts/init-project.sh python-fastapi meu-primeiro-projeto
 ```
 
 ## 🛠️ Seu Primeiro Projeto (Python FastAPI)
 
 ### Estrutura do Projeto
+
+Ao criar o projeto, você verá esta estrutura limpa e funcional:
 ```
 meu-primeiro-projeto/
 ├── src/
-│   ├── api/          # Arquivos da API
-│   ├── services/     # Lógica de negócio
-│   ├── models/       # Modelos de dados
-│   └── ai/           # Funcionalidades de IA
-├── tests/            # Testes
-├── alembic/          # Banco de dados
-└── requirements.txt  # Dependências
+│   ├── config.py     # Configuração de variáveis com Pydantic
+│   ├── models/       # Configuração e base de Banco de Dados
+│   │   ├── base.py
+│   │   └── __init__.py
+│   └── routes/       # Rotas e controladores da API
+│       ├── api.py
+│       └── __init__.py
+├── tests/            # Testes automatizados com pytest
+│   ├── test_main.py
+│   └── __init__.py
+├── Dockerfile        # Configuração para rodar em container Docker
+├── requirements.txt  # Lista de dependências Python
+├── .env.example      # Exemplo de configurações de ambiente
+└── README.md         # Documentação de uso do template
 ```
 
 ### Rodar o Projeto
 ```bash
-# Entrar na pasta do projeto
-cd meu-primeiro-projeto
+# Entrar na pasta do projeto criado
+cd projects/meu-primeiro-projeto
 
 # Instalar dependências
 pip install -r requirements.txt
 
-# Rodar o servidor
-python -m uvicorn src.main:app --reload
+# Rodar o servidor FastAPI localmente
+python main.py
 ```
 
 ### Verificar se Funcionou
 1. Abra o navegador
 2. Acesse `http://localhost:8000`
-3. Você deve ver a página da API FastAPI
+3. Você deve ver a resposta JSON: `{"mensagem": "Bem-vindo ao template Python FastAPI + AI..."}`
+4. Acesse `http://localhost:8000/docs` para ver a documentação interativa (Swagger) do seu template!
 
 ## 📚 Como Usar as Skills e Agents
 

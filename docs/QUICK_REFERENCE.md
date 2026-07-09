@@ -12,126 +12,78 @@ cd projetos-ia
 
 ### 2. Configurar Ambiente
 ```bash
-# Instalar plugins do Claude Code
-claude plugin install skill-creator@claude-plugins-official
-claude plugin install superpowers@claude-plugins-official
-
 # Copiar arquivo de ambiente
 cp .env.example .env
+
+# Instalar dependências da CLI do hub
+npm install
+
+# Linkar globalmente para poder usar 'projetos-ia' de qualquer lugar (opcional)
+npm link
 ```
 
 ### 3. Criar Primeiro Projeto
 ```bash
-# Template Python (recomendado para iniciantes)
-ay-claude template create python-fastapi meu-projeto
+# Usando a CLI nativa do Hub
+projetos-ia create python-fastapi meu-projeto
 
-# Template Vue.js (para frontend)
-ay-claude template create vue-web minha-app-web
+# Ou usando script de inicialização do Windows (PowerShell)
+.\scripts\init-project.ps1 -Template go-grpc -ProjectName meu-servico-go
 
-# Template Flutter (para mobile)
-ay-claude template create flutter-mobile meu-app-mobile
+# Ou usando o script Linux/macOS (Bash)
+./scripts/init-project.sh vue-web minha-app-web
 ```
 
-## 📋 Templates Disponíveis
+## 📋 CLI do Hub (`projetos-ia`)
 
-| Template | Comando | Tecnologias | Ideal para |
-|----------|---------|-------------|------------|
-| Python FastAPI | `python-fastapi` | Python, FastAPI, AI | APIs com IA |
-| Go gRPC | `go-grpc` | Go, gRPC, Docker | Serviços rápidos |
-| Vue.js | `vue-web` | Vue 3, TypeScript | Websites |
-| Flutter | `flutter-mobile` | Flutter, Dart | Apps mobile |
-| CLI Tool | `cli-tool` | Node.js, React Ink | Ferramentas CLI |
-
-## 🔧 Comandos Essenciais
-
-### Git
-```bash
-# Verificar status
-git status
-
-# Adicionar arquivos
-git add .
-
-# Commitar mudanças
-git commit -m "feat: descrição da alteração"
-
-# Enviar para GitHub
-git push origin main
-```
-
-### Claude Code
-```bash
-# Listar plugins
-claude plugin list
-
-# Autenticar
-claude login
-
-# Status
-claude whoami
-```
-
-### AY CLI
-```bash
-# Listar templates
-ay-claude template list
-
-# Instalar template
-ay-claude template create <template> <nome>
-
-# Listar pacotes instalados
-ay-claude list
-
-# Buscar pacotes
-ay-claude search "react"
-```
-
-### Skills e Agents
-```bash
-# Listar skills instaladas
-./scripts/manage-skills.sh list
-
-# Carregar bundle
-./scripts/manage-skills.sh bundle full-stack
-
-# Usar skill diretamente
-@api-design-principles
-
-# Usar agente
-@agent-orchestrator
-```
+| Comando | Atalho | O que faz? |
+|---------|--------|------------|
+| `projetos-ia list` | `ls` | Lista todos os templates de stack e os bundles definidos |
+| `projetos-ia create <temp> <nome>` | `new` | Cria um novo projeto copiando o esqueleto e gerando o `.env` |
+| `projetos-ia status` | `st` | Exibe estatísticas do hub e lista os projetos ativos e suas stacks |
+| `projetos-ia info <temp>` | - | Mostra a documentação detalhada (README) de um template |
+| `projetos-ia help` | `-h`, `--help` | Exibe a tela de ajuda com instruções |
 
 ## 🚀 Rodar Projetos
 
 ### Python FastAPI
 ```bash
-cd meu-projeto
+cd projects/meu-projeto
 pip install -r requirements.txt
-python -m uvicorn src.main:app --reload
-# Acessar: http://localhost:8000
+python main.py
+# Acessar: http://localhost:8000 (Docs em http://localhost:8000/docs)
 ```
 
 ### Vue.js
 ```bash
-cd minha-app-web
+cd projects/minha-app-web
 npm install
 npm run dev
-# Acessar: http://localhost:5173
+# Acessar: http://localhost:3000
 ```
 
 ### Flutter
 ```bash
-cd meu-app-mobile
+cd projects/meu-app-mobile
 flutter pub get
 flutter run
 # Emulador ou dispositivo físico
 ```
 
-### Go
+### Go (gRPC)
 ```bash
-cd meu-servico-go
+cd projects/meu-servico-go
 go mod tidy
-go run cmd/server/main.go
+go run main.go
+# Porta padrão gRPC: 50051
+```
+
+### CLI Tool (TypeScript)
+```bash
+cd projects/minha-cli
+npm install
+npm run build
+npm start
 ```
 
 ## 🛠️ Skills Úteis

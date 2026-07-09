@@ -35,232 +35,134 @@ Este guia técnico detalha cada componente, tecnologia e padrão usado no Hub de
 
 ### 1. **Python FastAPI Stack**
 
-#### 1.1 Estrutura de Projeto
+#### 1.1 Estrutura do Esqueleto do Template
 ```
-projects/python-api-nome/
+templates/python-fastapi/
 ├── src/
-│   ├── api/                 # FastAPI endpoints
-│   │   ├── v1/
-│   │   │   ├── users.py     # Endpoints de usuários
-│   │   │   ├── auth.py      # Autenticação
-│   │   │   └── ai.py        # Features de IA
-│   │   └── __init__.py      # Routers
-│   ├── services/            # Business logic
-│   │   ├── user_service.py  # Lógica de usuários
-│   │   ├── auth_service.py  # Lógica de autenticação
-│   │   └── ai_service.py    # Lógica de IA
-│   ├── models/              # SQLAlchemy models
-│   │   ├── __init__.py
-│   │   ├── base.py          # Base model
-│   │   ├── user.py          # User model
-│   │   └── database.py      # DB connection
-│   ├── ai/                  # IA components
-│   │   ├── __init__.py
-│   │   ├── chat.py          # Chat completion
-│   │   └── embeddings.py    # Vector embeddings
-│   ├── config/              # Configuration
-│   │   ├── __init__.py
-│   │   ├── settings.py      # App settings
-│   │   └── database.py      # DB config
-│   └── main.py              # FastAPI app
-├── alembic/                 # Database migrations
-├── tests/                   # Pytest tests
-├── requirements/            # Dependencies
-│   ├── dev.txt              # Dev dependencies
-│   └── prod.txt             # Production dependencies
-├── docker/                  # Docker files
-└── .env.example             # Environment variables
+│   ├── config.py            # Definição e parser de settings via Pydantic
+│   ├── routes/              # Módulo de rotas da API
+│   │   ├── api.py           # Endpoints CRUD de exemplo
+│   │   └── __init__.py
+│   └── models/              # Modelos e dependência do DB
+│       ├── base.py          # Engine SQLAlchemy, SessionLocal e get_db
+│       └── __init__.py
+├── tests/                   # Módulo de testes unitários
+│   ├── test_main.py         # Testes de integração usando TestClient
+│   └── __init__.py
+├── Dockerfile               # Build multi-stage otimizado
+├── main.py                  # Ponto de entrada e inicializador do uvicorn
+├── requirements.txt         # Dependências do projeto
+└── .env.example             # Configurações padrão de desenvolvimento
 ```
 
 #### 1.2 Tecnologias Usadas
 
 **Core Frameworks:**
-- **FastAPI**: API framework moderno com auto-documentação
+- **FastAPI**: API framework moderno com auto-documentação (Swagger)
 - **SQLAlchemy 2.0**: ORM para banco de dados
-- **Alembic**: Migrations de banco de dados
-- **Pydantic**: Validação de dados
-
-**AI/ML:**
-- **LangChain**: Framework para aplicações LLM
-- **OpenAI SDK**: Client para OpenAI API
-- ** sentence-transformers**: Embeddings
-- **Redis**: Cache e session storage
-
-**DevOps:**
-- **Docker**: Containerização
-- **Poetry**: Gerenciamento de dependências
-- **Black**: Code formatter
-- **isort**: Import organizer
-- **mypy**: Type checker
-
-#### 1.3 Exemplo de Código
-```python
-# src/models/user.py
-from sqlalchemy import Column, Integer, String
-from sqlalchemy.ext.declarative import declarative_base
-from pydantic import BaseModel
-
-Base = declarative_base()
-
-class User(Base):
-    __tablename__ = "users"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    username = Column(String, unique=True, index=True)
-    email = Column(String, unique=True, index=True)
-    hashed_password = Column(String)
-
-class UserCreate(BaseModel):
-    username: str
-    email: str
-    password: str
-
-# src/api/v1/users.py
-from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
-from ..models.user import User, UserCreate
-from ..services.user_service import create_user
-
-router = APIRouter()
-
-@router.post("/", response_model=User)
-def create_user_endpoint(user: UserCreate, db: Session = Depends(get_db)):
-    return create_user(db=db, user=user)
+- **Pydantic / Pydantic Settings**: Validação de schemas e settings
+- **Uvicorn**: Servidor ASGI de alta performance
+- **Pytest**: Framework de testes e asserções
+- **HTTPX**: Cliente HTTP para testes de rotas a#### 2.1 Estrutura do Esqueleto do Template
 ```
-
-### 2. **Go gRPC Stack**
-
-#### 2.1 Estrutura de Projeto
-```
-projects/go-service-nome/
+templates/go-grpc/
 ├── cmd/
-│   ├── server/
-│   │   └── main.go          # Servidor gRPC
-│   └── cli/
-│       └── main.go          # CLI tool
+│   └── server/
+│       └── main.go          # Servidor gRPC bootstrapped
 ├── internal/
-│   ├── config/             # Configuration
-│   ├── grpc/               # gRPC services
-│   ├── handlers/           # Request handlers
-│   ├── docker/             # Docker SDK integration
-│   ├── mtls/               # mTLS handling
-│   └── server/             # Server logic
-├── pkg/
-│   ├── proto/              # Generated protobuf
-│   ├── utils/              # Utilities
-│   ├── client/             # gRPC client
-│   └── models/             # Data models
-├── api/
-│   └── proto/              # Proto definitions
-├── deployments/
-│   ├── docker/             # Docker files
-│   └── k8s/               # Kubernetes manifests
-└── test/                   # Test files
+│   ├── config/
+│   │   └── config.go        # Gerenciador de configs locais
+│   └── server/
+│       └── server.go        # Inicialização do gRPC server
+├── proto/
+│   └── service.proto        # Definição do serviço base gRPC (protobuf)
+├── Dockerfile               # Build multi-stage otimizado
+├── main.go                  # Entrypoint principal na raiz
+├── go.mod                   # Configuração de módulo Go
+└── .env.example             # Variáveis de ambiente locais
 ```
 
 #### 2.2 Tecnologias Usadas
 
 **Core Frameworks:**
-- **gRPC**: High-performance RPC framework
-- **Protocol Buffers**: Serialization
-- **Cobra CLI**: Command-line applications
-
-**Infrastructure:**
-- **Docker SDK**: Container management
-- **Consul**: Service discovery
-- **gRPC mTLS**: Security layer
-- **Prometheus**: Metrics
-
-**Development:**
-- **Go modules**: Dependency management
-- **golangci-lint**: Code linting
-- **go test**: Testing framework
+- **gRPC**: Framework de comunicação RPC de alto desempenho
+- **Protocol Buffers v3**: Linguagem de serialização estruturada de schemas
+- **Go 1.21**: Linguagem de programação estática e rápida
 
 ### 3. **Vue.js Frontend Stack**
 
-#### 3.1 Estrutura de Projeto
+#### 3.1 Estrutura do Esqueleto do Template
 ```
-projects/vue-web-nome/
+templates/vue-web/
 ├── src/
-│   ├── components/          # Vue components
-│   │   ├── ui/             # UI components
-│   │   │   ├── Button.vue  # Button component
-│   │   │   └── Input.vue   # Input component
-│   │   ├── layout/         # Layout components
-│   │   │   └── Header.vue  # Header
-│   │   └── feature/       # Feature components
-│   │       └── LoginForm.vue # Login form
-│   ├── composables/        # Vue 3 composables
-│   │   ├── useAuth.js      # Auth composable
-│   │   └── useApi.js       # API composable
-│   ├── stores/             # Pinia stores
-│   │   ├── authStore.js    # Authentication store
-│   │   └── userStore.js    # User store
-│   ├── services/           # API services
-│   │   ├── api.js          # Axios client
-│   │   └── auth.js         # Auth service
-│   ├── types/              # TypeScript types
-│   │   ├── user.ts         # User types
-│   │   └── api.ts          # API types
-│   ├── locales/            # vue-i18n
-│   │   ├── pt.json         # Portuguese
-│   │   └── en.json         # English
-│   ├── plugins/            # Vite plugins
-│   ├── utils/              # Utilities
-│   └── assets/             # Static assets
-├── tests/                  # Vitest tests
-├── public/                 # Public assets
-└── index.html             # HTML entry
+│   ├── components/          # Componentes visuais reutilizáveis (HelloWorld.vue)
+│   ├── router/              # Configuração de roteamento (Vue Router)
+│   │   └── index.ts
+│   ├── stores/              # Stores de estado global (Pinia - counter.ts)
+│   ├── views/               # Views e páginas principais (HomeView, AboutView)
+│   ├── assets/              # Estilos e CSS global (main.css)
+│   └── main.ts              # Inicialização do app Vue, Pinia e Vue Router
+├── index.html               # SPA entrypoint html
+├── env.d.ts                 # Declarações de variáveis locais
+├── vite.config.ts           # Bundler e configurações do Vite
+├── tsconfig.json            # Configurações gerais do TypeScript
+├── tsconfig.app.json        # Configurações TypeScript da aplicação
+├── tsconfig.node.json       # Configurações TypeScript do node (Vite)
+└── package.json             # Scripts de dev, build, lint e dependências
 ```
 
 #### 3.2 Tecnologias Usadas
 
-**Core Framework:**
-- **Vue 3**: Progressive JavaScript framework
-- **Composition API**: Vue 3 API
-- **TypeScript**: Type safety
-- **Vite**: Build tool
-
-**State Management:**
-- **Pinia**: State management library
-
-**UI/UX:**
-- **Tailwind CSS v4**: Utility-first CSS
-- **Headless UI**: Unstyled accessible components
-- **Radix Vue**: Headless UI primitives
-
-**Routing:**
-- **Vue Router**: Official router
+**Core Frameworks:**
+- **Vue.js 3**: Framework progressivo e reativo (Composition API)
+- **TypeScript**: Tipagem estática para todo o frontend
+- **Vite**: Bundler rápido e HMR para desenvolvimento
+- **Pinia**: Gerenciamento de estado global centralizado
+- **Vue Router**: Sistema de rotas e navegação SPA
 
 ### 4. **Flutter Mobile Stack**
 
-#### 4.1 Estrutura de Projeto
+#### 4.1 Estrutura do Esqueleto do Template
 ```
-projects/flutter-mobile-nome/
+templates/flutter-mobile/
 ├── lib/
-│   ├── models/             # Data models
-│   │   ├── user.dart       # User model
-│   │   └── api.dart        # API models
-│   ├── services/           # API services
-│   │   ├── api_service.dart # HTTP client
-│   │   └── auth_service.dart # Auth service
-│   ├── widgets/            # Custom widgets
-│   │   ├── custom_button.dart
-│   │   └── loading_indicator.dart
-│   ├── providers/          # Riverpod providers
-│   │   ├── auth_provider.dart
-│   │   └── user_provider.dart
-│   ├── utils/              # Utilities
-│   │   ├── extensions.dart
-│   │   └── constants.dart
-│   ├── l10n/               # Localization
-│   │   ├── app_en.arb
-│   │   └── app_pt.arb
-│   ├── themes/             # App themes
-│   ├── routing/            # Navigation
-│   └── main.dart           # App entry
-├── test/                  # Tests
-├── android/               # Android specific
+│   ├── models/              # Modelos de dados estruturados (project.dart)
+│   ├── services/            # Clientes de comunicação HTTP (api_service.dart)
+│   ├── widgets/             # Componentes visuais desacoplados (app_card.dart)
+│   ├── providers/           # Gerenciadores de estado Riverpod (project_provider.dart)
+│   ├── screens/             # Telas e layouts visuais (home_screen.dart)
+│   └── main.dart            # Inicialização geral do app
+└── pubspec.yaml             # Manifesto de dependências Flutter
+```
+
+#### 4.2 Tecnologias Usadas
+
+**Core Frameworks:**
+- **Flutter & Dart**: SDK multiplataforma para UI nativa rápida
+- **Riverpod**: Gerenciador de estado moderno e reativo
+- **HTTP**: Comunicação com APIs rest de backend
+
+### 5. **CLI/TUI Stack**
+
+#### 5.1 Estrutura do Esqueleto do Template
+```
+templates/cli-tool/
+├── src/
+│   ├── commands/            # Módulos de comandos individuais (help, version)
+│   ├── utils/               # Loggers e formatadores (logger, colors)
+│   └── index.ts             # Processador de comandos principal
+├── bin/
+│   └── cli.js               # Script bin executável de entrada
+├── tsconfig.json            # Configuração do TypeScript para Node
+└── package.json             # Dependências e scripts de compilação
+```
+
+#### 5.2 Tecnologias Usadas
+
+**Core Frameworks:**
+- **Node.js**: Runtime Javascript
+- **TypeScript**: Tipagem estática no Node.js
+- **ANSI Escape Codes**: Formatação colorida em terminal puro├── android/               # Android specific
 ├── ios/                   # iOS specific
 ├── assets/                # Assets
 └── pubspec.yaml           # Dependencies

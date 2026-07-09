@@ -158,17 +158,12 @@ winget install OpenCode.OpenCode
 # https://opencode.com
 ```
 
-## 🚀 Clonar e Configurar o Hub
-
 ### 1. Clonar Repositório
 
 ```bash
 # Clonar o hub
 git clone https://github.com/antunesengsofter/projetos-ia.git
 cd projetos-ia
-
-# Verificar branch
-git checkout main
 ```
 
 ### 2. Configurar Variáveis de Ambiente
@@ -176,51 +171,35 @@ git checkout main
 ```bash
 # Copiar arquivo de exemplo
 cp .env.example .env
-
-# Editar o arquivo .env
-# Use um editor de texto como VSCode
-code .env
 ```
 
-Adicione suas chaves de API:
+Edite o arquivo `.env` adicionando suas chaves de API:
 ```env
 # Chave da API do Claude
 ANTHROPIC_API_KEY=sua_chave_claude_aqui
 
 # Chave da API do Gemini (opcional)
 GEMINI_API_KEY=sua_chave_gemini_aqui
-
-# Outras configurações
-NODE_ENV=development
-PORT=3000
 ```
 
-### 3. Instalar Dependências do Hub
+### 3. Instalar Dependências do Hub e Linkar CLI
 
 ```bash
-# Instalar dependências do hub
+# Instalar dependências da CLI central
 npm install
 
-# Instalar skills via AY CLI
-./scripts/manage-skills.sh install-all
-
-# Ou instalar manualmente
-ay-claude skill install ai-agent-development
-ay-claude skill install api-design-principles
-ay-claude skill install frontend-design
+# Linkar globalmente no sistema para expor o comando 'projetos-ia' (opcional)
+npm link
 ```
 
 ### 4. Verificar Instalação
 
 ```bash
-# Rodar teste básico
-npm test
+# Testar a CLI do Hub nativa
+projetos-ia list
 
-# Verificar scripts disponíveis
-ls scripts/
-
-# Testar AY CLI
-ay-claude template list
+# Ou rodar via Node diretamente
+node index.js list
 ```
 
 ## 🛠️ Configuração por Stack

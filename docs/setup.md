@@ -89,18 +89,22 @@ git add .
 git commit -m "feat: initial setup"
 ```
 
-### 2. Criar Template
+### 2. Criar Novo Projeto a partir de um Template
+Você pode usar a CLI nativa do Hub para criar novos projetos com estrutura de código completa e funcional:
 ```bash
-# Estrutura básica
-mkdir -p projects/meu-projeto-ia/src
-mkdir -p projects/meu-projeto-ia/tests
-mkdir -p projects/meu-projeto-ia/docs
+# Listar templates de stacks disponíveis
+projetos-ia list
+
+# Criar projeto usando o esqueleto Python FastAPI
+projetos-ia create python-fastapi meu-projeto-ia
+
+# Ou usar a CLI via Node diretamente na pasta raiz
+node index.js create vue-web minha-app-web
 ```
 
-### 3. Configurar Claude Code
+### 3. Configurar Claude Code no Projeto Gerado
 ```bash
-# Criar arquivo .claude/settings.json
-cat > .claude/settings.json << EOF
+# Na pasta do projeto criado, verifique as configurações em .claude/settings.json
 {
   "model": "claude-sonnet-5",
   "hooks": {
@@ -108,7 +112,6 @@ cat > .claude/settings.json << EOF
     "after_commit": "npm run test"
   }
 }
-EOF
 ```
 
 ## 📋 Checklist de Setup
