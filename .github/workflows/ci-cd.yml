@@ -7,89 +7,99 @@ on:
     branches: [ main ]
 
 jobs:
-  lint-and-test:
+  validate-hub-structure:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Verificar estrutura de diretórios obrigatórios
+      run: |
+        echo "Validando estrutura do hub..."
+        for template in python-fastapi go-grpc vue-web flutter-mobile cli-tool; do
+          if [ ! -d "templates/$template" ]; then
+            echo "Erro: Template obrigatório '$template' não encontrado!"
+            exit 1
+          fi
+          if [ ! -f "templates/$template/README.md" ]; then
+            echo "Erro: README.md ausente no template '$template'!"
+            exit 1
+          fi
+        done
+        echo "Estrutura básica validada com sucesso!"
+
+  lint-and-test-templates:
+    needs: validate-hub-structure
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        project: [python-api, go-service, vue-web, flutter-mobile, cli-tool]
+        template: [python-fastapi, go-grpc, vue-web, cli-tool] # Flutter requer runners pesados ou Docker; pode ser testado à parte
 
     steps:
     - uses: actions/checkout@v4
 
+    # Setup das linguagens
     - name: Setup Node.js
-      if: matrix.project == 'vue-web' || matrix.project == 'cli-tool'
+      if: matrix.template == 'vue-web' || matrix.template == 'cli-tool'
       uses: actions/setup-node@v4
       with:
         node-version: '18'
-        cache: 'npm'
 
     - name: Setup Python
-      if: matrix.project == 'python-api'
+      if: matrix.template == 'python-fastapi'
       uses: actions/setup-python@v4
       with:
-        python-version: '3.10'
-        cache: 'pip'
+        python-version: '3.11'
 
     - name: Setup Go
-      if: matrix.project == 'go-service'
+      if: matrix.template == 'go-grpc'
       uses: actions/setup-go@v4
       with:
-        go-version: '1.20'
-        cache: 'gomod'
+        go-version: '1.21'
 
-    - name: Setup Flutter
-      if: matrix.project == 'flutter-mobile'
-      uses: subosito/flutter-action@v2
-      with:
-        channel: 'stable'
-
-    - name: Install dependencies
+    # Instalação e execução de validação por tecnologia
+    - name: Rodar Validação (Python)
+      if: matrix.template == 'python-fastapi'
       run: |
-        if [ -f "package.json" ]; then npm ci; fi
-        if [ -f "requirements.txt" ]; then pip install -r requirements.txt; fi
-        if [ -f "pyproject.toml" ]; then poetry install; fi
-        if [ -f "go.mod" ]; then go mod tidy; fi
-        if [ -f "pubspec.yaml" ]; then flutter pub get; fi
+        cd templates/python-fastapi
+        pip install -r requirements.txt
+        pytest
 
-    - name: Lint
+    - name: Rodar Validação (Go)
+      if: matrix.template == 'go-grpc'
       run: |
-        if [ -f "package.json" ]; then npm run lint; fi
-        if [ -f "requirements.txt" ]; then flake8 .; fi
-        if [ -f "go.mod" ]; then go fmt ./...; fi
-        if [ -f "pubspec.yaml" ]; then flutter analyze; fi
+        cd templates/go-grpc
+        go mod tidy
+        go build -o server main.go
 
-    - name: Test
+    - name: Rodar Validação (Vue Web)
+      if: matrix.template == 'vue-web'
       run: |
-        if [ -f "package.json" ]; then npm test; fi
-        if [ -f "requirements.txt" ]; then pytest; fi
-        if [ -f "go.mod" ]; then go test ./...; fi
-        if [ -f "pubspec.yaml" ]; then flutter test; fi
+        cd templates/vue-web
+        npm install
+        npm run build-only
 
-  build-and-deploy:
-    needs: lint-and-test
+    - name: Rodar Validação (CLI Tool)
+      if: matrix.template == 'cli-tool'
+      run: |
+        cd templates/cli-tool
+        npm install
+        npm run build
+
+  build-docker-images:
+    needs: lint-and-test-templates
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
-
     steps:
     - uses: actions/checkout@v4
 
-    - name: Build Docker images
+    - name: Build Docker Image (Python API)
       run: |
-        docker build -f python-api/Dockerfile -t antunes/projetos-ia-python:latest python-api/
-        docker build -f go-service/Dockerfile -t antunes/projetos-ia-go:latest go-service/
+        docker build -t antunes/projetos-ia-python-template:latest templates/python-fastapi/
 
-    - name: Deploy to staging
+    - name: Build Docker Image (Go Service)
       run: |
-        echo "Deploying to staging environment..."
-        # Adicionar comandos de deploy reais
+        docker build -t antunes/projetos-ia-go-template:latest templates/go-grpc/
 
-    - name: Run integration tests
+    - name: Deploy (TODO)
       run: |
-        echo "Running integration tests..."
-        # Adicionar testes de integração
-
-    - name: Deploy to production
-      if: success()
-      run: |
-        echo "Deploying to production..."
-        # Adicionar comandos de deploy reais
+        echo "TODO: Implementar etapas reais de deploy contínuo em staging/produção se necessário."

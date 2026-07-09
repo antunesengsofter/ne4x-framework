@@ -39,10 +39,17 @@ Para entender como funciona:
 
 ### Tecnologias
 - **Python FastAPI**: APIs com IA integrada
-- **Go gRPC**: Serviços高性能
+- **Go gRPC**: Serviços de alto desempenho
 - **Vue.js 3**: Frontend reativo
 - **Flutter**: Mobile nativo
 - **Node.js CLI**: Ferramentas de linha de comando
+
+## 📁 Diferença entre Templates
+
+O Hub organiza seus templates em duas categorias distintas para otimizar o reaproveitamento:
+
+- **`templates/` (Stack Templates):** São esqueletos tecnológicos puros e mínimos (Python FastAPI, Go gRPC, Vue.js, Flutter, CLI). Servem como base de infraestrutura e arquitetura de código de cada tecnologia.
+- **`project-templates/` (Project Templates):** São projetos completos mapeados por domínio funcional ou de negócios (CRM Light, Atendimento WhatsApp, ERP Core, Chatbot com Banco Vetorial). Eles são construídos em cima das stacks contidas na pasta `templates/` e organizados por tamanho do projeto (Small, Medium, Large).
 
 ### IA e Automação
 - **Claude Code**: Desenvolvimento assistido

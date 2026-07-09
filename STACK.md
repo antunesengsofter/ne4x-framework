@@ -139,7 +139,7 @@ npm run dev / python -m uvicorn / flutter run
 
 ## 📊 Monitoramento e Logs
 
-- **Centralizado**: Todos os logs em um地方
+- **Centralizado**: Todos os logs em um local centralizado
 - **Tracing**: Distributed tracing entre serviços
 - **Metrics**: Prometheus + Grafana
 - **AI Analytics**: Insights de uso

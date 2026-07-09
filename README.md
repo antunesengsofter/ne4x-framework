@@ -10,7 +10,7 @@ O **Projetos IA Hub** é uma plataforma completa que integra múltiplas stacks t
 
 ### Sistema de Templates
 - **Python FastAPI + AI** - APIs com IA integrada e machine learning
-- **Go gRPC + Docker** - Serviços高性能 com containerização
+- **Go gRPC + Docker** - Serviços de alto desempenho com containerização
 - **Vue.js 3 + TypeScript** - Frontend reativo e tipado
 - **Flutter + Mobile** - Aplicativos nativos cross-platform
 - **CLI/TUI Tool** - Ferramentas de linha de comando com interface
@@ -275,78 +275,8 @@ ay-claude skill install git-advanced-workflows
 
 ## 📄 Licença
 
-ISC - Ver arquivo LICENSE para detalhes
+MIT - Ver arquivo [LICENSE](./LICENSE) para detalhes
 
 ---
 
 *"Sua base profissional para projetos de IA está pronta! 🚀"*
-
-## Estrutura do Projeto
-
-```
-projetos-ia/
-├── .opencode/          # Configuração do opencode
-├── index.js            # Ponto de entrada principal
-├── package.json        # Configurações do projeto
-├── README.md           # Esta documentação
-└── .gitignore          # Arquivos ignorados pelo Git
-```
-
-## Como Usar
-
-### Preparar Ambiente
-```bash
-# Clonar o repositório
-git clone https://github.com/antunesengsofter/projetos-ia.git
-cd projetos-ia
-
-# Instalar dependências (se necessário)
-npm install
-```
-
-### Executar Projeto
-```bash
-# Modo produção
-npm start
-
-# Modo desenvolvimento (com hot reload)
-npm run dev
-```
-
-### Usar Opencode
-```bash
-# No diretório do projeto
-opencode
-```
-
-## Comandos Úteis Git
-
-```bash
-# Ver status do repositório
-git status
-
-# Criar nova branch
-git checkout -b feature/nome-da-feature
-
-# Salvar alterações
-git add .
-git commit -m "feat: descrição da alteração"
-
-# Enviar para GitHub
-git push origin feature/nome-da-feature
-
-# Buscar atualizações
-git pull origin main
-```
-
-## Contribuição
-
-1. Fork o projeto
-2. Crie uma branch (`git checkout -b feature/nova-feature`)
-3. Commit suas alterações (`git commit -m 'feat: adicionar nova feature'`)
-4. Push para a branch (`git push origin feature/nova-feature`)
-5. Abra um Pull Request
-
-## Licença
-
-ISC

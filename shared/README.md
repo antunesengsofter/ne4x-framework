@@ -8,13 +8,13 @@ Este diretório contém código, tipos e configurações compartilhados entre to
 shared/
 ├── types/              # Tipos TypeScript/Dart compartilhados
 ├── utils/              # Utilitários comuns
-├── configs/            # Configurações compartilhadas
+├── config/             # Configurações compartilhadas
 └── docs/               # Documentação compartilhada
 ```
 
 ## 🔄 Como Usar
 
-### 1. Nosse TypeScript/Dart
+### 1. Tipos TypeScript/Dart
 
 ```typescript
 // Em qualquer projeto

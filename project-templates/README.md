@@ -100,7 +100,7 @@ ay-claude template create whatsapp-business meu-whatsapp-app
 
 ### Backend
 - **Node.js/Express**: JavaScript server-side
-- **Python/FastAPI**: APIs高性能
+- **Python/FastAPI**: APIs de alto desempenho
 - **Java/Spring Boot**: Enterprise Java
 - **PHP**: Desenvolvimento web
 

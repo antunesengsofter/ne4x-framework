@@ -17,7 +17,7 @@
     },
     "go-grpc": {
       "name": "Go gRPC + Docker",
-      "description": "Serviços gRPC高性能 com Go e Docker SDK",
+      "description": "Serviços gRPC de alto desempenho com Go e Docker SDK",
       "path": "templates/go-grpc",
       "stack": ["go", "grpc", "docker"],
       "commands": [

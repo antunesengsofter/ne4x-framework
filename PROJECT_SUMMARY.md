@@ -8,7 +8,7 @@ Seu hub de projetos de IA foi transformado em uma plataforma profissional e modu
 
 #### 🚀 Sistema de Templates Profissionais
 - **Python FastAPI + AI** - APIs com IA integrada e machine learning
-- **Go gRPC + Docker** - Serviços高性能 com containerização
+- **Go gRPC + Docker** - Serviços de alto desempenho com containerização
 - **Vue.js 3 + TypeScript** - Frontend reativo e tipado
 - **Flutter + Mobile** - Aplicativos nativos cross-platform
 - **CLI/TUI Tool** - Ferramentas de linha de comando com interface
