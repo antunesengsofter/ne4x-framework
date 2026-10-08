@@ -1,27 +1,39 @@
-# Project Context: ne4x-system
+# Contexto do Workspace — ne4x-framework
 
-Este arquivo registra o estado do projeto, marcos alcançados, pendências e a trilha de desenvolvimento sob o olhar dos agentes de IA e desenvolvedores.
-
----
-
-## 1. Estado do Desenvolvimento
-
-- **Fase Atual:** Fase 2 — Data Layer e Autenticação (Avançado) & Integração do Módulo de IA.
-- **Backend Core Status:** Funcionando localmente com FastAPI + SQLite (`ne4x_system.db`).
-- **Autenticação & RBAC:** Implementados e testados por meio do SQLAlchemy com controle JWT e verificação de privilégios.
-- **Módulo de IA:** Roteadores criados para persistência de agentes, sessões e mensagens de chat. Supervisor Agent implementado como simulação lógica em `ne4x_core/modules/ai/agents/supervisor.py`.
+Este documento é a **Fonte Única de Verdade (Single Source of Truth - SSOT)** sobre o estado técnico, decisões arquiteturais e roadmap do **ne4x-framework**.
 
 ---
 
-## 2. Componentes e Estrutura Instalada
+## 📌 1. Visão Geral do Projeto
 
-- **Workspace Local de IA:** Criado sob `.gemini/config/` para versionamento de skills, agentes, regras de desenvolvimento e contexto.
-- **Skills Globais e Locais:** Sincronizadas do Hermes Agent e do OpenClaw para fins de desenvolvimento do motor de IA.
+- **Nome:** `ne4x-framework`
+- **Objetivo:** Ecossistema de desenvolvimento em PHP moderno (PHP 8.3+) modular, desacoplado, ultraleve e de alta performance, projetado para suportar desde microserviços e APIs até aplicações completas (SaaS, ERP, CRM).
+- **Ambiente Local de Execução:** Windows rodando sob ambiente gerenciado pelo **Laravel Herd** com suporte a versões modernas de PHP (8.3, 8.4 e 8.5).
 
 ---
 
-## 3. Próximos Passos (Pendências do Core)
+## 📂 2. Estrutura e Ativos do Workspace
 
-1. **Refinamento do Motor do Supervisor:** Substituir a lógica simulada do supervisor em `supervisor.py` por chamadas dinâmicas aos modelos configurados no banco de dados.
-2. **Integração Completa de Filas (Celery + Redis):** Estabilizar o processamento de tarefas em background por meio do Celery.
-3. **Frontend TUI:** Ajustar a interface visual do terminal de teste baseando-se no Ink React se o módulo de console do CLI for expandido.
+- **[`.gemini/`](file:///c:/Users/Antunes/Herd/ne4x-framework/.gemini/)**: Centro de governança, contendo agentes especialistas, regras de engenharia, habilidades sob demanda e este contexto vivo.
+- **[`.agents/skills.json`](file:///c:/Users/Antunes/Herd/ne4x-framework/.agents/skills.json)**: Ponte nativa de registro das habilidades locais para o motor do Google Antigravity.
+- **[`origem/`](file:///c:/Users/Antunes/Herd/ne4x-framework/origem/)**: Repositório de referências canônicas e estudos comparativos:
+  - `origem/linguagem/`: Fontes de referência de versões do PHP (8.3, 8.4, 8.5) e Perl.
+  - `origem/frameworks/`: Referências arquiteturais consagradas (Laravel, Symfony, CodeIgniter, Slim, CakePHP, Trongate, Yii, Zend).
+  - `origem/cms/`, `crm/`, `erp/`, `saas/`, `trader/`: Modelos conceituais de produtos de negócio.
+
+---
+
+## 🛠️ 3. Decisões Arquiteturais Vigentes (ADRs)
+
+1. **ADR-001 — Governança Antigravity:** Adoção de arquitetura em `.gemini/` com indexação nativa via `.agents/skills.json` e regras modulares (`coding_standards.md` e `antigravity_best_practices.md`).
+2. **ADR-002 — Tipagem e Padrões PSR:** Uso mandatório de `declare(strict_types=1);` e conformidade com PER-CS 2.0 / PSR-12, PSR-3 (Logs), PSR-4 (Autoload) e PSR-11 (Container).
+3. **ADR-003 — Zero Dependência Crítica em Runtime:** O núcleo do framework deve ser capaz de operar com baixíssima alocação de memória (< 3 MB por ciclo HTTP) e tempo de resolução constante O(1) em rotas estáticas.
+
+---
+
+## 🚀 4. Status Atual e Próximos Passos
+
+- [x] **Fase 1: Fundação Antigravity:** Configuração de governança, agentes, regras, skills e compatibilidade de workspace.
+- [ ] **Fase 2: Arquitetura do Kernel HTTP & Autoloader:** Implementação do ciclo de vida de requisição (`Requisicao`, `Resposta`, `Roteador`).
+- [ ] **Fase 3: Camada de Persistência PDO:** Implementação de `ConexaoBanco` e `RepositorioBase` com Prepared Statements estritos.
+- [ ] **Fase 4: Motor de Renderização & Views:** Implementação do compilador e sistema de templates.
