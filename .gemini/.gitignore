@@ -1,8 +1,4 @@
-# Ignorar configurações locais específicas ou segredos
-.disabled/
-.env
-*.log
-secrets.yaml
+# Antigravity temporary session files
 *.tmp
-*.db
-*.sqlite
+*.log
+.cache/
