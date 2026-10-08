@@ -1,0 +1,32 @@
+# ----------------------------------------------------------------------
+# Configuração do Servidor Web (LiteSpeed / Apache cPanel)
+# ----------------------------------------------------------------------
+
+# 1. Desabilitar listagem de diretórios
+Options -Indexes
+
+# 2. Impedir visualização de arquivos ocultos e sensíveis
+<FilesMatch "^\.(.*)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# 3. Cabeçalhos de Segurança Básicos
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# 4. Reescrita de URLs para o Ponto de Entrada (index.php)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /api_app/
+
+    # Ignorar arquivos e diretórios físicos existentes
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Encaminhar todas as outras requisições para o index.php
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
