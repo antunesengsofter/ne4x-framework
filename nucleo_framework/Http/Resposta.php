@@ -57,9 +57,9 @@ class Resposta
      */
     public function enviar(): void
     {
-        // Limpeza de quaisquer saídas ou warnings acidentais prévios
-        while (ob_get_level() > 0) {
-            ob_end_clean();
+        // Limpeza de saídas ou warnings acidentais prévios sem destruir o nível do buffer
+        if (ob_get_level() > 0) {
+            ob_clean();
         }
 
         if (!headers_sent()) {

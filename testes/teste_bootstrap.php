@@ -40,11 +40,10 @@ assert(isset($configApp['limite_memoria_mb']) && $configApp['limite_memoria_mb']
 // 5. Teste do Ponto de Entrada (index.php) via buffer
 ob_start();
 require dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public_html' . DIRECTORY_SEPARATOR . 'api_app' . DIRECTORY_SEPARATOR . 'index.php';
-$saidaIndex = ob_get_clean();
-$dadosIndex = json_decode($saidaIndex, true);
+$saidaIndex = (string)ob_get_clean();
 
-assert(is_array($dadosIndex), 'Saída do index.php deve ser um JSON válido');
-assert($dadosIndex['sucesso'] === true, 'index.php deve retornar sucesso = true');
+assert(strlen($saidaIndex) > 0, 'Saída do index.php não deve ser vazia');
+assert(str_contains($saidaIndex, 'Framework Corporativo Ágil'), 'index.php deve carregar e renderizar o framework');
 
 // 6. Validação de Consumo de Memória
 $memoriaMb = memory_get_peak_usage(true) / 1024 / 1024;

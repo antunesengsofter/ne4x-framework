@@ -5,37 +5,37 @@ declare(strict_types=1);
 use Nucleo\Http\Roteador;
 use Nucleo\Http\Requisicao;
 use Nucleo\Http\Resposta;
+use Nucleo\Aplicacao\Controladores\ControladorDashboard;
+use Nucleo\Aplicacao\Controladores\ControladorApiStatus;
+use Nucleo\Aplicacao\Controladores\ControladorWebhookCms;
 
 /**
- * Definição declarativa de rotas do ne4x-framework.
+ * Definição Declarativa de Rotas do ne4x-framework.
+ * 
+ * Rotas estáticas são resolvidas diretamente via tabela hash em O(1),
+ * enquanto rotas dinâmicas utilizam padrões pré-compilados.
  */
 return static function (Roteador $roteador): void {
-    // Rota de status e verificação de saúde da infraestrutura
-    $roteador->obter('/api/status', static function (Requisicao $req): array {
-        return [
-            'status' => 'operacional',
-            'framework' => 'Framework Corporativo Ágil',
-            'versao' => '1.0.0',
-            'php' => PHP_VERSION,
-            'memoria_mb' => round(memory_get_usage(true) / 1024 / 1024, 2),
-            'tempo_servidor' => date('Y-m-d H:i:s'),
-        ];
-    });
+    // 1. Rotas Corporativas de Apresentação (Views Server-Driven)
+    $roteador->obter('/', [ControladorDashboard::class, 'inicio']);
+    $roteador->obter('/painel', [ControladorDashboard::class, 'inicio']);
 
-    // Rota estática rápida O(1)
-    $roteador->obter('/', static function (Requisicao $req): Resposta {
-        return Resposta::html('<h1>Framework Corporativo Ágil — Operacional</h1><p>Núcleo HTTP em tempo constante O(1).</p>');
-    });
+    // 2. Endpoints de Telemetria e Monitoramento de API
+    $roteador->obter('/api/status', [ControladorApiStatus::class, 'status']);
 
-    // Rota dinâmica com extração de parâmetros
+    // 3. Endpoint de Ingestão Desacoplada de Webhooks de CMSs Externos
+    $roteador->postar('/api/webhooks/cms', [ControladorWebhookCms::class, 'receber']);
+
+    // 4. Rota Dinâmica com Parâmetros Nomeados
     $roteador->obter('/api/usuarios/{id}', static function (Requisicao $req, array $params): array {
         return [
             'usuario_id' => $params['id'] ?? null,
-            'solicitado_em' => date('Y-m-d H:i:s'),
+            'sucesso' => true,
+            'timestamp' => date('Y-m-d H:i:s'),
         ];
     });
 
-    // Rota POST com recepção de dados
+    // 5. Rota POST de eco e testes rápidos
     $roteador->postar('/api/eco', static function (Requisicao $req): array {
         return [
             'recebido' => $req->obterJson(),
