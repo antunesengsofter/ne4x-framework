@@ -1,0 +1,145 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Nucleo\Http;
+
+use Closure;
+use Nucleo\Comum\ExcecaoRotaNaoEncontrada;
+
+/**
+ * Roteador de Alta Performance do ne4x-framework.
+ * 
+ * Utiliza tabela hash para resolução direta O(1) de rotas estáticas
+ * e fallback para expressões regulares compiladas em rotas dinâmicas.
+ * Opera com ZERO uso de Reflection API para economizar ciclos de CPU.
+ */
+class Roteador
+{
+    /** @var array<string, array<string, callable|array>> */
+    private array $rotasEstaticas = [
+        'GET' => [],
+        'POST' => [],
+        'PUT' => [],
+        'DELETE' => [],
+        'PATCH' => [],
+    ];
+
+    /** @var array<string, array<int, array{padrao: string, nomesParametros: array<int, string>, acao: callable|array}>> */
+    private array $rotasDinamicas = [
+        'GET' => [],
+        'POST' => [],
+        'PUT' => [],
+        'DELETE' => [],
+        'PATCH' => [],
+    ];
+
+    /**
+     * Registra uma rota com método GET.
+     */
+    public function obter(string $caminho, callable|array $acao): self
+    {
+        return $this->adicionar('GET', $caminho, $acao);
+    }
+
+    /**
+     * Registra uma rota com método POST.
+     */
+    public function postar(string $caminho, callable|array $acao): self
+    {
+        return $this->adicionar('POST', $caminho, $acao);
+    }
+
+    /**
+     * Registra uma rota no roteador, segregando estáticas de dinâmicas.
+     */
+    public function adicionar(string $metodo, string $caminho, callable|array $acao): self
+    {
+        $metodo = strtoupper($metodo);
+        $caminho = '/' . trim($caminho, '/');
+        if ($caminho === '//') {
+            $caminho = '/';
+        }
+
+        // Se contém chaves {parametro}, é uma rota dinâmica
+        if (str_contains($caminho, '{')) {
+            $nomesParametros = [];
+            $padrao = preg_replace_callback('#\{([a-zA-Z0-9_]+)\}#', static function ($matches) use (&$nomesParametros) {
+                $nomesParametros[] = $matches[1];
+                return '([^/]+)';
+            }, $caminho);
+
+            $regexFinal = '#^' . $padrao . '$#u';
+
+            $this->rotasDinamicas[$metodo][] = [
+                'padrao' => $regexFinal,
+                'nomesParametros' => $nomesParametros,
+                'acao' => $acao,
+            ];
+        } else {
+            // Rota estática pura: inserção direta na tabela hash O(1)
+            $this->rotasEstaticas[$metodo][$caminho] = $acao;
+        }
+
+        return $this;
+    }
+
+    /**
+     * Despacha a requisição para a ação correspondente sem reflexão.
+     * 
+     * @throws ExcecaoRotaNaoEncontrada Quando a rota não existir
+     */
+    public function despachar(Requisicao $requisicao): Resposta
+    {
+        $metodo = $requisicao->metodo;
+        $caminho = $requisicao->caminho;
+
+        // 1. Resolução em Tempo Constante O(1) para Rotas Estáticas
+        if (isset($this->rotasEstaticas[$metodo][$caminho])) {
+            return $this->executarAcao($this->rotasEstaticas[$metodo][$caminho], $requisicao, []);
+        }
+
+        // 2. Resolução Dinâmica com Regex Compilada
+        if (!empty($this->rotasDinamicas[$metodo])) {
+            foreach ($this->rotasDinamicas[$metodo] as $rota) {
+                if (preg_match($rota['padrao'], $caminho, $correspondencias)) {
+                    array_shift($correspondencias); // Remove match global
+                    $parametros = [];
+                    foreach ($rota['nomesParametros'] as $indice => $nome) {
+                        $parametros[$nome] = $correspondencias[$indice] ?? '';
+                    }
+
+                    return $this->executarAcao($rota['acao'], $requisicao, $parametros);
+                }
+            }
+        }
+
+        throw new ExcecaoRotaNaoEncontrada("Rota [{$metodo}] {$caminho} não encontrada.", 404);
+    }
+
+    /**
+     * Executa o manipulador da rota de forma direta e sem uso de ReflectionClass.
+     */
+    private function executarAcao(callable|array $acao, Requisicao $requisicao, array $parametros): Resposta
+    {
+        $retorno = null;
+
+        if ($acao instanceof Closure || is_callable($acao)) {
+            $retorno = $acao($requisicao, $parametros);
+        } elseif (is_array($acao) && count($acao) === 2) {
+            [$classeOuObjeto, $metodo] = $acao;
+            $instancia = is_object($classeOuObjeto) ? $classeOuObjeto : new $classeOuObjeto();
+            $retorno = $instancia->$metodo($requisicao, $parametros);
+        }
+
+        if ($retorno instanceof Resposta) {
+            return $retorno;
+        }
+
+        if (is_array($retorno)) {
+            return Resposta::json($retorno);
+        }
+
+        return Resposta::html((string)$retorno);
+    }
+}
