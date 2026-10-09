@@ -15,6 +15,7 @@ $testes = [
     '6. Teste de Carga & Concorrência (40+ reqs)' => 'teste_concorrencia.php',
     '7. i18n O(1), Temas CSS & Ambiente Herd' => 'teste_i18n_temas.php',
     '8. Módulos de Domínio & Multi-Tenancy' => 'teste_modulos_dominio.php',
+    '9. Motor de Templates Unificado (Blade/Latte/Twig/Plates)' => 'teste_motor_templates_unificado.php',
 ];
 
 echo "\n🚀 INICIANDO VALIDAÇÃO COMPLETA DO FRAMEWORK CORPORATIVO ÁGIL\n";

@@ -70,7 +70,9 @@ ne4x-framework/
     ├── teste_integracao.php    # Cliente cURL e receptor HMAC SHA-256
     ├── teste_concorrencia.php  # Teste de estresse com 50+ requisições
     ├── teste_i18n_temas.php    # Validação unificada de i18n, temas e Herd
-    └── executar_todos.php      # Runner unificado das 7 suítes
+    ├── teste_modulos_dominio.php # Multi-tenancy e 6 módulos corporativos
+    ├── teste_motor_templates_unificado.php # Motor híbrido (Blade, Twig, Latte, Plates)
+    └── executar_todos.php      # Runner unificado das 9 suítes
 ```
 
 ---
@@ -148,6 +150,26 @@ O **ne4x-framework** disponibiliza uma arquitetura modular de domínio com isola
 
 ---
 
+---
+
+## 🎨 Motor de Templates Unificado (Blade + Latte + Twig + Plates)
+
+O **ne4x-framework** dispõe de um motor de renderização visual server-driven que unifica os melhores recursos dos principais templating engines do PHP, compilando diretamente para PHP puro em cache:
+
+- **Diretivas Bilíngues:** Suporte a sintaxe em Português e Inglês (`@se` / `@if`, `@paracada` / `@foreach`, `@estende` / `@extends`, `@secao` / `@section`, `@renderiza` / `@yield`, `@inclui` / `@include`).
+- **Pipeline de Filtros Encadeados:** Sintaxe elegante com pipe (`|`) estilo Twig e Latte:
+  ```html
+  <h1>{{ $artigo['titulo'] | maiusculo | limitar:40 }}</h1>
+  <p>Preço: {{ $produto['valor'] | moeda }} | Cadastrado: {{ $artigo['criado_em'] | data:'d/m/Y' }}</p>
+  ```
+- **Filtros Utilitários Nativos:** `maiusculo`, `minusculo`, `capitalizar`, `limitar:N`, `padrao:valor`, `moeda`, `numero:decimais`, `porcentagem`, `data:formato`, `tempo_atras`, `json`, `br`.
+- **API Extensível:** Registro de novos filtros em tempo de execução via `RepositorioFiltros::instancia()->adicionarFiltro('slug', fn($v) => ...)`.
+- **Objeto de Repetição `$loop`:** Injetado automaticamente em cada repetição (`$loop->primeiro`, `$loop->ultimo`, `$loop->iteracao`, `$loop->total`, `$loop->par`, `$loop->impar`).
+- **Namespaces Modulares de Telas:** Resolução limpa de visões de módulos sem poluir pastas centrais (`saas::...`, `crm::...`, `erp::...`, `cms::...`, `ia::...`, `trader::...`).
+- **Performance Extrema:** Renderização típica em **~0.3 ms** com consumo de memória de **2.00 MB**.
+
+---
+
 ## 🧪 Suíte de Testes e Telemetria
 
 Para rodar todos os testes automatizados do framework:
@@ -158,14 +180,15 @@ php testes/executar_todos.php
 
 ### Resultados da Suíte Consolidada
 ```
-1. Bootstrap & Autoloader PSR-4       -> PASS (RAM: 2.00 MB | Tempo: ~12 ms)
-2. Núcleo HTTP & Roteador O(1)        -> PASS (RAM: 2.00 MB | Tempo: ~5 ms)
+1. Bootstrap & Autoloader PSR-4       -> PASS (RAM: 2.00 MB | Tempo: ~20 ms)
+2. Núcleo HTTP & Roteador O(1)        -> PASS (RAM: 2.00 MB | Tempo: ~7 ms)
 3. Motor de Templates & Cache         -> PASS (RAM: 2.00 MB | Cache Hit: ~1 ms)
-4. Camada PDO & Repositório           -> PASS (RAM: 2.00 MB | Tempo: ~2 ms)
-5. Integração CMS & HMAC SHA-256      -> PASS (RAM: 2.00 MB | Tempo: ~1027 ms)
-6. Teste de Concorrência (50 reqs)   -> PASS (RAM: 2.00 MB | Throughput: 2700+ req/s)
-7. i18n O(1), Temas CSS & Herd       -> PASS (RAM: 2.00 MB | Tempo: ~8 ms)
-8. Módulos de Domínio & Multi-Tenancy -> PASS (RAM: 2.00 MB | Tempo: ~21 ms)
+4. Camada PDO & Repositório           -> PASS (RAM: 2.00 MB | Tempo: ~46 ms)
+5. Integração CMS & HMAC SHA-256      -> PASS (RAM: 2.00 MB | Tempo: ~1010 ms)
+6. Teste de Concorrência (50 reqs)   -> PASS (RAM: 2.00 MB | Throughput: 600+ req/s)
+7. i18n O(1), Temas CSS & Herd       -> PASS (RAM: 2.00 MB | Tempo: ~18 ms)
+8. Módulos de Domínio & Multi-Tenancy -> PASS (RAM: 2.00 MB | Tempo: ~655 ms)
+9. Motor de Templates Unificado       -> PASS (RAM: 2.00 MB | Latência: ~0.3 ms)
 ```
 
 ---

@@ -112,57 +112,62 @@ class ControladorClientes
 
 ---
 
-## 3. O Motor de Templates Nativo (`.visao.php`)
+## 3. O Motor de Templates Unificado (`.visao.php`)
 
-Nosso motor de templates funciona de forma semelhante ao Blade do Laravel ou Twig do Symfony, mas com uma vantagem decisiva: **ele é 100% nativo, sem bibliotecas externas e compila direto para código PHP puro em cache**!
+Nosso motor de templates combina o que há de melhor nos motores mais aclamados do ecossistema PHP (**Laravel Blade, Nette Latte, Symfony Twig e Plates**), mantendo os pilares essenciais do ne4x-framework: **100% nativo, zero pacotes Composer externos, consumo inferior a 2.0 MB de RAM e tempo de execução sub-milissegundo**!
 
-- **Onde as telas ficam:** `nucleo_framework/Visao/Telas/`
-- **Extensão padrão:** `.visao.php` (ex: `Telas/dashboard/inicio.visao.php`)
-- **Como referenciar:** Usando notação de ponto ou barra: `'dashboard.inicio'` ou `'dashboard/inicio'`.
+- **Onde as telas ficam:** `nucleo_framework/Visao/Telas/` (ou nos módulos via namespaces como `crm::`, `saas::`, etc.)
+- **Extensão padrão:** `.visao.php` (ex: `dashboard/inicio.visao.php` ou `Modulos/Crm/Visoes/contatos/lista.visao.php`)
+- **Como referenciar:** Usando notação de ponto ou barra (`'dashboard.inicio'` / `'dashboard/inicio'`) ou namespaces modulares (`'crm::contatos/lista'`).
 
 ### Como o Cache Inteligente Funciona:
-Quando você chama `$visao->renderizar('clientes.index')`, o `GerenciadorVisao` compara o `filemtime` (data de modificação) do template original com o arquivo compilado em `Armazenamento/Cache/Visoes/`.
-- Se o arquivo não mudou, o template compilado é executado em menos de **0.5 ms**.
+Quando você chama `$visao->renderizar('clientes.index')`, o `GerenciadorVisao` compara o `filemtime` (data de modificação) do template original com o arquivo compilado em `armazenamento/Cache/Visoes/`.
+- Se o arquivo não mudou, o template compilado é executado em cerca de **0.3 ms**.
 - Se você editou o arquivo `.visao.php`, ele recompila instantaneamente na próxima requisição.
 
 ---
 
-## 4. Sintaxe das Diretivas de Template
+## 4. Sintaxe das Diretivas e Filtros de Template
 
 ### 4.1 Herança de Layout e Seções
-Em vez de copiar e colar o cabeçalho e rodapé em todos os arquivos, definimos um Layout Pai (mestre) e estendemos nas telas filhas:
+Em vez de duplicar cabeçalhos e rodapés, definimos um Layout Mestre e estendemos nas telas filhas (suportando tanto português quanto inglês):
 
-**Arquivo Filho (`nucleo_framework/Visao/Telas/clientes/index.visao.php`):**
+**Arquivo Filho (`clientes/index.visao.php`):**
 ```html
-@estende('layouts/principal')
+@estende('layouts/principal') {{-- ou @extends('layouts/principal') --}}
 
-@secao('conteudo')
+@secao('conteudo') {{-- ou @section('conteudo') --}}
     <div class="card-painel">
         <h2>@t('menu.clientes')</h2>
         
         <table class="tabela-dados">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>#</th>
                     <th>Nome</th>
-                    <th>Status</th>
+                    <th>Saldo</th>
+                    <th>Cadastrado em</th>
                 </tr>
             </thead>
             <tbody>
-                @paracada($clientes as $c)
-                <tr>
-                    <td>{{ $c['id'] }}</td>
-                    <td><strong>{{ $c['nome'] }}</strong></td>
-                    <td>{{ $c['status'] }}</td>
+                @paracada($clientes as $c) {{-- ou @foreach($clientes as $c) --}}
+                <tr class="{{ $loop->par ? 'linha-par' : 'linha-impar' }}">
+                    <td>{{ $loop->iteracao }}</td>
+                    <td>
+                        <strong>{{ $c['nome'] | maiusculo }}</strong>
+                        @se($loop->primeiro)<span class="badge">Novo</span>@fimse
+                    </td>
+                    <td>{{ $c['saldo'] | moeda }}</td>
+                    <td>{{ $c['criado_em'] | data:'d/m/Y' }}</td>
                 </tr>
-                @fimparacada
+                @fimparacada {{-- ou @endforeach --}}
             </tbody>
         </table>
     </div>
-@fimsecao
+@fimsecao {{-- ou @endsection --}}
 ```
 
-**Arquivo Pai (`nucleo_framework/Visao/Telas/layouts/principal.visao.php`):**
+**Arquivo Pai (`layouts/principal.visao.php`):**
 ```html
 <!DOCTYPE html>
 <html lang="<?= $idiomaAtual ?? 'pt-BR' ?>" data-tema="sistema">
@@ -173,8 +178,8 @@ Em vez de copiar e colar o cabeçalho e rodapé em todos os arquivos, definimos 
     <header>...</header>
     
     <main>
-        <!-- Aqui o conteúdo da tela filha é injetado automaticamente -->
-        @renderiza('conteudo')
+        <!-- Injeta o conteúdo da tela filha -->
+        @renderiza('conteudo') {{-- ou @yield('conteudo') --}}
     </main>
 
     <footer>...</footer>
@@ -182,35 +187,48 @@ Em vez de copiar e colar o cabeçalho e rodapé em todos os arquivos, definimos 
 </html>
 ```
 
-### 4.2 Escape Automático contra XSS (Cross-Site Scripting)
+### 4.2 Escape Automático contra XSS e Pipeline de Filtros
 
-| Diretiva | Sintaxe Compilada | Uso Recomendado |
-| :--- | :--- | :--- |
-| `{{ $variavel }}` | `<?= htmlspecialchars($variavel, ENT_QUOTES, "UTF-8") ?>` | **Uso Padrão Obrigatório.** Protege 100% contra injeção de tags `<script>` maliciosas. |
-| `{!! $htmlBruto !!}` | `<?= $htmlBruto ?>` | Apenas quando você precisa imprimir HTML rico gerado com segurança pela aplicação. |
+| Diretiva / Exemplo | Descrição e Inspiração |
+| :--- | :--- |
+| `{{ $variavel }}` | **Escape Automático XSS.** Sanitiza contra injeção de `<script>` usando `ENT_QUOTES` UTF-8. |
+| `{!! $htmlBruto !!}` | **Saída Bruta.** Renderiza HTML sem escape para dados confiáveis. |
+| `{{ $titulo \| maiusculo }}` | Converte texto para MAIÚSCULAS com suporte UTF-8 (estilo Twig/Latte). |
+| `{{ $descricao \| limitar:50 }}` | Trunca o texto em 50 caracteres adicionando reticências. |
+| `{{ $preco \| moeda }}` | Formata valor numérico no padrão monetário brasileiro (`R$ 1.500,00`). |
+| `{{ $data \| data:'d/m/Y' }}` | Formata objetos `DateTime` ou timestamps para formato legível. |
+| `{{ $obs \| padrao:'Nenhum' }}` | Exibe valor padrão caso a variável seja nula ou vazia. |
+| `{{ $json \| json }}` | Codifica array/objeto para JSON seguro no HTML. |
 
-### 4.3 Estruturas de Controle (Condicionais e Laços)
+> **Nota:** Filtros podem ser encadeados livremente: `{{ $produto['nome'] | minusculo | limitar:20 | padrao:'Sem nome' }}`.
 
+### 4.3 O Objeto Contextual de Repetição `$loop`
+Dentro de qualquer `@paracada(...)` ou `@foreach(...)`, a variável `$loop` fica disponível automaticamente:
+
+- `$loop->indice`: Índice atual iniciando em 0.
+- `$loop->iteracao`: Iteração atual iniciando em 1.
+- `$loop->primeiro`: `true` se for a primeira volta.
+- `$loop->ultimo`: `true` se for o último elemento da lista.
+- `$loop->total`: Total de registros na coleção.
+- `$loop->par`: `true` se a iteração for número par.
+- `$loop->impar`: `true` se a iteração for número ímpar.
+- `$loop->pai`: Referência ao loop pai em repetições aninhadas.
+
+### 4.4 Inclusão de Parciais (`@inclui` / `@include`)
+Permite reaproveitar fragmentos de interface passando variáveis:
 ```html
-<!-- Condicional -->
-@se(!empty($usuarios))
-    <p>Temos usuários cadastrados!</p>
-@senaose($aguardandoAprovacao)
-    <p>Aguardando aprovação de novos registros.</p>
-@senao
-    <p>Nenhum usuário encontrado.</p>
-@fimse
-
-<!-- Repetição -->
-@paracada($itens as $item)
-    <li>{{ $item['nome'] }}</li>
-@fimparacada
+@inclui('componentes/cartao_kpi', ['titulo' => 'Faturamento', 'valor' => 54000.00 | moeda])
 ```
 
-### 4.4 A Diretiva `@t` de Internacionalização
-Use `@t` para imprimir textos traduzidos diretamente no HTML:
+### 4.5 Namespaces Modulares de Telas (`modulo::visao`)
+Para evitar sobrecarregar a pasta central de visões, os 6 módulos de domínio possuem seus próprios namespaces automáticos:
+- `crm::contatos/lista` $\rightarrow$ `nucleo_framework/Modulos/Crm/Visoes/contatos/lista.visao.php`
+- `saas::painel/tenants` $\rightarrow$ `nucleo_framework/Modulos/Saas/Visoes/painel/tenants.visao.php`
+- `ia::chat/conversa` $\rightarrow$ `nucleo_framework/Modulos/Ia/Visoes/chat/conversa.visao.php`
+
+### 4.6 A Diretiva `@t` de Internacionalização
 ```html
-<!-- Tradução simples -->
+<!-- Tradução simples com detecção O(1) -->
 <h1>@t('comum.titulo_painel')</h1>
 
 <!-- Tradução com interpolação de variáveis -->

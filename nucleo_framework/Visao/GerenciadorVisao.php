@@ -7,10 +7,10 @@ namespace Nucleo\Visao;
 use Nucleo\Comum\ExcecaoFramework;
 
 /**
- * Gerenciador de Ciclo de Vida e Cache de Templates.
+ * Gerenciador de Ciclo de Vida, Namespaces e Cache de Templates.
  * 
- * Executa compilação inteligente baseada em timestamp (filemtime)
- * e herança de layouts com renderização limpa e isolamento de escopo.
+ * Executa compilação inteligente baseada em timestamp (filemtime),
+ * herança de layouts mestre, inclusão de parciais e suporte a namespaces modulares.
  */
 class GerenciadorVisao
 {
@@ -19,14 +19,29 @@ class GerenciadorVisao
     private array $secoes = [];
     private ?string $secaoAtual = null;
 
+    /**
+     * @var array<string, string> Mapeamento de namespaces de templates (ex: 'crm' => caminho)
+     */
+    private array $namespaces = [];
+
     public function __construct(?CompiladorVisao $compilador = null)
     {
         $this->compilador = $compilador ?? new CompiladorVisao();
+        $this->registrarNamespacesPadrao();
     }
 
     /**
-     * Renderiza um template a partir de seu identificador de ponto ou barra.
-     * Exemplo: 'dashboard.inicio' ou 'dashboard/inicio'.
+     * Registra um namespace para localização de templates de módulos.
+     * Exemplo: $gerenciador->registrarNamespace('crm', CAMINHO_NUCLEO . 'Modulos/Crm/Visoes');
+     */
+    public function registrarNamespace(string $namespace, string $caminhoDiretorio): void
+    {
+        $this->namespaces[strtolower(trim($namespace))] = rtrim($caminhoDiretorio, '/\\') . DIRECTORY_SEPARATOR;
+    }
+
+    /**
+     * Renderiza um template a partir de seu identificador ou namespace.
+     * Exemplos: 'dashboard.inicio', 'crm::contatos/lista', 'saas::tenants'.
      */
     public function renderizar(string $identificadorVisao, array $dados = []): string
     {
@@ -37,7 +52,7 @@ class GerenciadorVisao
 
         $caminhoCache = $this->obterCaminhoCache($caminhoArquivo);
 
-        // Compilação disparada apenas se o arquivo fonte tiver sido alterado
+        // Compilação disparada apenas se o cache não existir ou se o arquivo fonte foi alterado
         if (!is_file($caminhoCache) || filemtime($caminhoArquivo) > filemtime($caminhoCache)) {
             $codigoFonte = (string)file_get_contents($caminhoArquivo);
             $codigoCompilado = $this->compilador->compilar($codigoFonte);
@@ -48,7 +63,7 @@ class GerenciadorVisao
         $dados['tradutor'] ??= \Nucleo\I18n\Tradutor::instancia();
         $dados['idiomaAtual'] ??= $dados['tradutor']->obterIdioma();
 
-        // Execução do template com extração de variáveis isolada
+        // Execução do template com extração de variáveis isolada no escopo desta instância
         $conteudoFilho = (function () use ($caminhoCache, $dados): string {
             extract($dados, EXTR_SKIP);
             ob_start();
@@ -56,7 +71,7 @@ class GerenciadorVisao
             return (string)ob_get_clean();
         })();
 
-        // Se houver herança de tela definida via @estende(...)
+        // Se houver herança de tela definida via @estende(...) ou @extends(...)
         if ($this->layoutPai !== null) {
             $layoutParaRenderizar = $this->layoutPai;
             $this->layoutPai = null; // Previne recursão infinita
@@ -70,6 +85,18 @@ class GerenciadorVisao
         }
 
         return $conteudoFilho;
+    }
+
+    /**
+     * Inclui e renderiza uma visão parcial dentro do template atual.
+     * Suporta passagem de novos dados ou herança do escopo.
+     */
+    public function incluir(string $visao, array $dados = []): string
+    {
+        $novoGerenciador = new self($this->compilador);
+        // Herda os namespaces registrados
+        $novoGerenciador->namespaces = $this->namespaces;
+        return $novoGerenciador->renderizar($visao, $dados);
     }
 
     /**
@@ -110,12 +137,36 @@ class GerenciadorVisao
     }
 
     /**
-     * Resolve o caminho físico do arquivo .visao.php.
+     * Resolve o caminho físico do arquivo .visao.php considerando namespaces de módulos.
      */
-    private function resolverCaminhoArquivo(string $identificador): string
+    public function resolverCaminhoArquivo(string $identificador): string
     {
+        // 1. Suporte a namespaces no formato 'modulo::caminho/arquivo'
+        if (str_contains($identificador, '::')) {
+            [$namespace, $visao] = explode('::', $identificador, 2);
+            $nsNormalizado = strtolower(trim($namespace));
+
+            if (isset($this->namespaces[$nsNormalizado])) {
+                $caminhoRelativo = str_replace(['.', '/'], DIRECTORY_SEPARATOR, trim($visao, '/'));
+                return $this->namespaces[$nsNormalizado] . $caminhoRelativo . '.visao.php';
+            }
+        }
+
+        // 2. Resolução padrão na pasta central de visões do framework
         $caminhoNormalizado = str_replace(['.', '/'], DIRECTORY_SEPARATOR, trim($identificador, '/'));
         return CAMINHO_NUCLEO . 'Visao' . DIRECTORY_SEPARATOR . 'Telas' . DIRECTORY_SEPARATOR . $caminhoNormalizado . '.visao.php';
+    }
+
+    /**
+     * Registra os diretórios de visões dos módulos corporativos do framework.
+     */
+    private function registrarNamespacesPadrao(): void
+    {
+        $modulos = ['saas', 'crm', 'erp', 'cms', 'ia', 'trader'];
+        foreach ($modulos as $modulo) {
+            $caminhoModulo = CAMINHO_NUCLEO . 'Modulos' . DIRECTORY_SEPARATOR . ucfirst($modulo) . DIRECTORY_SEPARATOR . 'Visoes';
+            $this->registrarNamespace($modulo, $caminhoModulo);
+        }
     }
 
     /**
