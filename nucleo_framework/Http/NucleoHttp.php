@@ -37,6 +37,7 @@ class NucleoHttp
         $inicio = microtime(true);
 
         try {
+            $this->inicializarContextoTenant($requisicao);
             $resposta = $this->roteador->despachar($requisicao);
         } catch (ExcecaoRotaNaoEncontrada $e) {
             $resposta = Resposta::json([
@@ -104,4 +105,41 @@ class NucleoHttp
             }
         }
     }
+
+    /**
+     * Inicializa o contexto de multi-tenancy se um locatário for identificado na requisição.
+     */
+    private function inicializarContextoTenant(Requisicao $requisicao): void
+     {
+         if (!class_exists(\Nucleo\Modulos\Saas\ResolvedorTenant::class) || !class_exists(\Nucleo\Modulos\Saas\ContextoTenant::class)) {
+             return;
+         }
+
+         try {
+             $resolvedor = new \Nucleo\Modulos\Saas\ResolvedorTenant();
+             $identificador = $resolvedor->resolverIdentificador($requisicao);
+
+             if ($identificador !== null && trim($identificador) !== '') {
+                 $repo = new \Nucleo\Modulos\Saas\Repositorios\RepositorioTenants();
+                 $tenant = is_numeric($identificador) 
+                     ? $repo->buscarEntidadePorId((int)$identificador) 
+                     : $repo->buscarPorSlug($identificador);
+
+                 if ($tenant !== null) {
+                     \Nucleo\Modulos\Saas\ContextoTenant::definirAtivo(
+                         new \Nucleo\Modulos\Saas\ContextoTenant(
+                             id: $tenant->id,
+                             slug: $tenant->slug,
+                             razaoSocial: $tenant->razaoSocial,
+                             status: $tenant->status,
+                             planoId: $tenant->planoId
+                         )
+                     );
+                 }
+             }
+         } catch (Throwable) {
+             // Ignora falhas de resolução de tenant silenciosamente para rotas públicas
+         }
+     }
 }
+
