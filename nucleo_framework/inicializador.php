@@ -37,6 +37,21 @@ spl_autoload_register(static function (string $classe): void {
     }
 
     $classeRelativa = substr($classe, $tamanhoPrefixo);
+
+    // Mapeamento de retrocompatibilidade para tutoriais e código com Nucleo\Dados\*
+    if (str_starts_with($classeRelativa, 'Dados\\')) {
+        $subClasse = substr($classeRelativa, 6);
+        $caminhoBanco = CAMINHO_NUCLEO . 'Banco' . DIRECTORY_SEPARATOR . str_replace('\\', DIRECTORY_SEPARATOR, $subClasse) . '.php';
+        if (is_file($caminhoBanco)) {
+            require_once $caminhoBanco;
+            $classeOriginal = 'Nucleo\\Banco\\' . $subClasse;
+            if (class_exists($classeOriginal) && !class_exists($classe, false)) {
+                class_alias($classeOriginal, $classe);
+            }
+            return;
+        }
+    }
+
     $caminhoArquivo = CAMINHO_NUCLEO . str_replace('\\', DIRECTORY_SEPARATOR, $classeRelativa) . '.php';
 
     if (is_file($caminhoArquivo)) {

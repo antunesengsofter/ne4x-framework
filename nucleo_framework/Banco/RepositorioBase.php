@@ -30,6 +30,13 @@ abstract class RepositorioBase
     public function __construct(?ConexaoBanco $conexao = null)
     {
         $this->conexao = $conexao ?? ConexaoBanco::obterInstancia();
+
+        if (method_exists($this, 'obterNomeTabela') && (!isset($this->tabela) || $this->tabela === '')) {
+            $this->tabela = (string) $this->obterNomeTabela();
+        }
+        if (method_exists($this, 'obterCamposPermitidos') && empty($this->camposPermitidos)) {
+            $this->camposPermitidos = (array) $this->obterCamposPermitidos();
+        }
     }
 
     /**

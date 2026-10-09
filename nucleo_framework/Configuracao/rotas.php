@@ -23,7 +23,8 @@ return static function (Roteador $roteador): void {
     // 2. Endpoints de Telemetria e Monitoramento de API
     $roteador->obter('/api/status', [ControladorApiStatus::class, 'status']);
 
-    // 3. Endpoint de Ingestão Desacoplada de Webhooks de CMSs Externos
+    // 3. Endpoint de Ingestão Desacoplada e Documentação de Webhooks
+    $roteador->obter('/api/webhooks/cms', [ControladorWebhookCms::class, 'documentacao']);
     $roteador->postar('/api/webhooks/cms', [ControladorWebhookCms::class, 'receber']);
 
     // 4. Rota Dinâmica com Parâmetros Nomeados

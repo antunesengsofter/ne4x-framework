@@ -76,6 +76,27 @@ class ClienteCmsHttp
     }
 
     /**
+     * Método de conveniência com retorno em array associativo para facilidade de uso em tutoriais.
+     * 
+     * @return array{sucesso: bool, codigo_http: int, dados: array|string, erro: ?string, tempo_ms: float}
+     */
+    public function solicitar(string $metodo, string $url, array $parametrosOuDados = [], array $cabecalhos = []): array
+    {
+        $metodoUpper = strtoupper($metodo);
+        $resultado = ($metodoUpper === 'GET') 
+            ? $this->obter($url, $parametrosOuDados, $cabecalhos)
+            : $this->requisitar($metodoUpper, $url, $parametrosOuDados, $cabecalhos);
+
+        return [
+            'sucesso' => $resultado->sucesso,
+            'codigo_http' => $resultado->status,
+            'dados' => $resultado->obterJson() ?: $resultado->corpo,
+            'erro' => $resultado->erro,
+            'tempo_ms' => $resultado->tempoRespostaMs,
+        ];
+    }
+
+    /**
      * Executa a requisição cURL com tratamento gracioso de falha e proteção de timeouts.
      */
     public function requisitar(string $metodo, string $url, array $dados = [], array $cabecalhos = []): ResultadoHttp

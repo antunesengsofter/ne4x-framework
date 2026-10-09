@@ -43,6 +43,14 @@ class ConexaoBanco
     }
 
     /**
+     * Alias de conveniência para obterInstancia().
+     */
+    public static function instancia(?array $config = null): self
+    {
+        return self::obterInstancia($config);
+    }
+
+    /**
      * Permite injetar uma conexão PDO pré-existente (para testes com mock ou transação isolada).
      */
     public static function definirInstanciaPdo(PDO $pdo): void

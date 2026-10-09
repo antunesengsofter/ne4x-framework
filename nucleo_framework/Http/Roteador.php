@@ -34,8 +34,22 @@ class Roteador
         'PATCH' => [],
     ];
 
+    private static ?self $instancia = null;
+
     /**
-     * Registra uma rota com método GET.
+     * Retorna uma instância singleton ou reaproveitável do roteador.
+     */
+    public static function instancia(): self
+    {
+        if (self::$instancia === null) {
+            self::$instancia = new self();
+        }
+
+        return self::$instancia;
+    }
+
+    /**
+     * Registra uma rota com método GET (português).
      */
     public function obter(string $caminho, callable|array $acao): self
     {
@@ -43,11 +57,51 @@ class Roteador
     }
 
     /**
-     * Registra uma rota com método POST.
+     * Alias em inglês para obter (GET).
+     */
+    public function get(string $caminho, callable|array $acao): self
+    {
+        return $this->obter($caminho, $acao);
+    }
+
+    /**
+     * Registra uma rota com método POST (português).
      */
     public function postar(string $caminho, callable|array $acao): self
     {
         return $this->adicionar('POST', $caminho, $acao);
+    }
+
+    /**
+     * Alias em inglês para postar (POST).
+     */
+    public function post(string $caminho, callable|array $acao): self
+    {
+        return $this->postar($caminho, $acao);
+    }
+
+    /**
+     * Registra uma rota com método PUT.
+     */
+    public function put(string $caminho, callable|array $acao): self
+    {
+        return $this->adicionar('PUT', $caminho, $acao);
+    }
+
+    /**
+     * Registra uma rota com método DELETE.
+     */
+    public function delete(string $caminho, callable|array $acao): self
+    {
+        return $this->adicionar('DELETE', $caminho, $acao);
+    }
+
+    /**
+     * Registra uma rota com método PATCH.
+     */
+    public function patch(string $caminho, callable|array $acao): self
+    {
+        return $this->adicionar('PATCH', $caminho, $acao);
     }
 
     /**

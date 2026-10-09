@@ -52,7 +52,7 @@ ne4x-framework/
 │   ├── Armazenamento/          # Cache compilado e logs
 │   ├── Comum/                  # Utilitários e exceções do framework
 │   ├── Configuracao/           # Parâmetros de ambiente, banco e rotas
-│   ├── Dados/                  # Conexão PDO lazy e Repositório seguro
+│   ├── Banco/                  # Conexão PDO lazy e Repositório seguro (compatível com Dados/)
 │   ├── Http/                   # Requisicao, Resposta e Roteador O(1)
 │   ├── I18n/                   # Tradutor e Dicionários (pt-BR, en-US, es-ES)
 │   ├── Integracao/             # Cliente HTTP cURL e Receptor HMAC Webhooks

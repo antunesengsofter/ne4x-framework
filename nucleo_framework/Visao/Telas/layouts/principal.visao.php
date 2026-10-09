@@ -78,6 +78,8 @@
         .menu-nav a { display: flex; align-items: center; gap: 10px; color: var(--texto-secundario); text-decoration: none; padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; }
         .menu-nav a:hover, .menu-nav a.ativo { background-color: var(--bg-card); color: var(--texto-principal); }
 
+        .menu-titulo { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--texto-secundario); padding: 10px 14px 2px; font-weight: 600; opacity: 0.7; }
+
         /* Conteúdo Principal */
         main.painel-conteudo { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
         header.topo-navegacao { height: 64px; border-bottom: 1px solid var(--bg-borda); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; background: var(--bg-principal); }
@@ -120,9 +122,17 @@
             <span class="logo-versao">v1.0</span>
         </div>
         <ul class="menu-nav">
-            <li><a href="/api_app/?lang=<?= $idiomaAtual ?? 'pt-BR' ?>" class="ativo">📊 @t('menu.painel')</a></li>
-            <li><a href="/api_app/api/status?lang=<?= $idiomaAtual ?? 'pt-BR' ?>">🩺 @t('menu.status')</a></li>
-            <li><a href="/api_app/api/webhooks/cms?lang=<?= $idiomaAtual ?? 'pt-BR' ?>">🔌 @t('menu.webhooks')</a></li>
+            <li><a href="/?lang=<?= $idiomaAtual ?? 'pt-BR' ?>" class="ativo">📊 @t('menu.painel')</a></li>
+            <li><a href="/api/status?lang=<?= $idiomaAtual ?? 'pt-BR' ?>">🩺 @t('menu.status')</a></li>
+            <li><a href="/api/webhooks/cms?lang=<?= $idiomaAtual ?? 'pt-BR' ?>">🔌 @t('menu.webhooks')</a></li>
+            
+            <li class="menu-titulo">Módulos Corporativos</li>
+            <li><a href="/api/saas/tenant?lang=<?= $idiomaAtual ?? 'pt-BR' ?>">🏢 SaaS & Locatários</a></li>
+            <li><a href="/api/crm/contatos?lang=<?= $idiomaAtual ?? 'pt-BR' ?>">👥 CRM Comercial</a></li>
+            <li><a href="/api/erp/produtos?lang=<?= $idiomaAtual ?? 'pt-BR' ?>">📦 ERP & Estoque</a></li>
+            <li><a href="/api/cms/artigos?lang=<?= $idiomaAtual ?? 'pt-BR' ?>">📰 CMS Conteúdo</a></li>
+            <li><a href="/api/ia/sessoes?lang=<?= $idiomaAtual ?? 'pt-BR' ?>">🤖 IA Cognitiva</a></li>
+            <li><a href="/api/trader/ativos?lang=<?= $idiomaAtual ?? 'pt-BR' ?>">📈 Trader Mercado</a></li>
         </ul>
     </aside>
 

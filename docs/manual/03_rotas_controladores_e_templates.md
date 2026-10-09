@@ -19,21 +19,22 @@ use Nucleo\Http\Roteador;
 use Nucleo\Aplicacao\Controladores\ControladorDashboard;
 use Nucleo\Aplicacao\Controladores\ControladorClientes;
 
-$roteador = Roteador::instancia();
+// O arquivo rotas.php exporta uma função que recebe o $roteador (ou você pode obter via Roteador::instancia())
+return static function (Roteador $roteador): void {
+    // 1. Rota Web retornando HTML através de um Controlador
+    $roteador->get('/', [ControladorDashboard::class, 'inicio']); // alias de obter()
 
-// 1. Rota Web retornando HTML através de um Controlador
-$roteador->get('/', [ControladorDashboard::class, 'inicio']);
+    // 2. Rotas de API RESTful (aceita get, post, put, delete, patch)
+    $roteador->get('/api/clientes', [ControladorClientes::class, 'listar']);
+    $roteador->post('/api/clientes', [ControladorClientes::class, 'criar']);
+    $roteador->put('/api/clientes', [ControladorClientes::class, 'atualizar']);
+    $roteador->delete('/api/clientes', [ControladorClientes::class, 'excluir']);
 
-// 2. Rotas de API RESTful
-$roteador->get('/api/clientes', [ControladorClientes::class, 'listar']);
-$roteador->post('/api/clientes', [ControladorClientes::class, 'criar']);
-$roteador->put('/api/clientes', [ControladorClientes::class, 'atualizar']);
-$roteador->delete('/api/clientes', [ControladorClientes::class, 'excluir']);
-
-// 3. Rota rápida via Closure (ideal para health checks simples)
-$roteador->get('/api/ping', static function () {
-    return \Nucleo\Http\Resposta::json(['pong' => true]);
-});
+    // 3. Rota rápida via Closure (ideal para health checks simples)
+    $roteador->get('/api/ping', static function () {
+        return \Nucleo\Http\Resposta::json(['pong' => true]);
+    });
+};
 ```
 
 ---

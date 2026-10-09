@@ -29,7 +29,7 @@ use Nucleo\Integracao\ClienteCmsHttp;
 
 $cliente = new ClienteCmsHttp();
 
-// 1. Requisição GET com timeout estrito de 2 a 3 segundos
+// 1. Método de conveniência solicitar() com retorno associativo simples
 $resposta = $cliente->solicitar('GET', 'https://blog.empresa.com/wp-json/wp/v2/posts', [
     'per_page' => 5
 ]);
@@ -40,6 +40,12 @@ if ($resposta['sucesso']) {
 } else {
     // Tratamento de falha graciosa sem travar o servidor
     echo "Erro na comunicação: " . $resposta['erro'];
+}
+
+// 2. Ou método tipado de alto desempenho obter() retornando ResultadoHttp
+$resultado = $cliente->obter('https://blog.empresa.com/wp-json/wp/v2/posts', ['per_page' => 5]);
+if ($resultado->sucesso) {
+    $dados = $resultado->obterJson();
 }
 ```
 
