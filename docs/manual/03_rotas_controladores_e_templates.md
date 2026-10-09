@@ -1,0 +1,232 @@
+# Módulo 03: Rotas, Controladores e Motor de Templates 🎨
+
+> **Objetivo deste módulo:** Aprender a registrar novas rotas na aplicação, criar controladores limpos e construir interfaces web ricas e seguras utilizando nosso motor de templates nativo com herança, proteção automática contra XSS e a diretiva de tradução `@t`.
+
+---
+
+## 1. Como Registrar Novas Rotas
+
+Todas as rotas da aplicação são configuradas em um único lugar: `nucleo_framework/Configuracao/rotas.php`.
+
+O roteador aceita qualquer verbo HTTP e suporta tanto **métodos de classes controladoras** quanto **funções anônimas (Closures)**:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Nucleo\Http\Roteador;
+use Nucleo\Aplicacao\Controladores\ControladorDashboard;
+use Nucleo\Aplicacao\Controladores\ControladorClientes;
+
+$roteador = Roteador::instancia();
+
+// 1. Rota Web retornando HTML através de um Controlador
+$roteador->get('/', [ControladorDashboard::class, 'inicio']);
+
+// 2. Rotas de API RESTful
+$roteador->get('/api/clientes', [ControladorClientes::class, 'listar']);
+$roteador->post('/api/clientes', [ControladorClientes::class, 'criar']);
+$roteador->put('/api/clientes', [ControladorClientes::class, 'atualizar']);
+$roteador->delete('/api/clientes', [ControladorClientes::class, 'excluir']);
+
+// 3. Rota rápida via Closure (ideal para health checks simples)
+$roteador->get('/api/ping', static function () {
+    return \Nucleo\Http\Resposta::json(['pong' => true]);
+});
+```
+
+---
+
+## 2. Construindo um Controlador (Controller)
+
+Um controlador é responsável exclusivamente por:
+1. Receber o objeto `Requisicao`.
+2. Validar os dados de entrada.
+3. Chamar a camada de dados ou de regras de negócio.
+4. Retornar um objeto `Resposta`.
+
+### Exemplo de Controlador Corporativo:
+Crie seu arquivo em `nucleo_framework/Aplicacao/Controladores/ControladorClientes.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Nucleo\Aplicacao\Controladores;
+
+use Nucleo\Http\Requisicao;
+use Nucleo\Http\Resposta;
+use Nucleo\Visao\GerenciadorVisao;
+
+class ControladorClientes
+{
+    private GerenciadorVisao $visao;
+
+    public function __construct(?GerenciadorVisao $visao = null)
+    {
+        $this->visao = $visao ?? new GerenciadorVisao();
+    }
+
+    /**
+     * Exibe a página com a lista de clientes.
+     */
+    public function index(Requisicao $requisicao): Resposta
+    {
+        $clientes = [
+            ['id' => 1, 'nome' => 'Acme Corporation', 'status' => 'Ativo'],
+            ['id' => 2, 'nome' => 'Global Logistics', 'status' => 'Pendente'],
+        ];
+
+        // Renderiza o template 'clientes/index.visao.php' passando os dados
+        $html = $this->visao->renderizar('clientes.index', [
+            'titulo' => 'Gestão de Clientes',
+            'clientes' => $clientes,
+        ]);
+
+        return Resposta::html($html);
+    }
+
+    /**
+     * Endpoint de API para criar um novo cliente.
+     */
+    public function criar(Requisicao $requisicao): Resposta
+    {
+        $nome = trim((string)$requisicao->obterDado('nome', ''));
+
+        if ($nome === '') {
+            return Resposta::json(['erro' => 'O nome do cliente é obrigatório'], 422);
+        }
+
+        // Salvaria no banco aqui...
+
+        return Resposta::json([
+            'mensagem' => 'Cliente cadastrado com sucesso!',
+            'dados' => ['nome' => $nome]
+        ], 201);
+    }
+}
+```
+
+---
+
+## 3. O Motor de Templates Nativo (`.visao.php`)
+
+Nosso motor de templates funciona de forma semelhante ao Blade do Laravel ou Twig do Symfony, mas com uma vantagem decisiva: **ele é 100% nativo, sem bibliotecas externas e compila direto para código PHP puro em cache**!
+
+- **Onde as telas ficam:** `nucleo_framework/Visao/Telas/`
+- **Extensão padrão:** `.visao.php` (ex: `Telas/dashboard/inicio.visao.php`)
+- **Como referenciar:** Usando notação de ponto ou barra: `'dashboard.inicio'` ou `'dashboard/inicio'`.
+
+### Como o Cache Inteligente Funciona:
+Quando você chama `$visao->renderizar('clientes.index')`, o `GerenciadorVisao` compara o `filemtime` (data de modificação) do template original com o arquivo compilado em `Armazenamento/Cache/Visoes/`.
+- Se o arquivo não mudou, o template compilado é executado em menos de **0.5 ms**.
+- Se você editou o arquivo `.visao.php`, ele recompila instantaneamente na próxima requisição.
+
+---
+
+## 4. Sintaxe das Diretivas de Template
+
+### 4.1 Herança de Layout e Seções
+Em vez de copiar e colar o cabeçalho e rodapé em todos os arquivos, definimos um Layout Pai (mestre) e estendemos nas telas filhas:
+
+**Arquivo Filho (`nucleo_framework/Visao/Telas/clientes/index.visao.php`):**
+```html
+@estende('layouts/principal')
+
+@secao('conteudo')
+    <div class="card-painel">
+        <h2>@t('menu.clientes')</h2>
+        
+        <table class="tabela-dados">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @paracada($clientes as $c)
+                <tr>
+                    <td>{{ $c['id'] }}</td>
+                    <td><strong>{{ $c['nome'] }}</strong></td>
+                    <td>{{ $c['status'] }}</td>
+                </tr>
+                @fimparacada
+            </tbody>
+        </table>
+    </div>
+@fimsecao
+```
+
+**Arquivo Pai (`nucleo_framework/Visao/Telas/layouts/principal.visao.php`):**
+```html
+<!DOCTYPE html>
+<html lang="<?= $idiomaAtual ?? 'pt-BR' ?>" data-tema="sistema">
+<head>
+    <title>{{ $titulo ?? 'Painel Ne4x' }}</title>
+</head>
+<body>
+    <header>...</header>
+    
+    <main>
+        <!-- Aqui o conteúdo da tela filha é injetado automaticamente -->
+        @renderiza('conteudo')
+    </main>
+
+    <footer>...</footer>
+</body>
+</html>
+```
+
+### 4.2 Escape Automático contra XSS (Cross-Site Scripting)
+
+| Diretiva | Sintaxe Compilada | Uso Recomendado |
+| :--- | :--- | :--- |
+| `{{ $variavel }}` | `<?= htmlspecialchars($variavel, ENT_QUOTES, "UTF-8") ?>` | **Uso Padrão Obrigatório.** Protege 100% contra injeção de tags `<script>` maliciosas. |
+| `{!! $htmlBruto !!}` | `<?= $htmlBruto ?>` | Apenas quando você precisa imprimir HTML rico gerado com segurança pela aplicação. |
+
+### 4.3 Estruturas de Controle (Condicionais e Laços)
+
+```html
+<!-- Condicional -->
+@se(!empty($usuarios))
+    <p>Temos usuários cadastrados!</p>
+@senaose($aguardandoAprovacao)
+    <p>Aguardando aprovação de novos registros.</p>
+@senao
+    <p>Nenhum usuário encontrado.</p>
+@fimse
+
+<!-- Repetição -->
+@paracada($itens as $item)
+    <li>{{ $item['nome'] }}</li>
+@fimparacada
+```
+
+### 4.4 A Diretiva `@t` de Internacionalização
+Use `@t` para imprimir textos traduzidos diretamente no HTML:
+```html
+<!-- Tradução simples -->
+<h1>@t('comum.titulo_painel')</h1>
+
+<!-- Tradução com interpolação de variáveis -->
+<span>@t('metricas.conexoes_valor', ['total' => 5])</span>
+```
+
+---
+
+## 5. Certo vs. Errado
+
+| ❌ Errado (Anti-Pattern) | ✅ Certo (Padrão Ne4x) | Por que faz a diferença? |
+| :--- | :--- | :--- |
+| Escrever textos em português puro fixos no HTML (ex: `<h1>Painel Principal</h1>`). | Usar a diretiva `@t`: `<h1>@t('menu.painel')</h1>`. | Permite que a interface alterne entre Português, Inglês e Espanhol sem duplicar telas. |
+| Imprimir dados do usuário com `{!! $dado !!}`. | Imprimir sempre com `{{ $dado }}`. | Impede que invasores injetem scripts maliciosos (XSS) no painel administrativo. |
+| Fazer consultas SQL dentro do arquivo de visão (`.visao.php`). | Fazer a consulta no Controller/Repositório e passar os dados prontos no array de renderização. | Mantém a separação de responsabilidades (Clean MVC) e evita lentidão na renderização. |
+
+---
+
+## 6. Próximo Passo
+Agora que você já sabe criar telas e rotas, aprenda a salvar e consultar dados no banco com máxima proteção no [Módulo 04: Banco de Dados e PDO Seguro](04_banco_de_dados_pdo_seguro.md).

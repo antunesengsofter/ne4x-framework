@@ -143,4 +143,45 @@ class Requisicao
     {
         return $this->cabecalhos[strtolower($nome)] ?? null;
     }
+
+    /**
+     * Detecta o idioma preferido a partir de query params (?lang=), cookies, headers ou padrão pt-BR.
+     */
+    public function obterIdiomaPreferido(): string
+    {
+        $tradutor = \Nucleo\I18n\Tradutor::instancia();
+
+        // 1. Parâmetro explícito na URL (?lang=en-US)
+        $parametro = $this->obterParametro('lang');
+        if (is_string($parametro) && trim($parametro) !== '') {
+            return $tradutor->normalizarIdioma($parametro);
+        }
+
+        // 2. Cookie de preferência ne4x_lang
+        if (isset($_COOKIE['ne4x_lang']) && is_string($_COOKIE['ne4x_lang'])) {
+            return $tradutor->normalizarIdioma($_COOKIE['ne4x_lang']);
+        }
+        $cabecalhoCookie = $this->obterCabecalho('cookie');
+        if ($cabecalhoCookie !== null && preg_match('/(?:^|;\s*)ne4x_lang=([^;]+)/', $cabecalhoCookie, $matches)) {
+            return $tradutor->normalizarIdioma(urldecode($matches[1]));
+        }
+
+        // 3. Cabeçalho Accept-Language enviado pelo navegador
+        $acceptLang = $this->obterCabecalho('accept-language');
+        if ($acceptLang !== null && trim($acceptLang) !== '') {
+            $itens = explode(',', $acceptLang);
+            foreach ($itens as $item) {
+                $partes = explode(';', trim($item));
+                $codigo = trim($partes[0]);
+                if ($codigo !== '') {
+                    $normalizado = $tradutor->normalizarIdioma($codigo);
+                    if (in_array($normalizado, ['pt-BR', 'en-US', 'es-ES'], true)) {
+                        return $normalizado;
+                    }
+                }
+            }
+        }
+
+        return \Nucleo\I18n\Tradutor::IDIOMA_PADRAO;
+    }
 }

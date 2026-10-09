@@ -12,8 +12,8 @@ return [
     'host' => getenv('DB_HOST') ?: '127.0.0.1',
     'porta' => (int)(getenv('DB_PORT') ?: 3306),
     'banco' => getenv('DB_DATABASE') ?: 'ne4x_banco',
-    'usuario' => getenv('DB_USERNAME') ?: 'ne4x_usuario',
-    'senha' => getenv('DB_PASSWORD') ?: '',
+    'usuario' => getenv('DB_USERNAME') ?: 'root',
+    'senha' => getenv('DB_PASSWORD') !== false ? (string)getenv('DB_PASSWORD') : '',
     'charset' => 'utf8mb4',
     'opcoes' => [
         PDO::ATTR_EMULATE_PREPARES => false,

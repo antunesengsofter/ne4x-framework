@@ -13,6 +13,7 @@ $testes = [
     '4. Camada de Dados PDO & Anti-Mass-Assignment' => 'teste_banco.php',
     '5. Integração CMS & Webhook HMAC SHA-256' => 'teste_integracao.php',
     '6. Teste de Carga & Concorrência (40+ reqs)' => 'teste_concorrencia.php',
+    '7. i18n O(1), Temas CSS & Ambiente Herd' => 'teste_i18n_temas.php',
 ];
 
 echo "\n🚀 INICIANDO VALIDAÇÃO COMPLETA DO FRAMEWORK CORPORATIVO ÁGIL\n";

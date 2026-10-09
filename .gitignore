@@ -1,91 +1,28 @@
-# Dependências Node.js
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-package-lock.json
+# Diretório de Referências e Fontes Externas (1.3+ GB)
+origem/
 
-# Variáveis de Ambiente
+# Git Worktrees
+.worktrees/
+worktrees/
+
+# Armazenamento Temporário, Cache e Logs
+nucleo_framework/Armazenamento/Cache/*
+!nucleo_framework/Armazenamento/Cache/.gitkeep
+nucleo_framework/Armazenamento/Logs/*
+!nucleo_framework/Armazenamento/Logs/.gitkeep
+
+# Ambientes Locais e Segredos
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-*.egg-info/
-dist/
-build/
-eggs/
-*.egg
-
-# Go
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
-*.test
-*.out
-vendor/
-
-# Flutter/Dart
-.dart_tool/
-.flutter-plugins
-.flutter-plugins-dependencies
-.packages
-.pub-cache/
-.pub/
-build/
-*.apk
-*.aab
-*.ipa
-*.app
-
-# Vue.js
-*.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Banco de Dados
-*.db
-*.sqlite
-*.sqlite3
-data/
+.env.*
+*.log
 
 # IDEs e Editores
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
+*.sublime-project
+*.sublime-workspace
+
+# Sistema Operacional
 .DS_Store
 Thumbs.db
-
-# Claude Code
-.claude/settings.local.json
-.claude/scheduled_tasks.json
-
-# Opencode
-.opencode/node_modules/
-.opencode/plugins/
-
-# Logs
-*.log
-logs/
-
-# Temporários
-tmp/
-temp/
-.cache/
+desktop.ini

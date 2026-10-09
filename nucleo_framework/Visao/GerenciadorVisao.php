@@ -44,6 +44,10 @@ class GerenciadorVisao
             file_put_contents($caminhoCache, $codigoCompilado, LOCK_EX);
         }
 
+        // Variáveis utilitárias globais para os templates
+        $dados['tradutor'] ??= \Nucleo\I18n\Tradutor::instancia();
+        $dados['idiomaAtual'] ??= $dados['tradutor']->obterIdioma();
+
         // Execução do template com extração de variáveis isolada
         $conteudoFilho = (function () use ($caminhoCache, $dados): string {
             extract($dados, EXTR_SKIP);

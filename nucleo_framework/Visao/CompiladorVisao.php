@@ -29,7 +29,10 @@ class CompiladorVisao
         // Padrão PCRE com recursão para capturar parênteses aninhados perfeitamente
         $padraoParenteses = '(\((?:[^()]++|(?1))*\))';
 
-        // 4. Estruturas de Layout e Seções
+        // 4. Diretiva de Tradução e Internacionalização @t(...)
+        $conteudo = preg_replace('/@t\s*' . $padraoParenteses . '/', '<?= \Nucleo\I18n\Tradutor::instancia()->traduzir$1 ?>', $conteudo) ?? $conteudo;
+
+        // 5. Estruturas de Layout e Seções
         $conteudo = preg_replace('/@estende\s*' . $padraoParenteses . '/', '<?php $this->definirLayout$1; ?>', $conteudo) ?? $conteudo;
         $conteudo = preg_replace('/@secao\s*' . $padraoParenteses . '/', '<?php $this->iniciarSecao$1; ?>', $conteudo) ?? $conteudo;
         $conteudo = preg_replace('/@fimsecao/', '<?php $this->finalizarSecao(); ?>', $conteudo) ?? $conteudo;

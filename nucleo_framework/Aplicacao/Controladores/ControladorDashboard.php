@@ -25,6 +25,9 @@ class ControladorDashboard
      */
     public function inicio(Requisicao $requisicao): Resposta
     {
+        $idioma = $requisicao->obterIdiomaPreferido();
+        \Nucleo\I18n\Tradutor::instancia()->definirIdioma($idioma);
+
         $inicio = microtime(true);
 
         $dadosDashboard = [
