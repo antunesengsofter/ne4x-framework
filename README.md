@@ -133,6 +133,21 @@ Micro-script anti-FOUC inserido no `<head>` para garantir renderização instant
 
 ---
 
+## 🏢 Módulos de Domínio & Multi-Tenancy (Fase 8)
+
+O **ne4x-framework** disponibiliza uma arquitetura modular de domínio com isolamento rígido de locatário (*Shared-Schema Multi-Tenancy* via `RepositorioTenantBase`) e controle de planos e limites:
+
+| Módulo | Namespace | Recursos Principais |
+| :--- | :--- | :--- |
+| **SaaS** | `Nucleo\Modulos\Saas` | `Tenant`, `Plano`, `ResolvedorTenant` e `VerificadorLimitesSaas`. |
+| **CRM** | `Nucleo\Modulos\Crm` | Contatos, Negócios, Pipeline Comercial e Funil de Vendas com taxas de conversão. |
+| **ERP** | `Nucleo\Modulos\Erp` | Catálogo de Produtos, Kardex (entradas/saídas) e Valoração Financeira de Estoque. |
+| **CMS** | `Nucleo\Modulos\Cms` | Artigos, Categorias, Geração de Slugs SEO e Sanitização Anti-XSS. |
+| **IA** | `Nucleo\Modulos\Ia` | Sessões de Chat com Agentes Cognitivos, Janela de Contexto e Estimativa de Tokens $O(1)$. |
+| **Trader** | `Nucleo\Modulos\Trader` | Ativos Financeiros, Séries Históricas de Candles (OHLCV) e Médias Móveis (SMA-9). |
+
+---
+
 ## 🧪 Suíte de Testes e Telemetria
 
 Para rodar todos os testes automatizados do framework:
@@ -143,13 +158,14 @@ php testes/executar_todos.php
 
 ### Resultados da Suíte Consolidada
 ```
-1. Bootstrap & Autoloader PSR-4       -> PASS (RAM: 2.00 MB | Tempo: ~6 ms)
-2. Núcleo HTTP & Roteador O(1)        -> PASS (RAM: 2.00 MB | Tempo: ~3 ms)
+1. Bootstrap & Autoloader PSR-4       -> PASS (RAM: 2.00 MB | Tempo: ~12 ms)
+2. Núcleo HTTP & Roteador O(1)        -> PASS (RAM: 2.00 MB | Tempo: ~5 ms)
 3. Motor de Templates & Cache         -> PASS (RAM: 2.00 MB | Cache Hit: ~1 ms)
 4. Camada PDO & Repositório           -> PASS (RAM: 2.00 MB | Tempo: ~2 ms)
-5. Integração CMS & HMAC SHA-256      -> PASS (RAM: 2.00 MB | Tempo: ~1020 ms)
-6. Teste de Concorrência (50 reqs)   -> PASS (RAM: 2.00 MB | Throughput: 840+ req/s)
-7. i18n O(1), Temas CSS & Herd       -> PASS (RAM: 2.00 MB | Tempo: ~17 ms)
+5. Integração CMS & HMAC SHA-256      -> PASS (RAM: 2.00 MB | Tempo: ~1027 ms)
+6. Teste de Concorrência (50 reqs)   -> PASS (RAM: 2.00 MB | Throughput: 2700+ req/s)
+7. i18n O(1), Temas CSS & Herd       -> PASS (RAM: 2.00 MB | Tempo: ~8 ms)
+8. Módulos de Domínio & Multi-Tenancy -> PASS (RAM: 2.00 MB | Tempo: ~21 ms)
 ```
 
 ---

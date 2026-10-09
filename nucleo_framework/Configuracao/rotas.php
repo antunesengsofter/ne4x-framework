@@ -43,4 +43,28 @@ return static function (Roteador $roteador): void {
             'sucesso' => true,
         ];
     });
+
+    // 6. Rotas dos Módulos de Domínio da Fase 8
+    // 6.1 Módulo SaaS & Multi-Tenancy
+    $roteador->obter('/api/saas/tenant', [\Nucleo\Modulos\Saas\Controladores\ControladorTenant::class, 'info']);
+
+    // 6.2 Módulo CRM (Contatos e Funil)
+    $roteador->obter('/api/crm/contatos', [\Nucleo\Modulos\Crm\Controladores\ControladorCrm::class, 'contatos']);
+    $roteador->obter('/api/crm/funil', [\Nucleo\Modulos\Crm\Controladores\ControladorCrm::class, 'funil']);
+
+    // 6.3 Módulo ERP (Produtos e Inventário)
+    $roteador->obter('/api/erp/produtos', [\Nucleo\Modulos\Erp\Controladores\ControladorErp::class, 'produtos']);
+    $roteador->obter('/api/erp/inventario', [\Nucleo\Modulos\Erp\Controladores\ControladorErp::class, 'inventario']);
+
+    // 6.4 Módulo CMS (Artigos e Categorias)
+    $roteador->obter('/api/cms/artigos', [\Nucleo\Modulos\Cms\Controladores\ControladorCms::class, 'artigos']);
+    $roteador->obter('/api/cms/categorias', [\Nucleo\Modulos\Cms\Controladores\ControladorCms::class, 'categorias']);
+
+    // 6.5 Módulo IA (Sessões e Conversação)
+    $roteador->obter('/api/ia/sessoes', [\Nucleo\Modulos\Ia\Controladores\ControladorIa::class, 'sessoes']);
+    $roteador->postar('/api/ia/conversar', [\Nucleo\Modulos\Ia\Controladores\ControladorIa::class, 'conversar']);
+
+    // 6.6 Módulo Trader (Ativos e Resumo Técnico)
+    $roteador->obter('/api/trader/ativos', [\Nucleo\Modulos\Trader\Controladores\ControladorTrader::class, 'ativos']);
+    $roteador->obter('/api/trader/resumo', [\Nucleo\Modulos\Trader\Controladores\ControladorTrader::class, 'resumo']);
 };

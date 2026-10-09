@@ -1,0 +1,34 @@
+# Tarefas em Andamento: Fase 8
+
+- [x] 1. Fundação Multi-Tenant (mod-saas)
+  - [x] 1.1 ContextoTenant e ResolvedorTenant
+  - [x] 1.2 RepositorioTenantBase
+  - [x] 1.3 Entidades Tenant e Plano + Repositórios
+  - [x] 1.4 VerificadorLimitesSaas e ControladorTenant
+- [x] 2. Módulo CRM (mod-crm)
+  - [x] 2.1 Modelos Contato e Negocio
+  - [x] 2.2 Repositórios Contatos e Negócios
+  - [x] 2.3 ServicoPipelineVendas e ControladorCrm
+- [x] 3. Módulo ERP (mod-erp)
+  - [x] 3.1 Modelos Produto e MovimentacaoEstoque
+  - [x] 3.2 Repositórios Produtos e Estoque
+  - [x] 3.3 ServicoEstoque e ControladorErp
+- [x] 4. Módulo CMS (mod-cms)
+  - [x] 4.1 Modelos Artigo e Categoria
+  - [x] 4.2 Repositórios Artigos e Categorias
+  - [x] 4.3 ServicoPublicacao e ControladorCms
+- [x] 5. Módulo IA (mod-ia)
+  - [x] 5.1 Modelos SessaoChat e MensagemChat
+  - [x] 5.2 RepositórioChat
+  - [x] 5.3 ServicoAgenteCognitivo e ControladorIa
+- [x] 6. Módulo Trader (mod-trader)
+  - [x] 6.1 Modelos Ativo e Candle
+  - [x] 6.2 RepositórioTrader
+  - [x] 6.3 ServicoAnaliseGrafica e ControladorTrader
+- [x] 7. Roteamento & Suíte de Testes
+  - [x] 7.1 Mapeamento no index.php e rotas.php
+  - [x] 7.2 Suíte de testes automatizados (testes/teste_modulos_dominio.php)
+  - [x] 7.3 Integração no teste consolidado (executar_todos.php)
+- [x] 8. Documentação
+  - [x] 8.1 Manual do Júnior (docs/manual/10_modulos_de_dominio_e_multitenancy.md e README.md)
+  - [x] 8.2 Atualização do project_context.md e README.md

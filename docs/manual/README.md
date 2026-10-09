@@ -43,6 +43,7 @@ Navegue pelos módulos de acordo com sua necessidade ou siga a trilha de onboard
 | **07** | [Testes Automatizados & Qualidade](07_testes_e_qualidade_de_codigo.md) | Como rodar os testes, escrever asserções unitárias em PHP puro e seguir as regras de estilo de código. |
 | **08** | [Tutorial Prático: Primeira Feature](08_tutorial_hands_on_primeira_feature.md) | Guia prático construindo um módulo completo de Leads do zero (banco, rota, controller, view e teste). |
 | **09** | [Guia de Troubleshooting](09_guia_de_troubleshooting.md) | Diagnóstico rápido dos 15 problemas mais comuns do dia a dia e como inspecionar logs. |
+| **10** | [Módulos de Domínio & Multi-Tenancy](10_modulos_de_dominio_e_multitenancy.md) | Como criar módulos corporativos blindados contra vazamento de dados via `RepositorioTenantBase`. |
 
 ---
 
