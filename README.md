@@ -156,4 +156,5 @@ php testes/executar_todos.php
 
 ## 📄 Licença
 
-Proprietário — **Framework Corporativo Ágil**. Todos os direitos reservados.
+Este projeto é software livre licenciado sob a **[Licença MIT](LICENSE)**.
+Desenvolvido por **Ne4x**. Todos os direitos concedidos conforme os termos da licença MIT.
