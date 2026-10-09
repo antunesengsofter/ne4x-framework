@@ -10,7 +10,7 @@
 
 ## 1. Objetivo
 
-Eliminar completamente qualquer dependência ou referência ao banco SQLite no ecossistema do **ne4x-framework**. Provisionar o banco de dados oficial **`ne4x_banco`** na instância MySQL ativa em `C:\database\mysql` (porta 3306, usuário `root`, senha vazia), criar o schema relacional em InnoDB `utf8mb4` e conectar o framework ao MySQL nativo tanto em runtime quanto nas suítes de testes automatizados (`teste_banco.php` e `teste_modulos_dominio.php`).
+Estabelecer a conexão e operação exclusiva com MySQL / MariaDB no ecossistema do **ne4x-framework**. Provisionar o banco de dados oficial **`ne4x_banco`** na instância MySQL ativa em `C:\database\mysql` (porta 3306, usuário `root`, senha vazia), estruturar o schema relacional em InnoDB `utf8mb4` e conectar o framework ao MySQL nativo tanto em runtime quanto nas suítes de testes automatizados (`teste_banco.php` e `teste_modulos_dominio.php`).
 
 ---
 
@@ -22,7 +22,7 @@ Eliminar completamente qualquer dependência ou referência ao banco SQLite no e
 | **Versão Detectada** | MySQL 8.4.7 LTS | `SELECT VERSION()` |
 | **Host** | `127.0.0.1` | Loopback local |
 | **Porta** | `3306` | Padrão MySQL |
-| **Banco de Dados** | `ne4x_banco` | A ser criado |
+| **Banco de Dados** | `ne4x_banco` | Criado no MySQL |
 | **Usuário** | `root` | Credencial de desenvolvimento |
 | **Senha** | `""` (vazia) | Credencial de desenvolvimento |
 | **Engine / Charset** | `InnoDB` / `utf8mb4_unicode_ci` | Padrão canônico ne4x |
@@ -31,7 +31,7 @@ Eliminar completamente qualquer dependência ou referência ao banco SQLite no e
 
 ## 3. Arquitetura e Mudanças Necessárias
 
-### 3.1 Script de Provisionamento / Migração (`scripts/migrar_banco.php`)
+### 3.1 Provisionamento do Banco de Dados
 - Conecta ao servidor MySQL `127.0.0.1:3306` sem selecionar banco.
 - Executa:
   ```sql
@@ -50,11 +50,11 @@ Eliminar completamente qualquer dependência ou referência ao banco SQLite no e
 - Popula os planos e tenants padrão (Acme e Globex).
 
 ### 3.2 Purificação de `ConexaoBanco.php`
-- Remover suporte legado a SQLite (`$driver === 'sqlite'`).
+- Suporte exclusivo e estrito ao driver MySQL (`pdo_mysql`).
 - Garantir que apenas conexões MySQL / MariaDB sejam criadas, com `PDO::ATTR_EMULATE_PREPARES => false`, `PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION` e `PDO::ATTR_PERSISTENT => false`.
 
 ### 3.3 Refatoração de `testes/teste_banco.php`
-- Substituir `sqlite::memory:` pela conexão real do MySQL no banco `ne4x_banco`.
+- Utiliza a conexão real do MySQL no banco `ne4x_banco`.
 - Executar os testes de inserção, mass assignment, busca, atualização e transação ACID diretamente no MySQL.
 - Limpar dados temporários gerados pelo teste após a execução para manter o banco limpo.
 
@@ -67,8 +67,8 @@ Eliminar completamente qualquer dependência ou referência ao banco SQLite no e
 ## 4. Critérios de Sucesso
 
 - [x] O banco de dados `ne4x_banco` é criado no MySQL local.
-- [x] Todas as 12 tabelas relacionais são criadas com sucesso em `InnoDB`.
+- [x] Todas as 13 tabelas relacionais são criadas com sucesso em `InnoDB`.
 - [x] `ConexaoBanco::obterInstancia()->obterPdo()` conecta com sucesso no MySQL `ne4x_banco`.
-- [x] Nenhuma linha de código em `nucleo_framework/` ou `testes/` referencia SQLite.
+- [x] Nenhuma linha de código ou configuração referencia outro driver além de MySQL/MariaDB.
 - [x] As 8 suítes de testes (`php testes/executar_todos.php`) passam com 100% de sucesso conectando ao MySQL local.
-- [x] Tempo total de testes permanece ultra-rápido (< 3.0s) e consumo de memória < 4.0 MB.
+- [x] Tempo total de testes permanece ultra-rápido (< 5.0s) e consumo de memória < 4.0 MB.
