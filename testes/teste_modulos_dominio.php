@@ -45,146 +45,43 @@ echo "▶ [TESTE] Validando Módulos de Domínio (SaaS, CRM, ERP, CMS, IA, Trade
 $inicioSuite = microtime(true);
 
 // ---------------------------------------------------------------------
-// 1. Configuração do Banco de Dados SQLite em Memória
+// 1. Conexão Nativa com MySQL / MariaDB Local (ne4x_banco)
 // ---------------------------------------------------------------------
-$pdo = new PDO('sqlite::memory:', null, null, [
-    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+$conexao = ConexaoBanco::obterInstancia([
+    'driver' => 'mysql',
+    'host' => '127.0.0.1',
+    'porta' => 3306,
+    'banco' => 'ne4x_banco',
+    'usuario' => 'root',
+    'senha' => '',
+    'charset' => 'utf8mb4',
 ]);
 
-// Criação do Schema Unificado dos 6 Módulos
-$pdo->exec("
-    -- SaaS
-    CREATE TABLE saas_planos (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        nome TEXT NOT NULL,
-        slug TEXT NOT NULL,
-        limite_usuarios INTEGER NOT NULL,
-        limite_produtos INTEGER NOT NULL,
-        modulos_liberados TEXT NOT NULL
-    );
+$pdo = $conexao->obterPdo();
 
-    CREATE TABLE saas_tenants (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        slug TEXT NOT NULL,
-        razao_social TEXT NOT NULL,
-        documento TEXT,
-        email TEXT,
-        status TEXT NOT NULL,
-        plano_id INTEGER NOT NULL
-    );
+// Limpeza determinística para execução dos testes nos 6 módulos
+$tabelasLimpar = [
+    'trader_candles',
+    'trader_ativos',
+    'ia_mensagens_chat',
+    'ia_sessoes_chat',
+    'cms_artigos',
+    'cms_categorias',
+    'erp_movimentacoes_estoque',
+    'erp_produtos',
+    'crm_negocios',
+    'crm_contatos',
+    'saas_tenants',
+    'saas_planos',
+];
 
-    -- CRM
-    CREATE TABLE crm_contatos (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        id_tenant INTEGER NOT NULL,
-        nome TEXT NOT NULL,
-        email TEXT NOT NULL,
-        telefone TEXT,
-        cargo TEXT,
-        empresa_nome TEXT,
-        status TEXT NOT NULL
-    );
+$pdo->exec("SET FOREIGN_KEY_CHECKS = 0;");
+foreach ($tabelasLimpar as $tabela) {
+    $pdo->exec("TRUNCATE TABLE `{$tabela}`;");
+}
+$pdo->exec("SET FOREIGN_KEY_CHECKS = 1;");
 
-    CREATE TABLE crm_negocios (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        id_tenant INTEGER NOT NULL,
-        contato_id INTEGER NOT NULL,
-        titulo TEXT NOT NULL,
-        valor REAL NOT NULL,
-        estagio TEXT NOT NULL,
-        probabilidade INTEGER NOT NULL
-    );
-
-    -- ERP
-    CREATE TABLE erp_produtos (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        id_tenant INTEGER NOT NULL,
-        codigo TEXT NOT NULL,
-        nome TEXT NOT NULL,
-        preco_venda REAL NOT NULL,
-        custo REAL NOT NULL,
-        estoque_atual REAL NOT NULL,
-        estoque_minimo REAL NOT NULL,
-        unidade TEXT NOT NULL,
-        ativo INTEGER NOT NULL DEFAULT 1
-    );
-
-    CREATE TABLE erp_movimentacoes_estoque (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        id_tenant INTEGER NOT NULL,
-        produto_id INTEGER NOT NULL,
-        tipo TEXT NOT NULL,
-        quantidade REAL NOT NULL,
-        motivo TEXT
-    );
-
-    -- CMS
-    CREATE TABLE cms_categorias (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        id_tenant INTEGER NOT NULL,
-        nome TEXT NOT NULL,
-        slug TEXT NOT NULL,
-        descricao TEXT
-    );
-
-    CREATE TABLE cms_artigos (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        id_tenant INTEGER NOT NULL,
-        categoria_id INTEGER NOT NULL,
-        titulo TEXT NOT NULL,
-        slug TEXT NOT NULL,
-        resumo TEXT,
-        conteudo TEXT,
-        status TEXT NOT NULL,
-        publicado_em TEXT
-    );
-
-    -- IA
-    CREATE TABLE ia_sessoes_chat (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        id_tenant INTEGER NOT NULL,
-        titulo TEXT NOT NULL,
-        modelo TEXT NOT NULL,
-        temperatura REAL NOT NULL,
-        ativo INTEGER NOT NULL DEFAULT 1
-    );
-
-    CREATE TABLE ia_mensagens_chat (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        id_tenant INTEGER NOT NULL,
-        sessao_id INTEGER NOT NULL,
-        papel TEXT NOT NULL,
-        conteudo TEXT NOT NULL,
-        tokens_estimados INTEGER NOT NULL DEFAULT 0
-    );
-
-    -- TRADER
-    CREATE TABLE trader_ativos (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        id_tenant INTEGER NOT NULL,
-        simbolo TEXT NOT NULL,
-        nome TEXT NOT NULL,
-        tipo TEXT NOT NULL,
-        ativo INTEGER NOT NULL DEFAULT 1
-    );
-
-    CREATE TABLE trader_candles (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        id_tenant INTEGER NOT NULL,
-        ativo_id INTEGER NOT NULL,
-        timestamp INTEGER NOT NULL,
-        abertura REAL NOT NULL,
-        maxima REAL NOT NULL,
-        minima REAL NOT NULL,
-        fechamento REAL NOT NULL,
-        volume REAL NOT NULL DEFAULT 0
-    );
-");
-
-ConexaoBanco::definirInstanciaPdo($pdo);
-
-// Carga Inicial de Planos e Locatários
+// Carga Inicial de Planos e Locatários no MySQL
 $pdo->exec("
     INSERT INTO saas_planos (id, nome, slug, limite_usuarios, limite_produtos, modulos_liberados)
     VALUES 

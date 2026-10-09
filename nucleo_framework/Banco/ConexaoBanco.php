@@ -43,7 +43,7 @@ class ConexaoBanco
     }
 
     /**
-     * Permite injetar uma conexão PDO pré-existente (essencial para testes automatizados com SQLite).
+     * Permite injetar uma conexão PDO pré-existente (para testes com mock ou transação isolada).
      */
     public static function definirInstanciaPdo(PDO $pdo): void
     {
@@ -65,21 +65,14 @@ class ConexaoBanco
         $driver = $this->config['driver'] ?? 'mysql';
 
         try {
-            if ($driver === 'sqlite') {
-                $caminhoBanco = $this->config['banco'] ?? ':memory:';
-                $dsn = "sqlite:{$caminhoBanco}";
-                $usuario = null;
-                $senha = null;
-            } else {
-                $host = $this->config['host'] ?? '127.0.0.1';
-                $porta = $this->config['porta'] ?? 3306;
-                $banco = $this->config['banco'] ?? '';
-                $charset = $this->config['charset'] ?? 'utf8mb4';
+            $host = $this->config['host'] ?? '127.0.0.1';
+            $porta = $this->config['porta'] ?? 3306;
+            $banco = $this->config['banco'] ?? 'ne4x_banco';
+            $charset = $this->config['charset'] ?? 'utf8mb4';
 
-                $dsn = "mysql:host={$host};port={$porta};dbname={$banco};charset={$charset}";
-                $usuario = $this->config['usuario'] ?? '';
-                $senha = $this->config['senha'] ?? '';
-            }
+            $dsn = "mysql:host={$host};port={$porta};dbname={$banco};charset={$charset}";
+            $usuario = $this->config['usuario'] ?? 'root';
+            $senha = $this->config['senha'] ?? '';
 
             $opcoesPadrao = [
                 PDO::ATTR_EMULATE_PREPARES => false,

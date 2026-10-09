@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 /**
- * Teste Automatizado da Camada de Persistência PDO e RepositorioBase.
+ * Teste Automatizado da Camada de Persistência PDO e RepositorioBase com MySQL / MariaDB.
  * 
- * Utiliza conexão PDO SQLite em memória para garantir portabilidade
- * sem abrir conexões externas no ambiente de testes.
+ * Conecta-se diretamente à instância MySQL local (127.0.0.1:3306 / ne4x_banco)
+ * validando operações relacionais reais com engine InnoDB, Prepared Statements estritos,
+ * Anti-Mass Assignment e transações ACID com rollback automático.
  */
 
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'nucleo_framework' . DIRECTORY_SEPARATOR . 'inicializador.php';
@@ -17,25 +18,33 @@ use Nucleo\Comum\ExcecaoBanco;
 
 $inicio = microtime(true);
 
-// 1. Configuração de Banco SQLite em Memória para Testes
-$pdoTeste = new PDO('sqlite::memory:', null, null, [
-    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+// 1. Conexão Nativa com o MySQL / MariaDB Local
+$conexao = ConexaoBanco::obterInstancia([
+    'driver' => 'mysql',
+    'host' => '127.0.0.1',
+    'porta' => 3306,
+    'banco' => 'ne4x_banco',
+    'usuario' => 'root',
+    'senha' => '',
+    'charset' => 'utf8mb4',
 ]);
 
-// Criação de tabela de teste de eventos de CMS
-$pdoTeste->exec("
-    CREATE TABLE eventos_cms (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        origem TEXT NOT NULL,
-        tipo_evento TEXT NOT NULL,
-        payload TEXT,
-        status TEXT NOT NULL
-    );
+$pdo = $conexao->obterPdo();
+
+// Garante que a tabela de testes exista em InnoDB
+$pdo->exec("
+    CREATE TABLE IF NOT EXISTS eventos_cms (
+        id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        origem VARCHAR(100) NOT NULL,
+        tipo_evento VARCHAR(100) NOT NULL,
+        payload LONGTEXT NULL,
+        status VARCHAR(50) NOT NULL,
+        criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ");
 
-// Injeção da Conexão Mock no ConexaoBanco
-ConexaoBanco::definirInstanciaPdo($pdoTeste);
+// Limpa dados prévios para estado determinístico do teste
+$pdo->exec("TRUNCATE TABLE eventos_cms");
 
 // 2. Implementação de Repositório Concreto de Teste
 class RepositorioEventosTeste extends RepositorioBase
@@ -44,7 +53,7 @@ class RepositorioEventosTeste extends RepositorioBase
     protected array $camposPermitidos = ['origem', 'tipo_evento', 'payload', 'status'];
 }
 
-$repositorio = new RepositorioEventosTeste();
+$repositorio = new RepositorioEventosTeste($conexao);
 
 // 3. Teste de Inserção com Tentativa de Mass Assignment
 $dadosComInjecao = [
@@ -57,20 +66,20 @@ $dadosComInjecao = [
 ];
 
 $idGerado = (int)$repositorio->inserir($dadosComInjecao);
-assert($idGerado === 1, 'ID gerado deve ser 1');
+assert($idGerado > 0, 'ID gerado pelo MySQL deve ser maior que 0');
 
 // 4. Validação de Leitura e Anti-Mass Assignment
-$registro = $repositorio->buscarPorId(1);
-assert($registro !== null, 'Registro inserido não foi encontrado');
+$registro = $repositorio->buscarPorId($idGerado);
+assert($registro !== null, 'Registro inserido no MySQL não foi encontrado');
 assert($registro['origem'] === 'WordPress Blog');
 assert(!isset($registro['campo_malicioso_hack']), 'Vulnerabilidade de Mass Assignment: coluna não autorizada foi aceita');
 assert(!isset($registro['is_admin']), 'Vulnerabilidade de Mass Assignment: coluna protegida vazou');
 
-// 5. Teste de Atualização
-$sucessoAtualizacao = $repositorio->atualizar(1, ['status' => 'concluido']);
-assert($sucessoAtualizacao === true, 'Falha ao atualizar registro');
+// 5. Teste de Atualização no MySQL
+$sucessoAtualizacao = $repositorio->atualizar($idGerado, ['status' => 'concluido']);
+assert($sucessoAtualizacao === true, 'Falha ao atualizar registro no MySQL');
 
-$registroAtualizado = $repositorio->buscarPorId(1);
+$registroAtualizado = $repositorio->buscarPorId($idGerado);
 assert($registroAtualizado['status'] === 'concluido', 'Status do registro não foi atualizado');
 
 // 6. Teste de Rejeição Estrita de Mass Assignment Vazio
@@ -86,7 +95,7 @@ try {
 }
 assert($excecaoDisparada, 'Deveria lançar ExcecaoBanco ao tentar inserir apenas campos não autorizados');
 
-// 7. Teste de Transações ACID com Rollback Automático
+// 7. Teste de Transações ACID com Rollback no MySQL InnoDB
 $excecaoTransacao = false;
 try {
     $repositorio->executarTransacional(static function (RepositorioBase $repo) {
@@ -95,7 +104,7 @@ try {
             'tipo_evento' => 'evento_temporario',
             'status' => 'em_processamento',
         ]);
-        throw new Exception('Erro forçado para acionar rollback');
+        throw new Exception('Erro forçado para acionar rollback no MySQL');
     });
 } catch (Exception $e) {
     $excecaoTransacao = true;
@@ -105,21 +114,21 @@ assert($excecaoTransacao, 'Exceção da transação deveria ter sido propagada')
 
 // O registro inserido no bloco com erro DEVE ter sofrido rollback
 $todosRegistros = $repositorio->buscarTodos();
-assert(count($todosRegistros) === 1, 'Rollback da transação falhou: registro temporário persistiu');
+assert(count($todosRegistros) === 1, 'Rollback da transação InnoDB falhou: registro temporário persistiu');
 
-// 8. Teste de Remoção
-$sucessoRemocao = $repositorio->remover(1);
-assert($sucessoRemocao === true, 'Falha ao remover registro');
-assert($repositorio->buscarPorId(1) === null, 'Registro ainda existe após remoção');
+// 8. Teste de Remoção no MySQL
+$sucessoRemocao = $repositorio->remover($idGerado);
+assert($sucessoRemocao === true, 'Falha ao remover registro do MySQL');
+assert($repositorio->buscarPorId($idGerado) === null, 'Registro ainda existe após remoção');
 
-// 9. Verificação de Memória
+// 9. Verificação de Memória e Telemetria
 $memoriaMb = memory_get_peak_usage(true) / 1024 / 1024;
 assert($memoriaMb < 4.0, "Consumo de memória ({$memoriaMb} MB) ultrapassou 4 MB");
 
 $tempoMs = (microtime(true) - $inicio) * 1000;
 
 echo sprintf(
-    "[SUCESSO] Camada PDO, Conexão Lazy, Repositório Seguro e Anti-Mass Assignment validados! (RAM: %.2f MB | Tempo: %.2f ms)\n",
+    "[SUCESSO] Camada PDO MySQL (InnoDB), Conexão Lazy, Repositório Seguro e Anti-Mass Assignment validados! (RAM: %.2f MB | Tempo: %.2f ms)\n",
     $memoriaMb,
     $tempoMs
 );

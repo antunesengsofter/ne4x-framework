@@ -32,3 +32,8 @@
 - [x] 8. Documentação
   - [x] 8.1 Manual do Júnior (docs/manual/10_modulos_de_dominio_e_multitenancy.md e README.md)
   - [x] 8.2 Atualização do project_context.md e README.md
+- [x] 9. Migração MySQL Nativo (Eliminação 100% de SQLite)
+  - [x] 9.1 Provisionamento do schema relacional InnoDB em `ne4x_banco` (scripts/migrar_banco.php)
+  - [x] 9.2 Purificação de ConexaoBanco.php (driver MySQL estrito)
+  - [x] 9.3 Validação dos testes de banco e módulos de domínio no MySQL real
+  - [x] 9.4 Validação consolidada de todas as 8 suítes com 100% de sucesso
