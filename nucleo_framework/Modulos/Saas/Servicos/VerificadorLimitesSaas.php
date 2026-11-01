@@ -14,9 +14,19 @@ use Nucleo\Modulos\Saas\Repositorios\RepositorioPlanos;
  */
 class VerificadorLimitesSaas
 {
+    private ?RepositorioPlanos $repositorioPlanos;
+
     public function __construct(
-        private readonly RepositorioPlanos $repositorioPlanos
+        ?RepositorioPlanos $repositorioPlanos = null
     ) {
+        $this->repositorioPlanos = $repositorioPlanos;
+        if ($this->repositorioPlanos === null && class_exists(RepositorioPlanos::class)) {
+            try {
+                $this->repositorioPlanos = new RepositorioPlanos();
+            } catch (\Throwable) {
+                $this->repositorioPlanos = null;
+            }
+        }
     }
 
     /**
@@ -24,22 +34,26 @@ class VerificadorLimitesSaas
      */
     public function obterPlanoTenant(?ContextoTenant $contexto = null): Plano
     {
-        $contextoAtivo = $contexto ?? ContextoTenant::obterAtivo();
-        $plano = $this->repositorioPlanos->buscarEntidadePorId($contextoAtivo->planoId);
+        $contextoAtivo = $contexto ?? (ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo() : null);
+        $planoId = $contextoAtivo?->planoId ?? 1;
 
-        if ($plano === null) {
-            // Plano padrão com limites conservadores se não encontrado
-            return new Plano(
-                id: $contextoAtivo->planoId,
-                nome: 'Plano Padrão',
-                slug: 'padrao',
-                limiteUsuarios: 3,
-                limiteProdutos: 20,
-                modulosLiberados: ['crm', 'cms']
-            );
+        if ($this->repositorioPlanos !== null) {
+            $plano = $this->repositorioPlanos->buscarEntidadePorId($planoId);
+            if ($plano !== null) {
+                return $plano;
+            }
         }
 
-        return $plano;
+        // Plano padrão com limites conservadores se não encontrado
+        return new Plano(
+            id: $planoId,
+            nome: 'Plano Padrão',
+            slug: 'padrao',
+            limiteUsuarios: 3,
+            limiteProdutos: 20,
+            modulosLiberados: ['crm', 'cms', 'ia'],
+            limiteTokensIa: 50000
+        );
     }
 
     /**
@@ -97,4 +111,24 @@ class VerificadorLimitesSaas
             ));
         }
     }
+
+    /**
+     * Valida se a quantidade acumulada de tokens consumidos no mês excede o limite do plano.
+     * 
+     * @throws ExcecaoLimiteTenant Se a cota mensal de tokens de IA estiver esgotada.
+     */
+    public function validarLimiteTokensIa(int $tokensConsumidosMes, ?ContextoTenant $contexto = null): void
+    {
+        $plano = $this->obterPlanoTenant($contexto);
+
+        if ($plano->limiteTokensIa !== -1 && $tokensConsumidosMes >= $plano->limiteTokensIa) {
+            throw new ExcecaoLimiteTenant(sprintf(
+                "Limite de Tokens Atingido: Seu plano [%s] atingiu a cota de %d tokens mensais de IA (Consumo atual: %d). Faça upgrade do seu plano para continuar gerando respostas com IA.",
+                $plano->nome,
+                $plano->limiteTokensIa,
+                $tokensConsumidosMes
+            ));
+        }
+    }
 }
+

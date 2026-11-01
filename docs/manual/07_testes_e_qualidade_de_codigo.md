@@ -19,17 +19,22 @@ Uma alteração inocente em um método do roteador pode quebrar silenciosamente 
 
 ## 2. Como Executar a Suíte Completa de Testes
 
-No terminal do PowerShell, na raiz do projeto, execute:
+No terminal do PowerShell ou Bash, na raiz do projeto, execute:
 
-```powershell
-php testes/executar_todos.php
+```bash
+# Executa a suíte completa de 14 grupos de testes em PHP puro:
+php tests/executar_todos.php
+
+# Executa a suíte de governança arquitetural e conformidade de camadas:
+python -m unittest discover -s tests -p "teste_*.py" -v
+python auditor_projeto.py
 ```
 
 ### O que acontece quando você executa esse comando:
-O arquivo `testes/executar_todos.php` atua como o Maestro de Testes e executa cada suíte de forma isolada:
+O arquivo `tests/executar_todos.php` atua como o Maestro de Testes e executa cada uma das 14 suítes de forma isolada:
 
-```
-🚀 INICIANDO VALIDAÇÃO COMPLETA DO FRAMEWORK CORPORATIVO ÁGIL
+```text
+🚀 INICIANDO VALIDAÇÃO COMPLETA DO FRAMEWORK CORPORATIVO ÁGIL (tests/)
 ----------------------------------------------------------------------
 ▶ Executando: 1. Bootstrap & Autoloader PSR-4 (teste_bootstrap.php)...
    [SUCESSO] Bootstrap, Autoloader PSR-4 e Ponto de Entrada testados com perfeição!
@@ -42,11 +47,25 @@ O arquivo `testes/executar_todos.php` atua como o Maestro de Testes e executa ca
 ▶ Executando: 5. Integração CMS & Webhook HMAC SHA-256 (teste_integracao.php)...
    [SUCESSO] Cliente cURL desacoplado e Receptor HMAC SHA-256 validados!
 ▶ Executando: 6. Teste de Carga & Concorrência (40+ reqs) (teste_concorrencia.php)...
-   [SUCESSO] 50 requisições simultâneas aprovadas com pico de 2.0 MB de RAM!
+   [SUCESSO] 50 requisições aprovadas com pico de RAM inferior a 4.0 MB!
 ▶ Executando: 7. i18n O(1), Temas CSS & Ambiente Herd (teste_i18n_temas.php)...
    [SUCESSO] i18n (pt-BR, en-US, es-ES), Temas (Dark/Light/Sistema) e Herd validados!
+▶ Executando: 8. Módulos de Domínio & Multi-Tenancy (teste_modulos_dominio.php)...
+   [SUCESSO] Todos os 6 módulos de domínio validados com 100% de aprovação!
+▶ Executando: 9. Motor de Templates Unificado (teste_motor_templates_unificado.php)...
+   [SUCESSO] Motor Blade/Latte/Twig/Plates com filtros e herança aprovado!
+▶ Executando: 10. Ne4x IA Gateway & Streaming SSE (teste_gateway_ia.php)...
+   [SUCESSO] Streaming SSE nativo via Generator (yield) e roteamento de modelos aprovados!
+▶ Executando: 11. Tool Calling O(1) & RAG Híbrido MySQL (teste_tool_calling_rag.php)...
+   [SUCESSO] Tool Calling #[FerramentaIa] e busca híbrida vetorial validados!
+▶ Executando: 12. Servidor Nativo MCP (teste_servidor_mcp.php)...
+   [SUCESSO] JSON-RPC 2.0, Handshake MCP 2024-11-05 e tools/call validados!
+▶ Executando: 13. Auditoria Geral & Upgrades Cirúrgicos (teste_auditoria_geral.php)...
+   [SUCESSO] Liveness MySQL, limites SaaS e entrypoints validados!
+▶ Executando: 14. Camadas Físicas na Raiz & Governança (teste_camadas_raiz_governanca.php)...
+   [SUCESSO] Camadas dados/, regras/, backend/ e frontend/ validadas!
 ======================================================================
-🎉 TODAS AS SUÍTES PASSARAM COM 100% DE SUCESSO!
+🎉 TODAS AS 14 SUÍTES PASSARAM COM 100% DE SUCESSO!
 ```
 
 ---

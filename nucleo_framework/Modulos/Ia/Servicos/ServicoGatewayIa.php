@@ -1,0 +1,198 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Nucleo\Modulos\Ia\Servicos;
+
+use Backend\RegistradorHistoricoSistema;
+use Generator;
+use Nucleo\Comum\ExcecaoGeral;
+use Nucleo\Integracao\ClienteStreamIa;
+use Nucleo\Modulos\Ia\Repositorios\RepositorioChat;
+use Nucleo\Modulos\Saas\ContextoTenant;
+use Nucleo\Modulos\Saas\ExcecaoLimiteTenant;
+use Nucleo\Modulos\Saas\Servicos\VerificadorLimitesSaas;
+use Regras\RoteadorFornecedoresIa;
+use Regras\SimuladorCognitivoIa;
+use Throwable;
+
+/**
+ * Motor Central do Ne4x IA Gateway.
+ *
+ * Orquestra chamadas síncronas e streaming SSE com Generators, verificação de cotas SaaS
+ * por Tenant e telemetria, delegando roteamento e simulação para a camada regras/.
+ */
+class ServicoGatewayIa
+{
+    /** @var array<string, mixed> */
+    private array $config;
+    private VerificadorLimitesSaas $verificadorSaas;
+    private ?RepositorioChat $repositorioChat;
+    private ClienteStreamIa $clienteStream;
+
+    /** @param array<string, mixed>|null $config */
+    public function __construct(?array $config = null, ?VerificadorLimitesSaas $verificadorSaas = null, ?RepositorioChat $repositorioChat = null, ?ClienteStreamIa $clienteStream = null)
+    {
+        $arquivoConfig = dirname(__DIR__, 3) . '/Configuracao/ia.php';
+        $this->config = $config ?? (file_exists($arquivoConfig) ? (array) require $arquivoConfig : []);
+        $this->verificadorSaas = $verificadorSaas ?? new VerificadorLimitesSaas();
+        $this->repositorioChat = $repositorioChat;
+        $this->clienteStream = $clienteStream ?? new ClienteStreamIa((int) ($this->config['tempo_limite'] ?? 10), (int) ($this->config['tempo_limite_inatividade_stream'] ?? 45));
+    }
+
+    public function autenticarRequisicao(?string $cabecalhoAuth): bool
+    {
+        $tokenEsperado = (string) ($this->config['chave_interna'] ?? '');
+        $autenticado = RoteadorFornecedoresIa::validarCabecalhoAutorizacao($cabecalhoAuth, $tokenEsperado);
+        if (!$autenticado) {
+            $this->registarLog('AVISO', 'Acesso negado no Ne4x IA Gateway: token ausente ou inválido.');
+        }
+        return $autenticado;
+    }
+
+    /** @return array{0: string, 1: string} */
+    public function separarFornecedorModelo(string $modelo): array
+    {
+        return RoteadorFornecedoresIa::separarFornecedorModelo($modelo, (string) ($this->config['modelo_padrao'] ?? 'google/gemini-2.5-flash'));
+    }
+
+    /**
+     * @param array<int, array{role: string, content: string}> $messages
+     * @return array<string, mixed>|Generator
+     */
+    public function processarChat(array $messages, ?string $model = null, ?float $temperature = null, ?int $sessaoId = null, bool $stream = false): array|Generator
+    {
+        if ($messages === []) {
+            throw new ExcecaoGeral("O campo 'messages' é obrigatório e deve conter ao menos uma mensagem.", 400);
+        }
+
+        $tenantId = ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo()->id : 1;
+        $this->validarCotasSaaS($tenantId);
+
+        $modeloEscolhido = $model ?? (string) ($this->config['modelo_padrao'] ?? 'google/gemini-2.5-flash');
+        $temperatura = $temperature ?? (float) ($this->config['temperatura_padrao'] ?? 0.7);
+        [$fornecedor, $modeloReal] = $this->separarFornecedorModelo($modeloEscolhido);
+
+        if (!isset($this->config['fornecedores'][$fornecedor])) {
+            throw new ExcecaoGeral("Fornecedor de IA '{$fornecedor}' não configurado no Ne4x Gateway.", 400);
+        }
+
+        $dadosFornecedor = (array) $this->config['fornecedores'][$fornecedor];
+        $chaveApi = (string) ($dadosFornecedor['chave_api'] ?? '');
+        $endpoint = (string) ($dadosFornecedor['endpoint'] ?? '');
+        $protocolo = (string) ($dadosFornecedor['protocolo'] ?? 'openai');
+
+        $this->registarLog('INFO', "Tenant [{$tenantId}] solicitou {$fornecedor}/{$modeloReal}");
+
+        if ($chaveApi === '' || str_starts_with($chaveApi, 'sua-chave') || str_starts_with($chaveApi, 'mock-')) {
+            $calculo = SimuladorCognitivoIa::calcularInteracaoFallback($messages, $fornecedor, $modeloReal, $tenantId);
+            $this->persistirHistoricoETelemetria($tenantId, $sessaoId, $calculo['pergunta'], $calculo['resposta'], $calculo['tokens_total'], "{$fornecedor}/{$modeloReal}");
+            return $stream
+                ? SimuladorCognitivoIa::criarGeneratorStreaming($calculo['resposta'])
+                : SimuladorCognitivoIa::montarEnvelopeSincrono($calculo, $fornecedor, $modeloReal, $tenantId);
+        }
+
+        $payload = ['model' => $modeloReal, 'messages' => $messages, 'temperature' => $temperatura, 'stream' => $stream];
+        $cabecalhos = RoteadorFornecedoresIa::montarCabecalhosFornecedor($fornecedor, $chaveApi);
+
+        return $stream
+            ? $this->executarStreaming($endpoint, $payload, $cabecalhos, $protocolo, $tenantId, $fornecedor, $modeloReal, $sessaoId, $messages)
+            : $this->executarSincrono($endpoint, $payload, $cabecalhos, $tenantId, $fornecedor, $modeloReal, $sessaoId, $messages);
+    }
+
+    /** @return array<string, mixed> */
+    public function obterCatalogoModelos(): array
+    {
+        return RoteadorFornecedoresIa::formatarCatalogoModelos($this->config);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @param array<string, string> $cabecalhos
+     * @param array<int, array{role: string, content: string}> $messages
+     * @return array<string, mixed>
+     */
+    private function executarSincrono(string $endpoint, array $payload, array $cabecalhos, int $tenantId, string $fornecedor, string $modeloReal, ?int $sessaoId, array $messages): array
+    {
+        try {
+            $resultado = $this->clienteStream->executarSincrono($endpoint, $payload, $cabecalhos, (int) ($this->config['tempo_limite'] ?? 60));
+        } catch (Throwable $erroRede) {
+            $this->registarLog('ERRO_REDE', "Falha de comunicação com {$fornecedor}: " . $erroRede->getMessage());
+            throw new ExcecaoGeral("Falha de comunicação com o provedor '{$fornecedor}': " . $erroRede->getMessage(), 502);
+        }
+
+        if ($resultado['status'] >= 400) {
+            $detalhe = is_array($resultado['corpo']) ? ($resultado['corpo']['error']['message'] ?? json_encode($resultado['corpo'])) : (string) $resultado['corpo'];
+            $this->registarLog('ERRO_FORNECEDOR', "[{$fornecedor} HTTP {$resultado['status']}] {$detalhe}");
+            throw new ExcecaoGeral("Erro no fornecedor de IA ({$fornecedor}): {$detalhe}", $resultado['status']);
+        }
+
+        $dados = is_array($resultado['corpo']) ? $resultado['corpo'] : [];
+        $textoResposta = (string) ($dados['choices'][0]['message']['content'] ?? '');
+        $tokensGastos = (int) ($dados['usage']['total_tokens'] ?? ClienteStreamIa::estimarTokensO1($textoResposta));
+
+        $this->persistirHistoricoETelemetria($tenantId, $sessaoId, SimuladorCognitivoIa::extrairUltimaPerguntaUsuario($messages), $textoResposta, $tokensGastos, "{$fornecedor}/{$modeloReal}");
+        $dados['ne4x_gateway'] = ['tenant_id' => $tenantId, 'fornecedor' => $fornecedor, 'modelo' => $modeloReal, 'tokens_gastos' => $tokensGastos];
+
+        return $dados;
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @param array<string, string> $cabecalhos
+     * @param array<int, array{role: string, content: string}> $messages
+     */
+    private function executarStreaming(string $endpoint, array $payload, array $cabecalhos, string $protocolo, int $tenantId, string $fornecedor, string $modeloReal, ?int $sessaoId, array $messages): Generator
+    {
+        $fluxo = $this->clienteStream->stream($endpoint, $payload, $cabecalhos, $protocolo);
+        $textoCompleto = '';
+        $tokensTotais = 0;
+
+        foreach ($fluxo as $indice => $evento) {
+            if ($evento['texto'] !== '') {
+                $textoCompleto .= $evento['texto'];
+                $tokensTotais += $evento['tokens_estimados'];
+            }
+            yield $indice => $evento;
+        }
+
+        $this->persistirHistoricoETelemetria($tenantId, $sessaoId, SimuladorCognitivoIa::extrairUltimaPerguntaUsuario($messages), $textoCompleto, $tokensTotais, "{$fornecedor}/{$modeloReal}");
+    }
+
+    private function validarCotasSaaS(int $tenantId): void
+    {
+        try {
+            $this->verificadorSaas->validarAcessoModulo('ia');
+            if ($this->repositorioChat !== null) {
+                $this->verificadorSaas->validarLimiteTokensIa($this->repositorioChat->obterTotalTokensConsumidosMes($tenantId));
+            }
+        } catch (ExcecaoLimiteTenant $excecaoLimite) {
+            throw $excecaoLimite;
+        } catch (Throwable $erroContexto) {
+            RegistradorHistoricoSistema::registrarExcecao('REGRAS', $erroContexto, ['tenant_id' => $tenantId]);
+        }
+    }
+
+    private function persistirHistoricoETelemetria(int $tenantId, ?int $sessaoId, string $pergunta, string $resposta, int $tokensGastos, string $modelo): void
+    {
+        if ($this->repositorioChat !== null && $sessaoId !== null) {
+            try {
+                $this->repositorioChat->adicionarMensagem($sessaoId, 'user', $pergunta, ClienteStreamIa::estimarTokensO1($pergunta));
+                $this->repositorioChat->adicionarMensagem($sessaoId, 'assistant', $resposta, ClienteStreamIa::estimarTokensO1($resposta));
+            } catch (Throwable $erroGravacaoChat) {
+                RegistradorHistoricoSistema::registrarExcecao('DADOS', $erroGravacaoChat, ['sessao_id' => $sessaoId]);
+            }
+        }
+        $this->registarLog('SUCESSO', "Tenant [{$tenantId}] consumiu {$tokensGastos} tokens com {$modelo}");
+    }
+
+    private function registarLog(string $nivel, string $mensagem): void
+    {
+        RegistradorHistoricoSistema::registrarEvento('REGRAS', $nivel, $mensagem);
+        $caminhoLog = (string) ($this->config['caminho_log'] ?? '');
+        if ($caminhoLog !== '') {
+            @mkdir(dirname($caminhoLog), 0777, true);
+            @file_put_contents($caminhoLog, sprintf("[%s] [%s] %s\n", date('Y-m-d H:i:s'), $nivel, $mensagem), FILE_APPEND | LOCK_EX);
+        }
+    }
+}

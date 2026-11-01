@@ -8,6 +8,7 @@ use DomainException;
 use InvalidArgumentException;
 use Nucleo\Modulos\Erp\Repositorios\RepositorioEstoque;
 use Nucleo\Modulos\Erp\Repositorios\RepositorioProdutos;
+use Nucleo\Modulos\Ia\FerramentaIa;
 
 /**
  * Serviço de Negócio para Controle de Movimentações de Estoque e Valoração Kardex.
@@ -15,9 +16,11 @@ use Nucleo\Modulos\Erp\Repositorios\RepositorioProdutos;
 class ServicoEstoque
 {
     public function __construct(
-        private readonly RepositorioProdutos $repositorioProdutos,
-        private readonly RepositorioEstoque $repositorioEstoque
+        private ?RepositorioProdutos $repositorioProdutos = null,
+        private ?RepositorioEstoque $repositorioEstoque = null
     ) {
+        $this->repositorioProdutos = $repositorioProdutos ?? new RepositorioProdutos();
+        $this->repositorioEstoque = $repositorioEstoque ?? new RepositorioEstoque();
     }
 
     /**
@@ -98,6 +101,12 @@ class ServicoEstoque
      * 
      * @return array<string, float|int>
      */
+    #[FerramentaIa(
+        nome: 'erp_resumo_financeiro_estoque',
+        descricao: 'Calcula o resumo financeiro, total de peças e valoração do estoque de produtos no ERP.',
+        modulo: 'erp',
+        somenteLeitura: true
+    )]
     public function calcularResumoFinanceiroEstoque(): array
     {
         $produtos = $this->repositorioProdutos->listarProdutos();
@@ -121,4 +130,36 @@ class ServicoEstoque
             'lucro_bruto_projetado' => round($valorVendaTotal - $valorCustoTotal, 2),
         ];
     }
+
+    /**
+     * Consulta detalhes e saldo em estoque de um produto pelo seu SKU.
+     */
+    #[FerramentaIa(
+        nome: 'erp_consultar_produto_sku',
+        descricao: 'Consulta detalhes, saldo de estoque atual e preço de venda de um produto através do seu código SKU.',
+        modulo: 'erp',
+        descricoesParametros: ['sku' => 'Código SKU do produto (ex: PRD-100)'],
+        somenteLeitura: true
+    )]
+    public function consultarProdutoPorSku(int $tenantId, string $sku): array
+    {
+        $produto = $this->repositorioProdutos->buscarPorCodigo($sku);
+        if ($produto === null) {
+            return [
+                'sucesso' => false,
+                'mensagem' => "Produto com SKU '{$sku}' não encontrado para o locatário #{$tenantId}.",
+            ];
+        }
+
+        return [
+            'sucesso' => true,
+            'id' => $produto->id,
+            'codigo' => $produto->codigo,
+            'nome' => $produto->nome,
+            'estoque_atual' => $produto->estoqueAtual,
+            'preco_venda' => $produto->precoVenda,
+            'unidade' => $produto->unidade,
+        ];
+    }
 }
+

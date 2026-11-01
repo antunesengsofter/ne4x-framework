@@ -65,7 +65,20 @@ return static function (Roteador $roteador): void {
     $roteador->obter('/api/ia/sessoes', [\Nucleo\Modulos\Ia\Controladores\ControladorIa::class, 'sessoes']);
     $roteador->postar('/api/ia/conversar', [\Nucleo\Modulos\Ia\Controladores\ControladorIa::class, 'conversar']);
 
+    // 6.5.1 Ne4x IA Gateway (Compatível com OpenAI / Lovable API & Streaming SSE)
+    $roteador->postar('/v1/chat/completions', [\Nucleo\Modulos\Ia\Controladores\ControladorIa::class, 'chatCompletions']);
+    $roteador->postar('/api/ia/v1/chat/completions', [\Nucleo\Modulos\Ia\Controladores\ControladorIa::class, 'chatCompletions']);
+    $roteador->obter('/v1/health', [\Nucleo\Modulos\Ia\Controladores\ControladorIa::class, 'health']);
+    $roteador->obter('/api/ia/health', [\Nucleo\Modulos\Ia\Controladores\ControladorIa::class, 'health']);
+
     // 6.6 Módulo Trader (Ativos e Resumo Técnico)
     $roteador->obter('/api/trader/ativos', [\Nucleo\Modulos\Trader\Controladores\ControladorTrader::class, 'ativos']);
     $roteador->obter('/api/trader/resumo', [\Nucleo\Modulos\Trader\Controladores\ControladorTrader::class, 'resumo']);
+
+    // 7. Servidor Model Context Protocol (MCP) — Fase 11
+    $roteador->obter('/mcp', [\Nucleo\Mcp\Controladores\ControladorMcp::class, 'info']);
+    $roteador->postar('/mcp', [\Nucleo\Mcp\Controladores\ControladorMcp::class, 'processar']);
+    $roteador->obter('/mcp/sse', [\Nucleo\Mcp\Controladores\ControladorMcp::class, 'sse']);
 };
+
+

@@ -117,7 +117,7 @@ class NucleoHttp
 
          try {
              $resolvedor = new \Nucleo\Modulos\Saas\ResolvedorTenant();
-             $identificador = $resolvedor->resolverIdentificador($requisicao);
+             $identificador = $resolvedor->resolverIdentificador($requisicao, true);
 
              if ($identificador !== null && trim($identificador) !== '') {
                  $repo = new \Nucleo\Modulos\Saas\Repositorios\RepositorioTenants();

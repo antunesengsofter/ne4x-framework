@@ -30,32 +30,32 @@
     <div class="card-metrica" style="border-left: 4px solid var(--destaque-azul);">
         <span class="card-titulo">🏢 SaaS Multi-Tenant</span>
         <span class="card-valor">{{ $modulos['tenants'] ?? 0 }} Empresas</span>
-        <span class="card-info"><a href="/api/saas/tenant" style="color: var(--destaque-azul); text-decoration: none;">Ver API Locatário &rarr;</a></span>
+        <span class="card-info"><a href="/api/saas/tenant?tenant=1" style="color: var(--destaque-azul); text-decoration: none;">Ver API Locatário &rarr;</a></span>
     </div>
     <div class="card-metrica" style="border-left: 4px solid var(--destaque-verde);">
         <span class="card-titulo">👥 CRM & Funil</span>
         <span class="card-valor">{{ $modulos['contatos'] ?? 0 }} Contatos</span>
-        <span class="card-info"><a href="/api/crm/contatos" style="color: var(--destaque-verde); text-decoration: none;">Ver Contatos &rarr;</a></span>
+        <span class="card-info"><a href="/api/crm/contatos?tenant=1" style="color: var(--destaque-verde); text-decoration: none;">Ver Contatos &rarr;</a></span>
     </div>
     <div class="card-metrica" style="border-left: 4px solid var(--destaque-roxo);">
         <span class="card-titulo">📦 ERP & Kardex</span>
         <span class="card-valor">{{ $modulos['produtos'] ?? 0 }} Produtos</span>
-        <span class="card-info"><a href="/api/erp/produtos" style="color: var(--destaque-roxo); text-decoration: none;">Ver Catálogo &rarr;</a></span>
+        <span class="card-info"><a href="/api/erp/produtos?tenant=1" style="color: var(--destaque-roxo); text-decoration: none;">Ver Catálogo &rarr;</a></span>
     </div>
     <div class="card-metrica" style="border-left: 4px solid var(--destaque-alerta);">
         <span class="card-titulo">📰 CMS Conteúdo</span>
         <span class="card-valor">{{ $modulos['artigos'] ?? 0 }} Artigos</span>
-        <span class="card-info"><a href="/api/cms/artigos" style="color: var(--destaque-alerta); text-decoration: none;">Ver Artigos &rarr;</a></span>
+        <span class="card-info"><a href="/api/cms/artigos?tenant=1" style="color: var(--destaque-alerta); text-decoration: none;">Ver Artigos &rarr;</a></span>
     </div>
     <div class="card-metrica" style="border-left: 4px solid var(--destaque-azul);">
         <span class="card-titulo">🤖 IA & Agentes</span>
         <span class="card-valor">{{ $modulos['sessoes'] ?? 0 }} Sessões</span>
-        <span class="card-info"><a href="/api/ia/sessoes" style="color: var(--destaque-azul); text-decoration: none;">Ver Sessões &rarr;</a></span>
+        <span class="card-info"><a href="/api/ia/sessoes?tenant=1" style="color: var(--destaque-azul); text-decoration: none;">Ver Sessões &rarr;</a></span>
     </div>
     <div class="card-metrica" style="border-left: 4px solid var(--destaque-verde);">
         <span class="card-titulo">📈 Trader & Mercado</span>
         <span class="card-valor">{{ $modulos['ativos'] ?? 0 }} Ativos</span>
-        <span class="card-info"><a href="/api/trader/ativos" style="color: var(--destaque-verde); text-decoration: none;">Ver Ativos &rarr;</a></span>
+        <span class="card-info"><a href="/api/trader/ativos?tenant=1" style="color: var(--destaque-verde); text-decoration: none;">Ver Ativos &rarr;</a></span>
     </div>
 </div>
 

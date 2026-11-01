@@ -44,6 +44,7 @@ Navegue pelos módulos de acordo com sua necessidade ou siga a trilha de onboard
 | **08** | [Tutorial Prático: Primeira Feature](08_tutorial_hands_on_primeira_feature.md) | Guia prático construindo um módulo completo de Leads do zero (banco, rota, controller, view e teste). |
 | **09** | [Guia de Troubleshooting](09_guia_de_troubleshooting.md) | Diagnóstico rápido dos 15 problemas mais comuns do dia a dia e como inspecionar logs. |
 | **10** | [Módulos de Domínio & Multi-Tenancy](10_modulos_de_dominio_e_multitenancy.md) | Como criar módulos corporativos blindados contra vazamento de dados via `RepositorioTenantBase`. |
+| **11** | [Gestão de Versões & Releases](11_gestao_de_versoes_e_releases.md) | Como versionar (SemVer), disparar releases no GitHub Actions e usar os scripts de apoio. |
 
 ---
 

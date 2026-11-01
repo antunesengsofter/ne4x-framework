@@ -62,7 +62,7 @@ ne4x-framework/
 │   └── api_app/
 │       ├── .htaccess           # Reescreve URLs para o index.php
 │       └── index.php           # Front Controller único
-└── testes/                     # Suíte de testes automatizados (100% PHP nativo)
+└── tests/                      # Suíte de testes automatizados unificada (PHP + Python)
     ├── teste_bootstrap.php     # Validação de autoloader e inicializador
     ├── teste_http.php          # Requisições, respostas e roteador O(1)
     ├── teste_visao.php         # Motor de templates e cache de compilação
@@ -72,7 +72,13 @@ ne4x-framework/
     ├── teste_i18n_temas.php    # Validação unificada de i18n, temas e Herd
     ├── teste_modulos_dominio.php # Multi-tenancy e 6 módulos corporativos
     ├── teste_motor_templates_unificado.php # Motor híbrido (Blade, Twig, Latte, Plates)
-    └── executar_todos.php      # Runner unificado das 9 suítes
+    ├── teste_gateway_ia.php    # Ne4x IA Gateway & Streaming SSE
+    ├── teste_tool_calling_rag.php # Tool Calling O(1) & RAG Híbrido MySQL
+    ├── teste_servidor_mcp.php  # Servidor Nativo Model Context Protocol (MCP)
+    ├── teste_auditoria_geral.php # Auditoria Geral & Upgrades Cirúrgicos
+    ├── teste_camadas_raiz_governanca.php # Camadas físicas na raiz e governança
+    ├── teste_camadas_raiz_governanca.py  # Suíte determinística Python unittest
+    └── executar_todos.php      # Runner unificado das 14 suítes PHP
 ```
 
 ---
@@ -175,7 +181,8 @@ O **ne4x-framework** dispõe de um motor de renderização visual server-driven 
 Para rodar todos os testes automatizados do framework:
 
 ```bash
-php testes/executar_todos.php
+php tests/executar_todos.php
+python -m unittest discover -s tests -p "teste_*.py" -v
 ```
 
 ### Resultados da Suíte Consolidada

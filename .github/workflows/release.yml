@@ -1,0 +1,143 @@
+name: Release - Ne4x Framework
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: 'Versão explícita (ex: v1.3.0). Deixe em branco para calcular automaticamente.'
+        required: false
+        default: ''
+        type: string
+      tipo_incremento:
+        description: 'Se a versão não for informada, escolher o incremento SemVer:'
+        required: true
+        default: 'patch'
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+      prerelease:
+        description: 'Marcar como versão de pré-lançamento (Pre-release)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  testar:
+    name: Quality Gate - PHP ${{ matrix.php-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: [ '8.2', '8.3' ]
+
+    steps:
+      - name: Checkout do Código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: mbstring, pdo, pdo_mysql, curl, json
+          coverage: none
+
+      - name: Executar Suíte de Testes (14 Grupos)
+        run: php tests/executar_todos.php
+
+  publicar:
+    name: Publicar Release Oficial
+    needs: testar
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Completo com Histórico de Tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determinar e Garantir Tag da Release
+        id: definir_tag
+        shell: bash
+        run: |
+          set -e
+          
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${{ github.ref_name }}"
+            echo "Disparo por push de tag detectado: $TAG"
+          else
+            INPUT_VER="${{ github.event.inputs.versao }}"
+            if [ -n "$INPUT_VER" ]; then
+              # Normalizar para sempre iniciar com 'v'
+              if [[ "$INPUT_VER" != v* ]]; then
+                TAG="v$INPUT_VER"
+              else
+                TAG="$INPUT_VER"
+              fi
+              echo "Usando versão explícita informada no disparo manual: $TAG"
+            else
+              # Obter a última tag existente ou assumir v1.2.0
+              LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v1.2.0")
+              echo "Última tag encontrada no repositório: $LAST_TAG"
+              
+              # Remover o prefixo 'v' para manipulação numérica
+              SEMVER="${LAST_TAG#v}"
+              IFS='.' read -r -a PARTES <<< "$SEMVER"
+              MAJOR="${PARTES[0]:-1}"
+              MINOR="${PARTES[1]:-2}"
+              PATCH="${PARTES[2]:-0}"
+              
+              TIPO="${{ github.event.inputs.tipo_incremento }}"
+              case "$TIPO" in
+                major)
+                  MAJOR=$((MAJOR + 1))
+                  MINOR=0
+                  PATCH=0
+                  ;;
+                minor)
+                  MINOR=$((MINOR + 1))
+                  PATCH=0
+                  ;;
+                patch)
+                  PATCH=$((PATCH + 1))
+                  ;;
+              esac
+              
+              TAG="v${MAJOR}.${MINOR}.${PATCH}"
+              echo "Nova versão calculada por incremento ($TIPO): $TAG"
+            fi
+            
+            # Configurar bot do Git e criar a tag caso ela ainda não exista
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            
+            if ! git rev-parse "$TAG" >/dev/null 2>&1; then
+              echo "Criando e enviando nova tag $TAG para o repositório remoto..."
+              git tag -a "$TAG" -m "Release $TAG"
+              git push origin "$TAG"
+            else
+              echo "A tag $TAG já existe localmente ou no remoto."
+            fi
+          fi
+          
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "TAG=$TAG" >> $GITHUB_ENV
+
+      - name: Criar GitHub Release Oficial com Changelog Automático
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.definir_tag.outputs.tag }}
+          name: "Ne4x Framework ${{ steps.definir_tag.outputs.tag }}"
+          generate_release_notes: true
+          prerelease: ${{ github.event.inputs.prerelease || false }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

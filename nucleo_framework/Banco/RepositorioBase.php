@@ -10,19 +10,15 @@ use Nucleo\Comum\ExcecaoBanco;
 
 /**
  * Repositório Abstrato Base para Persistência Segura com PDO.
- * 
- * Implementa Prepared Statements estritos em 100% das consultas,
- * proteção mandatória contra vulnerabilidades de Mass Assignment
- * e suporte nativo a transações ACID seguras.
+ *
+ * Implementa Prepared Statements estritos, proteção contra Mass Assignment
+ * e transações ACID seguras.
  */
 abstract class RepositorioBase
 {
     protected string $tabela;
-    
-    /**
-     * Lista de colunas estritamente permitidas para inserção e atualização.
-     * @var array<int, string>
-     */
+
+    /** @var array<int, string> */
     protected array $camposPermitidos = [];
 
     protected ConexaoBanco $conexao;
@@ -39,21 +35,14 @@ abstract class RepositorioBase
         }
     }
 
-    /**
-     * Retorna a instância PDO ativa sob demanda.
-     */
     protected function pdo(): PDO
     {
         return $this->conexao->obterPdo();
     }
 
-    /**
-     * Busca um registro pelo seu identificador primário.
-     */
     public function buscarPorId(int|string $id): ?array
     {
-        $sql = "SELECT * FROM {$this->tabela} WHERE id = :id LIMIT 1";
-        $stmt = $this->pdo()->prepare($sql);
+        $stmt = $this->pdo()->prepare("SELECT * FROM {$this->tabela} WHERE id = :id LIMIT 1");
         $stmt->bindValue(':id', $id);
         $stmt->execute();
 
@@ -61,9 +50,6 @@ abstract class RepositorioBase
         return $resultado !== false ? $resultado : null;
     }
 
-    /**
-     * Busca múltiplos registros com filtros seguros e paginação.
-     */
     public function buscarTodos(array $criterios = [], int $limite = 50, int $deslocamento = 0): array
     {
         $sql = "SELECT * FROM {$this->tabela}";
@@ -83,7 +69,6 @@ abstract class RepositorioBase
         }
 
         $sql .= " LIMIT {$limite} OFFSET {$deslocamento}";
-
         $stmt = $this->pdo()->prepare($sql);
         foreach ($parametros as $param => $val) {
             $stmt->bindValue($param, $val);
@@ -93,11 +78,6 @@ abstract class RepositorioBase
         return $stmt->fetchAll();
     }
 
-    /**
-     * Insere um novo registro com proteção contra Mass Assignment.
-     * 
-     * @throws ExcecaoBanco Se nenhum campo permitido for fornecido
-     */
     public function inserir(array $dados): int|string
     {
         $dadosFiltrados = $this->filtrarCampos($dados);
@@ -109,7 +89,7 @@ abstract class RepositorioBase
         $placeholders = array_map(static fn(string $col): string => ":{$col}", $colunas);
 
         $sql = sprintf(
-            "INSERT INTO %s (%s) VALUES (%s)",
+            'INSERT INTO %s (%s) VALUES (%s)',
             $this->tabela,
             implode(', ', $colunas),
             implode(', ', $placeholders)
@@ -124,9 +104,6 @@ abstract class RepositorioBase
         return $this->pdo()->lastInsertId();
     }
 
-    /**
-     * Atualiza um registro existente filtrando campos permitidos.
-     */
     public function atualizar(int|string $id, array $dados): bool
     {
         $dadosFiltrados = $this->filtrarCampos($dados);
@@ -139,12 +116,7 @@ abstract class RepositorioBase
             $definicoes[] = "{$campo} = :{$campo}";
         }
 
-        $sql = sprintf(
-            "UPDATE %s SET %s WHERE id = :id",
-            $this->tabela,
-            implode(', ', $definicoes)
-        );
-
+        $sql = sprintf('UPDATE %s SET %s WHERE id = :id', $this->tabela, implode(', ', $definicoes));
         $stmt = $this->pdo()->prepare($sql);
         $stmt->bindValue(':id', $id);
         foreach ($dadosFiltrados as $campo => $valor) {
@@ -154,22 +126,13 @@ abstract class RepositorioBase
         return $stmt->execute();
     }
 
-    /**
-     * Remove um registro pelo identificador primário.
-     */
     public function remover(int|string $id): bool
     {
-        $sql = "DELETE FROM {$this->tabela} WHERE id = :id";
-        $stmt = $this->pdo()->prepare($sql);
+        $stmt = $this->pdo()->prepare("DELETE FROM {$this->tabela} WHERE id = :id");
         $stmt->bindValue(':id', $id);
         return $stmt->execute();
     }
 
-    /**
-     * Executa um callback dentro de uma transação ACID protegida.
-     * 
-     * @throws Throwable Reverte a transação e relança qualquer exceção ocorrida
-     */
     public function executarTransacional(callable $operacao): mixed
     {
         $this->pdo()->beginTransaction();
@@ -186,9 +149,6 @@ abstract class RepositorioBase
         }
     }
 
-    /**
-     * Filtra o array de entrada, mantendo unicamente as colunas autorizadas.
-     */
     protected function filtrarCampos(array $dados): array
     {
         $filtrados = [];

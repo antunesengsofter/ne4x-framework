@@ -16,10 +16,12 @@ nucleo_framework/Armazenamento/Cache/*
 nucleo_framework/Armazenamento/Logs/*
 !nucleo_framework/Armazenamento/Logs/.gitkeep
 
-# Ambientes Locais e Segredos
+# Ambientes Locais, Segredos e Backups
 .env
 .env.*
+!.env.example
 *.log
+backups_seguranca/
 
 # IDEs e Editores
 .vscode/

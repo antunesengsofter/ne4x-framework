@@ -31,8 +31,8 @@ class CompiladorVisao
             return $this->compilarExpressaoComFiltros($matches[1]);
         }, $conteudo) ?? $conteudo;
 
-        // Padrão PCRE com recursão para capturar parênteses aninhados perfeitamente
-        $padraoParenteses = '(\((?:[^()]++|(?1))*\))';
+        // Padrão PCRE com recursão nomeada para capturar parênteses aninhados perfeitamente
+        $padraoParenteses = '(?<expr>\((?:[^()]++|(?&expr))*\))';
 
         // 4. Diretiva de Tradução e Internacionalização @t(...)
         $conteudo = preg_replace('/@t\s*' . $padraoParenteses . '/', '<?= \Nucleo\I18n\Tradutor::instancia()->traduzir$1 ?>', $conteudo) ?? $conteudo;

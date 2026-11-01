@@ -1,0 +1,34 @@
+name: CI/CD - Validação Contínua
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  testes:
+    name: Testes PHP ${{ matrix.php-version }} no ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest ]
+        php-version: [ '8.2', '8.3' ]
+
+    steps:
+      - name: Checkout do Repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Ambiente PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: mbstring, pdo, pdo_mysql, curl, json
+          coverage: none
+
+      - name: Validar Versão do PHP
+        run: php -v
+
+      - name: Executar Suíte de Testes do Ne4x Framework
+        run: php tests/executar_todos.php

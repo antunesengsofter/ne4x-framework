@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Nucleo\Aplicacao\Controladores;
 
+use Nucleo\Banco\ConexaoBanco;
 use Nucleo\Http\Requisicao;
 use Nucleo\Http\Resposta;
+use Throwable;
 
 /**
  * Controlador de Verificação de Saúde e Latência da API (Healthcheck).
@@ -20,10 +22,41 @@ class ControladorApiStatus
         $memoriaAtualMb = round(memory_get_usage(true) / 1024 / 1024, 2);
         $memoriaPicoMb = round(memory_get_peak_usage(true) / 1024 / 1024, 2);
 
+        // Verificação ativa de conectividade e latência com o banco MySQL
+        $inicioDb = microtime(true);
+        $bancoOperacional = false;
+        $bancoInfo = [
+            'status' => 'desconectado',
+            'driver' => 'mysql',
+            'latencia_ms' => null,
+            'erro' => null,
+        ];
+
+        try {
+            $pdo = ConexaoBanco::obterInstancia()->obterPdo();
+            $stmt = $pdo->query('SELECT 1');
+            if ($stmt !== false) {
+                $bancoOperacional = true;
+                $latenciaDb = round((microtime(true) - $inicioDb) * 1000, 3);
+                $bancoInfo = [
+                    'status' => 'conectado',
+                    'driver' => 'mysql',
+                    'banco' => 'ne4x_banco',
+                    'latencia_ms' => $latenciaDb,
+                ];
+            }
+        } catch (Throwable $e) {
+            $bancoInfo['erro'] = $e->getMessage();
+        }
+
+        $statusGeral = $bancoOperacional ? 'operacional' : 'degradado';
+        $codigoHttp = $bancoOperacional ? 200 : 503;
+
         return Resposta::json([
-            'status' => 'operacional',
+            'status' => $statusGeral,
             'sistema' => 'Framework Corporativo Ágil (ne4x-framework)',
             'versao' => '1.0.0',
+            'banco_dados' => $bancoInfo,
             'ambiente' => [
                 'php_versao' => PHP_VERSION,
                 'servidor' => $_SERVER['SERVER_SOFTWARE'] ?? 'LiteSpeed/CLI',
@@ -37,6 +70,6 @@ class ControladorApiStatus
                 'dentro_do_limite' => $memoriaPicoMb < 4.0,
             ],
             'timestamp' => date('Y-m-d H:i:s'),
-        ]);
+        ], $codigoHttp);
     }
 }

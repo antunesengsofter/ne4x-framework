@@ -60,6 +60,14 @@ class ConexaoBanco
     }
 
     /**
+     * Alias canônico de conveniência para obterPdo().
+     */
+    public function pdo(): PDO
+    {
+        return $this->obterPdo();
+    }
+
+    /**
      * Obtém o objeto PDO ativo, inicializando a conexão sob demanda se necessário.
      * 
      * @throws ExcecaoBanco Em caso de falha de autenticação ou rede com o banco

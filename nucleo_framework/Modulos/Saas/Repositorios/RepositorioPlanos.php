@@ -21,7 +21,9 @@ class RepositorioPlanos extends RepositorioBase
         'limite_usuarios',
         'limite_produtos',
         'modulos_liberados',
+        'limite_tokens_ia',
     ];
+
 
     /**
      * Localiza um plano pelo seu identificador primário.
@@ -44,5 +46,15 @@ class RepositorioPlanos extends RepositorioBase
 
         $dados = $stmt->fetch(PDO::FETCH_ASSOC);
         return $dados !== false ? Plano::deArray($dados) : null;
+    }
+
+    /**
+     * Retorna todos os planos cadastrados como instâncias de Plano.
+     * @return list<Plano>
+     */
+    public function listarPlanos(): array
+    {
+        $linhas = $this->buscarTodos([], 100);
+        return array_map(static fn(array $d): Plano => Plano::deArray($d), $linhas);
     }
 }
