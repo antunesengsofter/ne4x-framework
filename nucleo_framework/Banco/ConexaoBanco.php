@@ -83,7 +83,7 @@ class ConexaoBanco
         try {
             $host = $this->config['host'] ?? '127.0.0.1';
             $porta = $this->config['porta'] ?? 3306;
-            $banco = $this->config['banco'] ?? 'ne4x_banco';
+            $banco = $this->config['banco'] ?? (getenv('DB_DATABASE') ?: 'ne4x-framework');
             $charset = $this->config['charset'] ?? 'utf8mb4';
 
             $dsn = "mysql:host={$host};port={$porta};dbname={$banco};charset={$charset}";

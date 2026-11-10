@@ -1,0 +1,11 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Script Wrapper Executável Bash/POSIX para o Servidor MCP do ne4x-framework.
+ */
+
+require __DIR__ . '/mcp.php';
+

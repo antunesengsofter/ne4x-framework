@@ -166,7 +166,8 @@ assert($jsonStatus['status'] === 'operacional', "Status geral deve ser 'operacio
 assert(isset($jsonStatus['banco_dados']), 'Resposta deve conter nó banco_dados');
 assert($jsonStatus['banco_dados']['status'] === 'conectado', "Status do banco deve ser 'conectado'");
 assert($jsonStatus['banco_dados']['driver'] === 'mysql', "Driver deve ser 'mysql'");
-assert($jsonStatus['banco_dados']['banco'] === 'ne4x_banco', "Banco deve ser 'ne4x_banco'");
+$bancoEsperado = getenv('DB_DATABASE') ?: 'ne4x-framework';
+assert($jsonStatus['banco_dados']['banco'] === $bancoEsperado, "Banco deve ser '{$bancoEsperado}'");
 assert(is_numeric($jsonStatus['banco_dados']['latencia_ms']), 'Latência do banco deve ser numérica');
 
 // ---------------------------------------------------------------------

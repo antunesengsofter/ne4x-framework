@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/mcp.json",
+  "mcpServers": {
+    "ne4x-framework": {
+      "command": "php",
+      "args": ["bin/mcp.php", "--tenant=1"],
+      "env": {
+        "NE4X_AMBIENTE": "desenvolvimento"
+      }
+    }
+  }
+}
+

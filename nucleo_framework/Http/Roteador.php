@@ -105,6 +105,69 @@ class Roteador
     }
 
     /**
+     * Retorna a lista de rotas estáticas cadastradas na tabela hash O(1).
+     *
+     * @return array<string, array<string, callable|array>>
+     */
+    public function obterRotasEstaticas(): array
+    {
+        return $this->rotasEstaticas;
+    }
+
+    /**
+     * Retorna a lista de rotas dinâmicas compiladas.
+     *
+     * @return array<string, array<int, array{padrao: string, nomesParametros: array<int, string>, acao: callable|array}>>
+     */
+    public function obterRotasDinamicas(): array
+    {
+        return $this->rotasDinamicas;
+    }
+
+    /**
+     * Retorna todas as rotas registradas em formato normalizado para inspeção e MCP.
+     *
+     * @return array<int, array{metodo: string, caminho: string, tipo: string, controlador: string}>
+     */
+    public function obterTodasRotas(): array
+    {
+        $lista = [];
+
+        foreach ($this->rotasEstaticas as $metodo => $rotas) {
+            foreach ($rotas as $caminho => $acao) {
+                $controladorDesc = is_array($acao)
+                    ? (is_object($acao[0]) ? get_class($acao[0]) : (string) $acao[0]) . '@' . (string) ($acao[1] ?? '')
+                    : 'Closure/Callable';
+
+                $lista[] = [
+                    'metodo' => $metodo,
+                    'caminho' => $caminho,
+                    'tipo' => 'estatica',
+                    'controlador' => $controladorDesc,
+                ];
+            }
+        }
+
+        foreach ($this->rotasDinamicas as $metodo => $rotas) {
+            foreach ($rotas as $itemRota) {
+                $acao = $itemRota['acao'];
+                $controladorDesc = is_array($acao)
+                    ? (is_object($acao[0]) ? get_class($acao[0]) : (string) $acao[0]) . '@' . (string) ($acao[1] ?? '')
+                    : 'Closure/Callable';
+
+                $lista[] = [
+                    'metodo' => $metodo,
+                    'caminho' => $itemRota['padrao'],
+                    'tipo' => 'dinamica',
+                    'controlador' => $controladorDesc,
+                ];
+            }
+        }
+
+        return $lista;
+    }
+
+    /**
      * Registra uma rota no roteador, segregando estáticas de dinâmicas.
      */
     public function adicionar(string $metodo, string $caminho, callable|array $acao): self

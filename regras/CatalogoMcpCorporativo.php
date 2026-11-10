@@ -108,6 +108,29 @@ final class CatalogoMcpCorporativo
                 ];
             }
         );
+
+        $servidorMcp->registrarRecurso(
+            'ne4x://crm/assinaturas',
+            'Contratos e Assinaturas Recorrentes do CRM',
+            'Lista de contratos ativos, receita mensal recorrente (MRR) e dados de cobrança.',
+            'application/json',
+            static function (int $identificadorTenant) use ($repositorioRecursos): array {
+                $listaAssinaturas = $repositorioRecursos->buscarAssinaturasPorTenant($identificadorTenant);
+                $receitaRecorrente = 0.0;
+                foreach ($listaAssinaturas as $assinatura) {
+                    if (($assinatura['situacao'] ?? '') === 'ativa') {
+                        $receitaRecorrente += (float) ($assinatura['valor_mensal'] ?? 0.0);
+                    }
+                }
+
+                return [
+                    'tenant_id' => $identificadorTenant,
+                    'total_assinaturas' => count($listaAssinaturas),
+                    'mrr_total' => round($receitaRecorrente, 2),
+                    'assinaturas' => $listaAssinaturas,
+                ];
+            }
+        );
     }
 
     private static function registrarPromptsCorporativos(ServidorMcp $servidorMcp): void

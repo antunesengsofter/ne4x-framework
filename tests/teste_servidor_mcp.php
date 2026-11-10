@@ -67,13 +67,13 @@ $servicoEstoque = new ServicoEstoque(
         public function buscarPorCodigo(string $codigo): ?Produto
         {
             if ($codigo === 'SKU-MCP-01') {
-                return new Produto(99, 1, 'SKU-MCP-01', 'Sensor IoT Industrial', 'UN', 149.90, 80.00, 42.0, 10.0);
+                return new Produto(99, 1, 'SKU-MCP-01', 'Sensor IoT Industrial', 149.90, 80.00, 42.0, 10.0, 'UN');
             }
             return null;
         }
         public function listarProdutos(int $limite = 100, int $deslocamento = 0): array
         {
-            return [new Produto(99, 1, 'SKU-MCP-01', 'Sensor IoT Industrial', 'UN', 149.90, 80.00, 42.0, 10.0)];
+            return [new Produto(99, 1, 'SKU-MCP-01', 'Sensor IoT Industrial', 149.90, 80.00, 42.0, 10.0, 'UN')];
         }
     }
 );

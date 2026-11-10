@@ -177,6 +177,79 @@ class ControladorIa
     }
 
     /**
+     * Endpoint padrão OpenAI para listagem de modelos compatíveis (GET /v1/models).
+     * Permite que Claude Code, Cursor, Cline e outros agentes descubram os modelos do gateway.
+     */
+    public function models(Requisicao $requisicao): Resposta
+    {
+        $tenantId = ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo()->id : 1;
+        $respostaOpenAi = $this->servicoGateway->obterModelosFormatoOpenAi($tenantId);
+
+        return Resposta::json($respostaOpenAi, 200, [
+            'Access-Control-Allow-Origin' => '*',
+            'Access-Control-Allow-Methods' => 'GET, OPTIONS',
+            'Access-Control-Allow-Headers' => 'Content-Type, Authorization',
+        ]);
+    }
+
+    /**
+     * Dispara a sincronização dinâmica de modelos com as APIs externas (POST /api/ia/provedores/sincronizar).
+     */
+    public function sincronizarModelos(Requisicao $requisicao): Resposta
+    {
+        $tenantId = ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo()->id : 1;
+
+        // Permite envio de chaves no corpo da requisição para validação imediata
+        $dadosPost = (array) ($requisicao->obterJson() ?? $requisicao->dadosPost ?? []);
+        $chaves = [];
+        if (isset($dadosPost['chaves']) && is_array($dadosPost['chaves'])) {
+            $chaves = $dadosPost['chaves'];
+        } elseif (isset($dadosPost['google']) || isset($dadosPost['openai']) || isset($dadosPost['openrouter'])) {
+            $chaves = [
+                'google' => (string) ($dadosPost['google'] ?? ''),
+                'openai' => (string) ($dadosPost['openai'] ?? ''),
+                'openrouter' => (string) ($dadosPost['openrouter'] ?? ''),
+            ];
+        }
+
+        $resultado = $this->servicoGateway->sincronizarCatalogoModelos($chaves, $tenantId);
+
+        return Resposta::json([
+            'sucesso' => true,
+            'mensagem' => 'Sincronização dinâmica de modelos concluída.',
+            'resultado' => $resultado,
+        ], 200);
+    }
+
+    /**
+     * Retorna o status de conexão e configuração dos provedores (GET /api/ia/provedores/status).
+     */
+    public function statusProvedores(Requisicao $requisicao): Resposta
+    {
+        $tenantId = ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo()->id : 1;
+        $catalogo = $this->servicoGateway->obterCatalogoModelos();
+        $modelosConsolidados = $this->servicoGateway->obterCatalogoModelosConsolidado($tenantId);
+
+        $statusProvedores = [];
+        foreach (['google', 'openai', 'openrouter'] as $prov) {
+            $infoProv = $catalogo['fornecedores'][$prov] ?? null;
+            $modelosProv = array_filter($modelosConsolidados, static fn(array $m) => ($m['provedor'] ?? '') === $prov);
+
+            $statusProvedores[$prov] = [
+                'nome' => $infoProv['nome'] ?? ucfirst($prov),
+                'configurado' => !empty($infoProv['tem_chave']),
+                'total_modelos' => count($modelosProv),
+            ];
+        }
+
+        return Resposta::json([
+            'sucesso' => true,
+            'provedores_principais' => $statusProvedores,
+            'total_modelos_disponiveis' => count($modelosConsolidados),
+        ]);
+    }
+
+    /**
      * Endpoint de saúde, diagnóstico e catálogo de modelos (/v1/health).
      */
     public function health(Requisicao $requisicao): Resposta

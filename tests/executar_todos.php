@@ -23,6 +23,13 @@ $suitesDeTeste = [
     '12. Servidor Nativo Model Context Protocol (MCP)' => 'teste_servidor_mcp.php',
     '13. Auditoria Geral & Upgrades Cirúrgicos' => 'teste_auditoria_geral.php',
     '14. Camadas Físicas na Raiz & Governança Determinística' => 'teste_camadas_raiz_governanca.php',
+    '15. Cache Multi-Driver O(1) & Cache-Aside' => 'teste_cache_unificado.php',
+    '16. Autenticação Segura, RBAC & 2FA TOTP' => 'teste_autenticacao_2fa_rbac.php',
+    '17. Filas Assíncronas Transacionais & Worker' => 'teste_filas_assincronas.php',
+    '18. CRM: Gestão de Assinaturas Recorrentes & PIX' => 'teste_crud_assinaturas.php',
+    '19. Integração MCP Multi-Harness (Claude, Gemini, Antigravity)' => 'teste_mcp_harness_integration.php',
+    '20. Gateway IA Multi-Provedor & Auto-Discovery de Modelos' => 'teste_gateway_modelos_ia.php',
+    '21. Frontend Oficial, CMS com Gutenberg & Templates de Desenvolvedor' => 'teste_frontend_cms_gutenberg.php',
 ];
 
 echo "\n🚀 INICIANDO VALIDAÇÃO COMPLETA DO FRAMEWORK CORPORATIVO ÁGIL (tests/)\n";
@@ -30,10 +37,11 @@ echo str_repeat('-', 70) . "\n";
 
 $totalFalhas = 0;
 $inicioTotal = microtime(true);
+$binarioPhp = defined('PHP_BINARY') && PHP_BINARY !== '' ? escapeshellarg(PHP_BINARY) : 'php';
 
 foreach ($suitesDeTeste as $rotuloSuite => $arquivoSuite) {
     echo "▶ Executando: {$rotuloSuite} ({$arquivoSuite})...\n";
-    $comandoExecucao = 'php ' . escapeshellarg(__DIR__ . DIRECTORY_SEPARATOR . $arquivoSuite);
+    $comandoExecucao = $binarioPhp . ' ' . escapeshellarg(__DIR__ . DIRECTORY_SEPARATOR . $arquivoSuite);
 
     $linhasSaida = [];
     $codigoRetorno = 0;
@@ -57,7 +65,7 @@ $tempoTotalMs = (microtime(true) - $inicioTotal) * 1000;
 echo str_repeat('=', 70) . "\n";
 
 if ($totalFalhas === 0) {
-    echo sprintf("🎉 TODAS AS 14 SUÍTES PASSARAM COM 100%% DE SUCESSO! (Tempo Total: %.2f ms)\n", $tempoTotalMs);
+    echo sprintf("🎉 TODAS AS %d SUÍTES PASSARAM COM 100%% DE SUCESSO! (Tempo Total: %.2f ms)\n", count($suitesDeTeste), $tempoTotalMs);
     echo "Ambiente pronto para produção em cPanel / LiteSpeed / CloudLinux.\n";
     exit(0);
 }

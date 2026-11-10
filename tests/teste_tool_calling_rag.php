@@ -102,7 +102,8 @@ assert(abs($simRapida - $simTradicional) < 1e-4);
 assert(count(VetorBinario::reduzirMatryoshka(array_fill(0, 10, 0.5), 5)) === 5);
 echo " [OK] 5. Motor Vetorial Binário IEEE 754, normalização L2 e Matryoshka validados.\n";
 
-$conexao = ConexaoBanco::obterInstancia(['driver' => 'mysql', 'host' => '127.0.0.1', 'porta' => 3306, 'banco' => 'ne4x_banco', 'usuario' => 'root', 'senha' => '', 'charset' => 'utf8mb4']);
+$nomeBancoAtivo = getenv('DB_DATABASE') ?: 'ne4x-framework';
+$conexao = ConexaoBanco::obterInstancia(['driver' => 'mysql', 'host' => '127.0.0.1', 'porta' => 3306, 'banco' => $nomeBancoAtivo, 'usuario' => 'root', 'senha' => '', 'charset' => 'utf8mb4']);
 $repoRag = new RepositorioRagTenant($conexao);
 $repoRag->migrarTabela();
 $conexao->obterPdo()->exec('DELETE FROM ia_conhecimento_vetorial WHERE id_tenant = 1;');

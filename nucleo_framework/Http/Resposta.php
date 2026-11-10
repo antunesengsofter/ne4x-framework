@@ -53,6 +53,28 @@ class Resposta
     }
 
     /**
+     * Cria uma resposta de redirecionamento HTTP (301/302).
+     */
+    public static function redirecionar(string $url, int $status = 302): self
+    {
+        return new self(
+            conteudo: '',
+            status: $status,
+            cabecalhos: ['Location' => $url]
+        );
+    }
+
+    public function obterCodigoStatus(): int
+    {
+        return $this->status;
+    }
+
+    public function obterCorpo(): string
+    {
+        return $this->conteudo;
+    }
+
+    /**
      * Envia os cabeçalhos e o corpo da resposta para o cliente.
      */
     public function enviar(): void

@@ -1,0 +1,17 @@
+# ----------------------------------------------------------------------
+# Configuração Apache / Laragon para o ne4x-framework
+# ----------------------------------------------------------------------
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Ignorar arquivos e diretórios físicos existentes
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Encaminhar todas as outras requisições para o index.php raiz
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+

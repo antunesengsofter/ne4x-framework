@@ -44,7 +44,7 @@ class ControladorMcp
                 'sse_stream' => '/mcp/sse',
             ],
             'status' => 'online',
-        ]);
+        ], 200, $this->obterCabecalhosCors());
     }
 
     /**
@@ -55,6 +55,8 @@ class ControladorMcp
         $tenantId = $this->resolverTenantId($requisicao);
         $this->servidorMcp->definirTenantId($tenantId);
 
+        $cabecalhosCors = $this->obterCabecalhosCors();
+
         $corpoBruto = $requisicao->corpoBruto;
         if (trim($corpoBruto) === '') {
             $erro = ProtocoloMcp::criarRespostaErro(
@@ -62,7 +64,7 @@ class ControladorMcp
                 ProtocoloMcp::ERRO_REQUISICAO_INVALIDA,
                 'Corpo da requisição HTTP POST vazio.'
             );
-            return Resposta::json($erro, 400);
+            return Resposta::json($erro, 400, $cabecalhosCors);
         }
 
         try {
@@ -70,17 +72,31 @@ class ControladorMcp
         } catch (Throwable $e) {
             $codigo = $e->getCode() !== 0 ? (int) $e->getCode() : ProtocoloMcp::ERRO_PARSE;
             $erro = ProtocoloMcp::criarRespostaErro(null, $codigo, $e->getMessage());
-            return Resposta::json($erro, 400);
+            return Resposta::json($erro, 400, $cabecalhosCors);
         }
 
         $resposta = $this->servidorMcp->processarRequisicao($dados);
 
         // Notificações JSON-RPC não exigem conteúdo de retorno
         if ($resposta === null) {
-            return new Resposta('', 204);
+            return new Resposta('', 204, $cabecalhosCors);
         }
 
-        return Resposta::json($resposta, 200);
+        return Resposta::json($resposta, 200, $cabecalhosCors);
+    }
+
+    /**
+     * Retorna os cabeçalhos padrão para interoperabilidade CORS com clientes MCP web/Electron.
+     *
+     * @return array<string, string>
+     */
+    private function obterCabecalhosCors(): array
+    {
+        return [
+            'Access-Control-Allow-Origin' => '*',
+            'Access-Control-Allow-Methods' => 'GET, POST, OPTIONS',
+            'Access-Control-Allow-Headers' => 'Content-Type, Authorization, x-tenant-id, Mcp-Session-Id',
+        ];
     }
 
     /**

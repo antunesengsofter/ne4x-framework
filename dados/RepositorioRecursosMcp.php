@@ -105,5 +105,32 @@ final class RepositorioRecursosMcp
             return [];
         }
     }
+
+    /**
+     * Busca os contratos e assinaturas ativas do locatário ativo.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function buscarAssinaturasPorTenant(int $identificadorTenant): array
+    {
+        try {
+            $instanciaPdo = $this->conexaoBanco->obterPdo();
+            $comandoSql = 'SELECT id, id_cliente, titulo_plano, valor_mensal, dia_vencimento, situacao, chave_pix
+                           FROM com_assinaturas
+                           WHERE id_tenant = :identificador_tenant
+                             AND excluido_em IS NULL';
+            $declaracaoPreparada = $instanciaPdo->prepare($comandoSql);
+            $declaracaoPreparada->bindValue(':identificador_tenant', $identificadorTenant, \PDO::PARAM_INT);
+            $declaracaoPreparada->execute();
+
+            return $declaracaoPreparada->fetchAll();
+        } catch (Throwable $erroBanco) {
+            RegistradorHistoricoSistema::registrarExcecao('DADOS', $erroBanco, [
+                'recurso' => 'ne4x://crm/assinaturas',
+                'tenant_id' => $identificadorTenant,
+            ]);
+            return [];
+        }
+    }
 }
 

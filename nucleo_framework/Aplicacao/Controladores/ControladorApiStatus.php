@@ -41,7 +41,7 @@ class ControladorApiStatus
                 $bancoInfo = [
                     'status' => 'conectado',
                     'driver' => 'mysql',
-                    'banco' => 'ne4x_banco',
+                    'banco' => getenv('DB_DATABASE') ?: 'ne4x-framework',
                     'latencia_ms' => $latenciaDb,
                 ];
             }

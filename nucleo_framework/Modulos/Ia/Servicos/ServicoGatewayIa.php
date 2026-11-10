@@ -13,6 +13,7 @@ use Nucleo\Modulos\Saas\ContextoTenant;
 use Nucleo\Modulos\Saas\ExcecaoLimiteTenant;
 use Nucleo\Modulos\Saas\Servicos\VerificadorLimitesSaas;
 use Regras\RoteadorFornecedoresIa;
+use Regras\ServicoSincronizacaoModelosIa;
 use Regras\SimuladorCognitivoIa;
 use Throwable;
 
@@ -29,15 +30,17 @@ class ServicoGatewayIa
     private VerificadorLimitesSaas $verificadorSaas;
     private ?RepositorioChat $repositorioChat;
     private ClienteStreamIa $clienteStream;
+    private ServicoSincronizacaoModelosIa $sincronizadorModelos;
 
     /** @param array<string, mixed>|null $config */
-    public function __construct(?array $config = null, ?VerificadorLimitesSaas $verificadorSaas = null, ?RepositorioChat $repositorioChat = null, ?ClienteStreamIa $clienteStream = null)
+    public function __construct(?array $config = null, ?VerificadorLimitesSaas $verificadorSaas = null, ?RepositorioChat $repositorioChat = null, ?ClienteStreamIa $clienteStream = null, ?ServicoSincronizacaoModelosIa $sincronizador = null)
     {
         $arquivoConfig = dirname(__DIR__, 3) . '/Configuracao/ia.php';
         $this->config = $config ?? (file_exists($arquivoConfig) ? (array) require $arquivoConfig : []);
         $this->verificadorSaas = $verificadorSaas ?? new VerificadorLimitesSaas();
         $this->repositorioChat = $repositorioChat;
         $this->clienteStream = $clienteStream ?? new ClienteStreamIa((int) ($this->config['tempo_limite'] ?? 10), (int) ($this->config['tempo_limite_inatividade_stream'] ?? 45));
+        $this->sincronizadorModelos = $sincronizador ?? new ServicoSincronizacaoModelosIa($this->config);
     }
 
     public function autenticarRequisicao(?string $cabecalhoAuth): bool
@@ -103,7 +106,53 @@ class ServicoGatewayIa
     /** @return array<string, mixed> */
     public function obterCatalogoModelos(): array
     {
-        return RoteadorFornecedoresIa::formatarCatalogoModelos($this->config);
+        $base = RoteadorFornecedoresIa::formatarCatalogoModelos($this->config);
+        $catalogoDinamico = $this->sincronizadorModelos->obterCatalogoConsolidado();
+
+        // Enriquece modelos dinâmicos por fornecedor
+        foreach ($catalogoDinamico as $m) {
+            $prov = (string) ($m['provedor'] ?? '');
+            if (isset($base['fornecedores'][$prov])) {
+                $idLimpo = (string) ($m['id_puro'] ?? str_replace("{$prov}/", '', $m['id']));
+                if (!in_array($idLimpo, (array) ($base['fornecedores'][$prov]['modelos'] ?? []), true)) {
+                    $base['fornecedores'][$prov]['modelos'][] = $idLimpo;
+                }
+            }
+        }
+
+        return $base;
+    }
+
+    /**
+     * Retorna o catálogo consolidado em mapa associativo.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function obterCatalogoModelosConsolidado(?int $tenantId = null): array
+    {
+        return $this->sincronizadorModelos->obterCatalogoConsolidado($tenantId);
+    }
+
+    /**
+     * Retorna os modelos no formato canônico da OpenAI GET /v1/models.
+     *
+     * @return array{object: string, data: array<int, array<string, mixed>>}
+     */
+    public function obterModelosFormatoOpenAi(?int $tenantId = null): array
+    {
+        $catalogo = $this->sincronizadorModelos->obterCatalogoConsolidado($tenantId);
+        return ServicoSincronizacaoModelosIa::formatarParaOpenAi($catalogo);
+    }
+
+    /**
+     * Sincroniza dinamicamente as APIs dos provedores cadastrados.
+     *
+     * @param array<string, string> $chavesSubstitutas
+     * @return array{sucesso: bool, sincronizados: array<string, int>, total_modelos: int, erros: array<string, string>}
+     */
+    public function sincronizarCatalogoModelos(array $chavesSubstitutas = [], ?int $tenantId = null): array
+    {
+        return $this->sincronizadorModelos->sincronizarTodos($chavesSubstitutas, $tenantId);
     }
 
     /**

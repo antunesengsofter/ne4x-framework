@@ -27,3 +27,23 @@ CREATE TABLE IF NOT EXISTS saas_tenants (
     INDEX idx_tenant_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Carga Inicial Idempotente de Planos e Locatários Padrão
+INSERT INTO saas_planos (id, nome, slug, limite_usuarios, limite_produtos, limite_tokens_ia, modulos_liberados)
+VALUES 
+(1, 'Plano Starter', 'starter', 2, 5, 50000, '["crm", "cms"]'),
+(2, 'Plano Enterprise', 'enterprise', -1, -1, 1000000, '["saas", "crm", "erp", "cms", "ia", "trader"]')
+ON DUPLICATE KEY UPDATE 
+    nome = VALUES(nome),
+    limite_usuarios = VALUES(limite_usuarios),
+    limite_produtos = VALUES(limite_produtos),
+    limite_tokens_ia = VALUES(limite_tokens_ia),
+    modulos_liberados = VALUES(modulos_liberados);
+
+INSERT INTO saas_tenants (id, slug, razao_social, documento, email, status, plano_id)
+VALUES 
+(1, 'acme', 'Acme Corporation', '11.222.333/0001-44', 'contato@acme.com', 'ativo', 1),
+(2, 'globex', 'Globex International', '99.888.777/0001-66', 'admin@globex.com', 'ativo', 2)
+ON DUPLICATE KEY UPDATE 
+    razao_social = VALUES(razao_social),
+    status = VALUES(status),
+    plano_id = VALUES(plano_id);

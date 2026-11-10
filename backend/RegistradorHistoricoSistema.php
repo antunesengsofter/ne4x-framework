@@ -57,6 +57,19 @@ final class RegistradorHistoricoSistema
     }
 
     /**
+     * Atalho semântico para registrar eventos informativos.
+     *
+     * @param array<string, mixed> $contextoExtra
+     */
+    public static function registrarInfo(
+        string $camadaOrigem,
+        string $mensagemEvento,
+        array $contextoExtra = []
+    ): bool {
+        return self::registrarEvento($camadaOrigem, 'INFO', $mensagemEvento, $contextoExtra);
+    }
+
+    /**
      * Atalho semântico para registrar exceções capturadas em blocos try/catch sem engolir erros.
      */
     public static function registrarExcecao(

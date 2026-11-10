@@ -157,12 +157,13 @@ class Requisicao
             return $tradutor->normalizarIdioma($parametro);
         }
 
-        // 2. Cookie de preferência ne4x_lang
-        if (isset($_COOKIE['ne4x_lang']) && is_string($_COOKIE['ne4x_lang'])) {
-            return $tradutor->normalizarIdioma($_COOKIE['ne4x_lang']);
+        // 2. Cookie de preferência ne4x_idioma ou ne4x_lang
+        $cookieIdioma = $_COOKIE['ne4x_idioma'] ?? $_COOKIE['ne4x_lang'] ?? null;
+        if (is_string($cookieIdioma) && trim($cookieIdioma) !== '') {
+            return $tradutor->normalizarIdioma($cookieIdioma);
         }
         $cabecalhoCookie = $this->obterCabecalho('cookie');
-        if ($cabecalhoCookie !== null && preg_match('/(?:^|;\s*)ne4x_lang=([^;]+)/', $cabecalhoCookie, $matches)) {
+        if ($cabecalhoCookie !== null && preg_match('/(?:^|;\s*)(?:ne4x_idioma|ne4x_lang)=([^;]+)/', $cabecalhoCookie, $matches)) {
             return $tradutor->normalizarIdioma(urldecode($matches[1]));
         }
 

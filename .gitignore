@@ -29,7 +29,10 @@ backups_seguranca/
 *.sublime-project
 *.sublime-workspace
 
-# Sistema Operacional
+# Sistema Operacional e Interpretadores
 .DS_Store
 Thumbs.db
 desktop.ini
+__pycache__/
+*.pyc
+tests/__pycache__/

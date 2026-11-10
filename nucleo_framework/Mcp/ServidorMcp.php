@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Nucleo\Mcp;
 
 use Backend\RegistradorHistoricoSistema;
+use Nucleo\Mcp\Ferramentas\FerramentasIntrospeccaoSistema;
 use Nucleo\Modulos\Erp\Servicos\ServicoEstoque;
 use Nucleo\Modulos\Ia\RegistroFerramentasIa;
 use Regras\CatalogoMcpCorporativo;
@@ -49,6 +50,15 @@ class ServidorMcp
 
             if (!$this->registroFerramentas->carregarDeCacheCompilado($caminhoCache)) {
                 $this->registroFerramentas->registrarServico(ServicoEstoque::class);
+                $this->registroFerramentas->registrarServico(\Regras\ServicoAssinaturasRecorrentes::class);
+                $this->registroFerramentas->registrarServico(FerramentasIntrospeccaoSistema::class);
+            }
+
+            $mapaAtual = $this->registroFerramentas->obterMapaFerramentas();
+            if (!isset($mapaAtual['crm_consultar_assinatura']) || !isset($mapaAtual['ne4x_obter_info_sistema'])) {
+                $this->registroFerramentas->registrarServico(\Regras\ServicoAssinaturasRecorrentes::class);
+                $this->registroFerramentas->registrarServico(FerramentasIntrospeccaoSistema::class);
+                $this->registroFerramentas->salvarCacheCompilado($caminhoCache);
             }
         }
 
@@ -134,7 +144,9 @@ class ServidorMcp
             return match ($metodo) {
                 'initialize' => $this->executarInitialize($id),
                 'notifications/initialized', 'initialized' => $this->executarInitialized($id, $isNotificacao),
+                'notifications/cancelled' => null,
                 'ping' => ProtocoloMcp::criarRespostaSucesso($id, []),
+                'roots/list' => $this->executarListarRoots($id),
                 'tools/list' => ProtocoloMcp::criarRespostaSucesso($id, ['tools' => $this->registroFerramentas->exportarSchemaMcp($this->modulosPermitidos)]),
                 'tools/call' => DespachanteProtocoloMcp::executarChamadaFerramenta($id, $params, $this->registroFerramentas, $this->tenantId, $this->modulosPermitidos),
                 'resources/list' => DespachanteProtocoloMcp::listarRecursos($id, $this->catalogoRecursos),
@@ -162,9 +174,26 @@ class ServidorMcp
                 'tools' => ['listChanged' => false],
                 'resources' => ['subscribe' => false, 'listChanged' => false],
                 'prompts' => ['listChanged' => false],
+                'roots' => ['listChanged' => false],
             ],
             'serverInfo' => ['name' => $this->nomeServidor, 'version' => $this->versaoServidor],
             'instructions' => 'Servidor Model Context Protocol (MCP) nativo do ne4x-framework.',
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function executarListarRoots(int|string|null $id): array
+    {
+        $caminhoRaiz = dirname(__DIR__, 2);
+        $uriRaiz = 'file:///' . str_replace('\\', '/', $caminhoRaiz);
+
+        return ProtocoloMcp::criarRespostaSucesso($id, [
+            'roots' => [
+                [
+                    'uri' => $uriRaiz,
+                    'name' => 'ne4x-framework',
+                ],
+            ],
         ]);
     }
 

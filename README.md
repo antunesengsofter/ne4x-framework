@@ -12,6 +12,15 @@ O **ne4x-framework** é um micro-framework e arquitetura corporativa ágil em PH
 - **Zero Dependências em Runtime:** Não requer pacotes externos via Composer durante a execução HTTP.
 - **Resolução de Rotas em $O(1)$:** Despacho instantâneo através de tabelas hash pré-indexadas.
 - **Baixo Consumo de Memória:** Teto operacional rígido $< 4.0$ MB de RAM por requisição (consumo típico em repouso: $2.00$ MB).
+- **Autenticação Segura & 2FA Nativo:** Sessões web seguras HttpOnly, Bearer Tokens (JWT HS256 nativo sem bibliotecas externas), Personal Access Tokens (PAT), RBAC e 2FA TOTP RFC 6238.
+- **Filas Assíncronas Transacionais:** Motor Dual Engine MySQL InnoDB com Worker CLI (`bin/trabalhador_filas.php`) e gatilho HTTP protegido para web-crons de cPanel.
+- **Cache Multi-Driver em $O(1)$:** Drivers de Arquivo atômico e Memória (Array) com isolamento Multi-Tenant, tags e método cache-aside `lembrar()`.
+- **Protocolo MCP 2024-11-05 Nativo:** Servidor Model Context Protocol completo via Stdio (`bin/mcp.php`) e HTTP/SSE (`/mcp`, `/mcp/sse`) integrado a Claude Code, Gemini CLI, Antigravity e Cursor via `.mcp.json`.
+- **IA Gateway Multi-Provedor com Auto-Discovery:** Integração e descoberta dinâmica de modelos para Google Gemini, OpenAI e OpenRouter com cache $O(1)$ e compatibilidade canônica `GET /v1/models`.
+- **CRM de Assinaturas Recorrentes & PIX:** Gestão de planos, contratos, faturas com split e emissão automática de QR Code PIX e webhooks.
+- **CMS Corporativo & Renderizador Gutenberg:** Parser e renderizador POO nativo de blocos Gutenberg (`wp:heading`, `wp:paragraph`, `wp:quote`, `wp:code`, `wp:list`, etc.) com editor visual interativo Alpine.js.
+- **Galeria de Templates para Desenvolvedores:** Modelos corporativos prontos para uso em `GET /templates` (Modelo 01 Tech SaaS e Modelo 02 Editorial).
+- **Redesign da Barra Lateral B2B:** Navegação 100% vetorial com 14 ícones SVG inline, 4 seções semânticas, micro-badges (`BLOCOS`, `PIX`, `v2.5`) e card fixo de locatário com status do servidor MCP.
 - **Isolamento Físico de Pastas:** O código-fonte reside em `nucleo_framework/` (fora da raiz web pública) e os pontos de entrada públicos em `public_html/api_app/`.
 - **Internacionalização Nativa em $O(1)$:** Dicionários em matrizes PHP nativas com suporte primário a `pt-BR`, `en-US` e `es-ES`, interpolação `:param` e diretiva `@t(...)`.
 - **Temas Semânticos CSS Sem Dependências:** Modos Escuro (`dark`), Claro (`light`) e Sistema (`sistema`) com prevenção de FOUC via CSS Custom Properties.
@@ -78,7 +87,14 @@ ne4x-framework/
     ├── teste_auditoria_geral.php # Auditoria Geral & Upgrades Cirúrgicos
     ├── teste_camadas_raiz_governanca.php # Camadas físicas na raiz e governança
     ├── teste_camadas_raiz_governanca.py  # Suíte determinística Python unittest
-    └── executar_todos.php      # Runner unificado das 14 suítes PHP
+    ├── teste_cache_unificado.php # Cache Multi-Driver O(1) & Cache-Aside
+    ├── teste_autenticacao_2fa_rbac.php # Autenticação Segura, RBAC & 2FA TOTP
+    ├── teste_filas_assincronas.php # Filas Assíncronas Transacionais & Worker
+    ├── teste_crud_assinaturas.php # Gestão de Assinaturas & Cobranças PIX
+    ├── teste_mcp_harness_integration.php # Integração Multi-Harness MCP (Claude, Gemini, Antigravity)
+    ├── teste_gateway_modelos_ia.php # Gateway IA Multi-Provedor & Auto-Discovery
+    ├── teste_frontend_cms_gutenberg.php # Frontend Oficial, CMS Gutenberg & Templates
+    └── executar_todos.php      # Runner unificado das 21 suítes PHP
 ```
 
 ---
@@ -185,17 +201,29 @@ php tests/executar_todos.php
 python -m unittest discover -s tests -p "teste_*.py" -v
 ```
 
-### Resultados da Suíte Consolidada
+### Resultados da Suíte Consolidada (21 Suítes 100% Aprovadas)
 ```
-1. Bootstrap & Autoloader PSR-4       -> PASS (RAM: 2.00 MB | Tempo: ~20 ms)
-2. Núcleo HTTP & Roteador O(1)        -> PASS (RAM: 2.00 MB | Tempo: ~7 ms)
-3. Motor de Templates & Cache         -> PASS (RAM: 2.00 MB | Cache Hit: ~1 ms)
-4. Camada PDO & Repositório           -> PASS (RAM: 2.00 MB | Tempo: ~46 ms)
-5. Integração CMS & HMAC SHA-256      -> PASS (RAM: 2.00 MB | Tempo: ~1010 ms)
-6. Teste de Concorrência (50 reqs)   -> PASS (RAM: 2.00 MB | Throughput: 600+ req/s)
-7. i18n O(1), Temas CSS & Herd       -> PASS (RAM: 2.00 MB | Tempo: ~18 ms)
-8. Módulos de Domínio & Multi-Tenancy -> PASS (RAM: 2.00 MB | Tempo: ~655 ms)
-9. Motor de Templates Unificado       -> PASS (RAM: 2.00 MB | Latência: ~0.3 ms)
+ 1. Bootstrap & Autoloader PSR-4       -> PASS (RAM: 2.00 MB | Tempo: ~16 ms)
+ 2. Núcleo HTTP & Roteador O(1)        -> PASS (RAM: 2.00 MB | Tempo: ~13 ms)
+ 3. Motor de Templates & Cache         -> PASS (RAM: 2.00 MB | Cache Hit: ~1 ms)
+ 4. Camada PDO & Repositório           -> PASS (RAM: 2.00 MB | Tempo: ~43 ms)
+ 5. Integração CMS & HMAC SHA-256      -> PASS (RAM: 2.00 MB | Tempo: ~1014 ms)
+ 6. Teste de Concorrência (50 reqs)   -> PASS (RAM: 2.00 MB | Throughput: 550+ req/s)
+ 7. i18n O(1), Temas CSS & Herd       -> PASS (RAM: 2.00 MB | Tempo: ~25 ms)
+ 8. Módulos de Domínio & Multi-Tenancy -> PASS (RAM: 2.00 MB | Tempo: ~648 ms)
+ 9. Motor de Templates Unificado       -> PASS (RAM: 2.00 MB | Latência: ~0.4 ms)
+10. Ne4x IA Gateway & Streaming SSE    -> PASS (RAM: 2.00 MB | Tempo: ~85 ms)
+11. Tool Calling O(1) & RAG Híbrido    -> PASS (RAM: 2.00 MB | Tempo: ~15 ms)
+12. Servidor MCP Nativo (JSON-RPC)     -> PASS (RAM: 2.00 MB | Tempo: ~15 ms)
+13. Auditoria Geral & Upgrades         -> PASS (RAM: 2.00 MB | Tempo: ~28 ms)
+14. Camadas Raiz & Governança          -> PASS (RAM: 2.00 MB | Tempo: ~15 ms)
+15. Cache Multi-Driver O(1)            -> PASS (RAM: 2.00 MB | Tempo: ~18 ms)
+16. Autenticação Segura, RBAC & 2FA    -> PASS (RAM: 2.00 MB | Tempo: ~28 ms)
+17. Filas Assíncronas Transacionais    -> PASS (RAM: 2.00 MB | Tempo: ~35 ms)
+18. CRM: Assinaturas Recorrentes & PIX -> PASS (RAM: 2.00 MB | Tempo: ~45 ms)
+19. MCP Multi-Harness Integration      -> PASS (RAM: 2.00 MB | Tempo: ~47 ms)
+20. Gateway IA Multi-Provedor Modelos  -> PASS (RAM: 2.00 MB | Tempo: ~120 ms)
+21. Frontend, CMS Gutenberg & Templates-> PASS (RAM: 2.00 MB | Tempo: ~69 ms)
 ```
 
 ---
