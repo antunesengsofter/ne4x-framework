@@ -28,3 +28,4 @@ Além disso, a interface administrativa apresentava uma barra lateral desordenad
 - A interface atinge padrão de SaaS corporativo moderno (Linear, Stripe, Supabase).
 - 100% de paridade trilíngue nos dicionários `pt-BR`, `en-US` e `es-ES` com 116 chaves cada.
 - Homologado em [`tests/teste_frontend_cms_gutenberg.php`](file:///c:/laragon/www/ne4x-framework/tests/teste_frontend_cms_gutenberg.php) (38 asserções) e suíte completa de 21 testes com 100% de sucesso.
+

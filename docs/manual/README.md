@@ -45,6 +45,8 @@ Navegue pelos módulos de acordo com sua necessidade ou siga a trilha de onboard
 | **09** | [Guia de Troubleshooting](09_guia_de_troubleshooting.md) | Diagnóstico rápido dos 15 problemas mais comuns do dia a dia e como inspecionar logs. |
 | **10** | [Módulos de Domínio & Multi-Tenancy](10_modulos_de_dominio_e_multitenancy.md) | Como criar módulos corporativos blindados contra vazamento de dados via `RepositorioTenantBase`. |
 | **11** | [Gestão de Versões & Releases](11_gestao_de_versoes_e_releases.md) | Como versionar (SemVer), disparar releases no GitHub Actions e usar os scripts de apoio. |
+| **15** | [Migrar Projetos Existentes](15-migrar-projetos-existentes.md) | Como migrar aplicações legadas para o ne4x-framework com as migrações SQL 006–020. |
+| **16** | [Codex & MCP](16-codex.md) | Como configurar o OpenAI Codex e verificar o servidor MCP local. |
 
 ---
 

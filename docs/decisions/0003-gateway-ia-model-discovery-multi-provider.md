@@ -25,3 +25,4 @@ Implementamos a camada [`regras/ServicoSincronizacaoModelosIa.php`](file:///c:/l
 ## Consequências
 - A troca ou adição de chaves de API habilita instantaneamente a auto-descoberta dos modelos disponíveis.
 - Homologado em [`tests/teste_gateway_modelos_ia.php`](file:///c:/laragon/www/ne4x-framework/tests/teste_gateway_modelos_ia.php) com 38 asserções aprovadas, latência reduzida e pico de RAM mantido em 2.00 MB.
+

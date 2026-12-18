@@ -31,6 +31,8 @@ O **ne4x-framework** é um micro-framework e arquitetura corporativa ágil em PH
 
 > Para novos desenvolvedores, consulte a **[Wiki Modular Completa para Desenvolvedores Júnior](docs/manual/README.md)** contendo trilha passo a passo de 5 dias, fundamentos arquiteturais, padrões de segurança, criação de features e guia de troubleshooting.
 
+> Outras referências: [Changelog](CHANGELOG.md) · [ADRs (decisões de arquitetura)](docs/decisions/) · [Especificação SaaS 2.0](docs/especificacoes/ne4x-saas-2.0/00-spec-principal.md) · [Relatórios de engenharia reversa](docs/relatorios/engenharia-reversa-saas/00-inventario-geral.md) · [Stories](docs/stories/) · Migrações SQL em [database/](database/) (001–020).
+
 ---
 
 ## 💻 Ambiente de Desenvolvimento Local (Laravel Herd)

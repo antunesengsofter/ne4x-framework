@@ -1,0 +1,2028 @@
+{
+  "projetos": [
+    {
+      "diretorio": "admin-panel-user-management",
+      "evidencia": "exemplo/admin-panel-user-management/application/libraries/BaseController.php",
+      "decisao": "Separar permissões de leitura e escrita.",
+      "metadados": [
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "arquivo",
+            "valor": "GPL v3",
+            "fonte": "exemplo/admin-panel-user-management/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "adminpro-login-users-roles-management-adminlte",
+      "evidencia": "exemplo/adminpro-login-users-roles-management-adminlte/app/Models/RolePermissionModel.php",
+      "decisao": "Relacionar papéis e permissões.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "codeigniter4/appstarter",
+          "fonte": "exemplo/adminpro-login-users-roles-management-adminlte/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/adminpro-login-users-roles-management-adminlte/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/adminpro-login-users-roles-management-adminlte/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "awesome-phalcon-master",
+      "evidencia": "exemplo/awesome-phalcon-master/README.md",
+      "decisao": "Catálogo de referência.",
+      "metadados": [
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/awesome-phalcon-master/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "cache-develop",
+      "evidencia": "exemplo/cache-develop/src/SimpleCache.php",
+      "decisao": "Interface de cache e expiração.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "codeigniter4/cache",
+          "fonte": "exemplo/cache-develop/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/cache-develop/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/cache-develop/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "ci-admin",
+      "evidencia": "exemplo/ci-admin/application/routes/web.php",
+      "decisao": "Agrupar rotas privadas.",
+      "metadados": [
+        "composer.json",
+        "license.txt"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "codeigniter/framework",
+          "fonte": "exemplo/ci-admin/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/ci-admin/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/ci-admin/license.txt"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "ci-adminlte",
+      "evidencia": "exemplo/ci-adminlte/application/core/MY_Controller.php",
+      "decisao": "Distinguir entrada pública e administrativa.",
+      "metadados": [],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": null,
+        "licencas": []
+      }
+    },
+    {
+      "diretorio": "ci-phpunit-test",
+      "evidencia": "exemplo/ci-phpunit-test/application/tests/_ci_phpunit_test/CIPHPUnitTestRequest.php",
+      "decisao": "Testar o ciclo HTTP.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.md"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "kenjis/ci-phpunit-test",
+          "fonte": "exemplo/ci-phpunit-test/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/ci-phpunit-test/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/ci-phpunit-test/LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "ci3-to-4-upgrade-helper",
+      "evidencia": "exemplo/ci3-to-4-upgrade-helper/src/CI3Compatible/bootstrap.php",
+      "decisao": "Adaptar contratos durante a transição.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.md"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "kenjis/ci3-to-4-upgrade-helper",
+          "fonte": "exemplo/ci3-to-4-upgrade-helper/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/ci3-to-4-upgrade-helper/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/ci3-to-4-upgrade-helper/LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "ci_bootstrap_3",
+      "evidencia": "exemplo/ci_bootstrap_3/application/core/MY_Controller.php",
+      "decisao": "Separar áreas com políticas explícitas.",
+      "metadados": [
+        "LICENSE",
+        "package.json"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "ci_bootstrap_3",
+          "fonte": "exemplo/ci_bootstrap_3/package.json"
+        },
+        "versao": {
+          "valor": "0.1.0",
+          "fonte": "exemplo/ci_bootstrap_3/package.json"
+        },
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/ci_bootstrap_3/package.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/ci_bootstrap_3/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "classroombookings",
+      "evidencia": "exemplo/classroombookings/crbs-core/application/libraries/Permission.php",
+      "decisao": "Decidir acesso no contexto do recurso.",
+      "metadados": [
+        "LICENSE.txt"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "arquivo",
+            "valor": "AGPL v3",
+            "fonte": "exemplo/classroombookings/LICENSE.txt"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "clown-news",
+      "evidencia": "exemplo/clown-news/modules/stories/controllers/Stories.php",
+      "decisao": "Examinar fronteiras de módulos.",
+      "metadados": [
+        "license.txt"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": {
+          "valor": "1.3.3039",
+          "fonte": "exemplo/clown-news/license.txt"
+        },
+        "licencas": [
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/clown-news/license.txt"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "codeigniter-3.2.1-with-admin-lte-template-intigration",
+      "evidencia": "exemplo/codeigniter-3.2.1-with-admin-lte-template-intigration/application/libraries/BaseController.php",
+      "decisao": "Separar identidade dos dados de apresentação.",
+      "metadados": [
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "arquivo",
+            "valor": "Unlicense",
+            "fonte": "exemplo/codeigniter-3.2.1-with-admin-lte-template-intigration/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "codeigniter-4-crud-generator",
+      "evidencia": "exemplo/codeigniter-4-crud-generator/mvc_templates/Controler.tpl.php",
+      "decisao": "Derivar matriz de operações.",
+      "metadados": [],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": null,
+        "licencas": []
+      }
+    },
+    {
+      "diretorio": "codeigniter-aauth",
+      "evidencia": "exemplo/codeigniter-aauth/application/libraries/Aauth.php",
+      "decisao": "Usar papéis e concessões por empresa.",
+      "metadados": [
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "arquivo",
+            "valor": "LGPL v3",
+            "fonte": "exemplo/codeigniter-aauth/LICENSE"
+          }
+        ],
+        "primeira_versao_no_changelog": {
+          "valor": "2.5.12",
+          "fonte": "exemplo/codeigniter-aauth/CHANGELOG.md"
+        }
+      }
+    },
+    {
+      "diretorio": "codeigniter-cli",
+      "evidencia": "exemplo/codeigniter-cli/src/Command/Migrate.php",
+      "decisao": "Auditar e executar migrações via CLI.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.md"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "kenjis/codeigniter-cli",
+          "fonte": "exemplo/codeigniter-cli/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter-cli/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter-cli/LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "codeigniter-composer-installer",
+      "evidencia": "exemplo/codeigniter-composer-installer/src/Installer.php",
+      "decisao": "Definir raiz pública separada.",
+      "metadados": [
+        "composer.json",
+        "composer.json.dist",
+        "LICENSE.md"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "kenjis/codeigniter-composer-installer",
+          "fonte": "exemplo/codeigniter-composer-installer/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter-composer-installer/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter-composer-installer/LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "codeIgniter-develbar-develop",
+      "evidencia": "exemplo/codeIgniter-develbar-develop/controllers/develbarprofiler.php",
+      "decisao": "Restringir diagnósticos.",
+      "metadados": [
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "Codeigniter-DeveloperToolbar",
+          "fonte": "exemplo/codeIgniter-develbar-develop/version.json"
+        },
+        "versao": {
+          "valor": "1.2.2",
+          "fonte": "exemplo/codeIgniter-develbar-develop/version.json"
+        },
+        "licencas": [
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/codeIgniter-develbar-develop/LICENSE"
+          }
+        ],
+        "primeira_versao_no_changelog": {
+          "valor": "1.2.2",
+          "fonte": "exemplo/codeIgniter-develbar-develop/CHANGELOG.md"
+        }
+      }
+    },
+    {
+      "diretorio": "codeigniter-hmvc",
+      "evidencia": "exemplo/codeigniter-hmvc/application/core/MY_Router.php",
+      "decisao": "Registrar rotas explicitamente por módulo.",
+      "metadados": [],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": null,
+        "licencas": []
+      }
+    },
+    {
+      "diretorio": "codeigniter-jwt-sample",
+      "evidencia": "exemplo/codeigniter-jwt-sample/app/Config/Filters.php",
+      "decisao": "Adaptar autenticação Bearer ao pipeline.",
+      "metadados": [
+        "composer.json",
+        "license.txt"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "codeigniter4/codeigniter4",
+          "fonte": "exemplo/codeigniter-jwt-sample/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter-jwt-sample/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter-jwt-sample/license.txt"
+          }
+        ],
+        "primeira_versao_no_changelog": {
+          "valor": "4.0.3",
+          "fonte": "exemplo/codeigniter-jwt-sample/CHANGELOG.md"
+        }
+      }
+    },
+    {
+      "diretorio": "codeigniter-login-logout-register",
+      "evidencia": "exemplo/codeigniter-login-logout-register/application/controllers/User.php",
+      "decisao": "Separar login e encerramento de sessão.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "codeigniter/framework",
+          "fonte": "exemplo/codeigniter-login-logout-register/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter-login-logout-register/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "GPL v2",
+            "fonte": "exemplo/codeigniter-login-logout-register/LICENSE"
+          }
+        ],
+        "versao_framework_embutido": {
+          "valor": "3.0.0",
+          "fonte": "exemplo/codeigniter-login-logout-register/system/core/CodeIgniter.php"
+        }
+      }
+    },
+    {
+      "diretorio": "codeigniter-model",
+      "evidencia": "exemplo/codeigniter-model/src/Model.php",
+      "decisao": "Abstrair persistência de domínio.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "yidas/codeigniter-model",
+          "fonte": "exemplo/codeigniter-model/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter-model/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter-model/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "codeigniter-phpmailer",
+      "evidencia": "exemplo/codeigniter-phpmailer/libraries/MY_Email.php",
+      "decisao": "Encapsular SMTP na infraestrutura.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "ivantcholakov/codeigniter-phpmailer",
+          "fonte": "exemplo/codeigniter-phpmailer/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter-phpmailer/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter-phpmailer/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "codeigniter-phpstorm",
+      "evidencia": "exemplo/codeigniter-phpstorm/phpstorm.php",
+      "decisao": "Restringir metadados ao desenvolvimento.",
+      "metadados": [],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": null,
+        "licencas": []
+      }
+    },
+    {
+      "diretorio": "codeigniter-ss-twig",
+      "evidencia": "exemplo/codeigniter-ss-twig/src/CI4Twig/Twig.php",
+      "decisao": "Preservar escape por padrão.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.md"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "kenjis/codeigniter-ss-twig",
+          "fonte": "exemplo/codeigniter-ss-twig/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter-ss-twig/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter-ss-twig/LICENSE.md"
+          }
+        ],
+        "primeira_versao_no_changelog": {
+          "valor": "4.2.0",
+          "fonte": "exemplo/codeigniter-ss-twig/ChangeLog.md"
+        }
+      }
+    },
+    {
+      "diretorio": "codeIgniter3-online-shop",
+      "evidencia": "exemplo/codeIgniter3-online-shop/application/modules/securite/controllers/Securite.php",
+      "decisao": "Distinguir clientes e administração.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.md"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/codeIgniter3-online-shop/LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "codeigniter4-develop",
+      "evidencia": "exemplo/codeigniter4-develop/system/CodeIgniter.php",
+      "decisao": "Aplicar filtros antes da ação.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "codeigniter4/codeigniter4",
+          "fonte": "exemplo/codeigniter4-develop/composer.json"
+        },
+        "versao": {
+          "valor": "4.7.5-dev",
+          "fonte": "exemplo/codeigniter4-develop/system/CodeIgniter.php"
+        },
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter4-develop/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/codeigniter4-develop/LICENSE"
+          }
+        ],
+        "primeira_versao_no_changelog": {
+          "valor": "4.7.4",
+          "fonte": "exemplo/codeigniter4-develop/CHANGELOG.md"
+        }
+      }
+    },
+    {
+      "diretorio": "cphalcon-master",
+      "evidencia": "exemplo/cphalcon-master/ext/phalcon/acl/adapter/memory.zep.c",
+      "decisao": "Usar mapa de permissões em PHP sem extensão.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "phalcon/cphalcon",
+          "fonte": "exemplo/cphalcon-master/composer.json"
+        },
+        "versao": {
+          "valor": "5.24.2",
+          "fonte": "exemplo/cphalcon-master/package.xml"
+        },
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/cphalcon-master/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/cphalcon-master/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "email",
+      "evidencia": "exemplo/email/mailpurse-178.rar",
+      "decisao": "MailPurse separa ações de campanha. MailTrixy combina autenticação e workspace. Mail Mint Pro e Newsletter são referências de e-mail.",
+      "metadados": [],
+      "identidade": {
+        "tipo": "colecao",
+        "pacote": null,
+        "versao": null,
+        "licencas": []
+      }
+    },
+    {
+      "diretorio": "forum-master",
+      "evidencia": "exemplo/forum-master/app/provider/Security/Security.php",
+      "decisao": "Vincular CSRF a fluxos de formulário.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.txt"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "phalcon/forum",
+          "fonte": "exemplo/forum-master/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/forum-master/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/forum-master/LICENSE.txt"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "framework",
+      "evidencia": "exemplo/framework/system/CodeIgniter.php",
+      "decisao": "Manter filtros obrigatórios e específicos por rota.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "codeigniter4/framework",
+          "fonte": "exemplo/framework/composer.json"
+        },
+        "versao": {
+          "valor": "4.7.4",
+          "fonte": "exemplo/framework/system/CodeIgniter.php"
+        },
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/framework/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/framework/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "hookphp",
+      "evidencia": "exemplo/hookphp/app/admin/models/Rbac/Role.php",
+      "decisao": "Persistir associações de papéis.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "letwang/hookphp",
+          "fonte": "exemplo/hookphp/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "Apache-2.0",
+            "fonte": "exemplo/hookphp/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "Apache-2.0",
+            "fonte": "exemplo/hookphp/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "ide-stubs-master",
+      "evidencia": "exemplo/ide-stubs-master/composer.json",
+      "decisao": "Usar apenas como referência de IDE.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.txt"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "phalcon/ide-stubs",
+          "fonte": "exemplo/ide-stubs-master/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/ide-stubs-master/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/ide-stubs-master/LICENSE.txt"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "incubator-master",
+      "evidencia": "exemplo/incubator-master/Library/Phalcon/Mvc/Model/EagerLoadingTrait.php",
+      "decisao": "Carregar permissões em lote.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.txt"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "phalcon/incubator",
+          "fonte": "exemplo/incubator-master/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/incubator-master/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/incubator-master/LICENSE.txt"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "invo-master",
+      "evidencia": "exemplo/invo-master/src/Plugins/SecurityPlugin.php",
+      "decisao": "Negar antes de executar ação protegida.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "phalcon/invo",
+          "fonte": "exemplo/invo-master/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/invo-master/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/invo-master/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "mvc-master",
+      "evidencia": "exemplo/mvc-master/multiple-service-layer-model/apps/modules/frontend/controllers/IndexController.php",
+      "decisao": "Separar controlador e caso de uso.",
+      "metadados": [
+        "LICENSE.txt"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "arquivo",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/mvc-master/LICENSE.txt"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "phalcon-6.0.x",
+      "evidencia": "exemplo/phalcon-6.0.x/src/Auth/Guard/Session.php",
+      "decisao": "Separar identidade, sessão, ACL e decisão.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "phalcon/phalcon",
+          "fonte": "exemplo/phalcon-6.0.x/composer.json"
+        },
+        "versao": {
+          "valor": "6.0.0",
+          "fonte": "exemplo/phalcon-6.0.x/src/Support/Version.php"
+        },
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/phalcon-6.0.x/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/phalcon-6.0.x/LICENSE"
+          }
+        ],
+        "primeira_versao_no_changelog": {
+          "valor": "6.0.0",
+          "fonte": "exemplo/phalcon-6.0.x/CHANGELOG.md"
+        }
+      }
+    },
+    {
+      "diretorio": "phalcon-devtools-master",
+      "evidencia": "exemplo/phalcon-devtools-master/src/Builder/Project/Modules.php",
+      "decisao": "Usar CLI para padronizar módulos.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.txt"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "phalcon/devtools",
+          "fonte": "exemplo/phalcon-devtools-master/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/phalcon-devtools-master/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/phalcon-devtools-master/LICENSE.txt"
+          }
+        ],
+        "primeira_versao_no_changelog": {
+          "valor": "4.1.0",
+          "fonte": "exemplo/phalcon-devtools-master/CHANGELOG.md"
+        }
+      }
+    },
+    {
+      "diretorio": "php-8.6.0-src",
+      "evidencia": "exemplo/php-8.6.0-src/ext/session/session.c",
+      "decisao": "Confirmar semântica de funções de sessão no PHP alvo.",
+      "metadados": [
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": {
+          "valor": "8.6.0",
+          "fonte": "exemplo/php-8.6.0-src/main/php_version.h"
+        },
+        "licencas": [
+          {
+            "origem": "arquivo",
+            "valor": "Texto de redistribuição de 3 cláusulas do PHP Group e Zend",
+            "fonte": "exemplo/php-8.6.0-src/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "PHP-functions-for-OpenAI",
+      "evidencia": "exemplo/PHP-functions-for-OpenAI/fetch_target_subject.php",
+      "decisao": "Manter cURL em adaptadores.",
+      "metadados": [],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": null,
+        "versao": null,
+        "licencas": []
+      }
+    },
+    {
+      "diretorio": "php-mcp",
+      "evidencia": "exemplo/php-mcp/php-sdk-main",
+      "decisao": "Validar credencial, escopo e ferramenta no transporte e na operação.",
+      "metadados": [],
+      "identidade": {
+        "tipo": "colecao",
+        "pacote": null,
+        "versao": null,
+        "licencas": []
+      }
+    },
+    {
+      "diretorio": "PHP-View-3.x",
+      "evidencia": "exemplo/PHP-View-3.x/src/PhpRenderer.php",
+      "decisao": "Restringir apresentação à renderização.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.md"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "slim/php-view",
+          "fonte": "exemplo/PHP-View-3.x/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/PHP-View-3.x/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/PHP-View-3.x/LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "phpmailer",
+      "evidencia": "exemplo/phpmailer/src/PHPMailer.php",
+      "decisao": "Manter o SMTP desacoplado.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "phpmailer/phpmailer",
+          "fonte": "exemplo/phpmailer/composer.json"
+        },
+        "versao": {
+          "valor": "7.1.1",
+          "fonte": "exemplo/phpmailer/VERSION"
+        },
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "LGPL-2.1-only",
+            "fonte": "exemplo/phpmailer/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "LGPL v2.1",
+            "fonte": "exemplo/phpmailer/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "playground-develop",
+      "evidencia": "exemplo/playground-develop/deptrac.yaml",
+      "decisao": "Verificar dependências entre camadas.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "codeigniter4projects/playground",
+          "fonte": "exemplo/playground-develop/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/playground-develop/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/playground-develop/LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "router-gateway",
+      "evidencia": "exemplo/router-gateway/casdoor/authz/authz.go",
+      "decisao": "Separar sujeito, recurso e ação. APISIX fornece referência de limites.",
+      "metadados": [],
+      "identidade": {
+        "tipo": "colecao",
+        "pacote": null,
+        "versao": null,
+        "licencas": []
+      }
+    },
+    {
+      "diretorio": "Slim-4.x",
+      "evidencia": "exemplo/Slim-4.x/Slim/Middleware/RoutingMiddleware.php",
+      "decisao": "Resolver antes de construir a ação.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.md"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "slim/slim",
+          "fonte": "exemplo/Slim-4.x/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/Slim-4.x/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/Slim-4.x/LICENSE.md"
+          }
+        ],
+        "primeira_versao_no_changelog": {
+          "valor": "4.16.1",
+          "fonte": "exemplo/Slim-4.x/CHANGELOG.md"
+        }
+      }
+    },
+    {
+      "diretorio": "Slim-Csrf-1.x",
+      "evidencia": "exemplo/Slim-Csrf-1.x/src/Guard.php",
+      "decisao": "Proteger alterações de sessão com CSRF.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.md"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "slim/csrf",
+          "fonte": "exemplo/Slim-Csrf-1.x/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/Slim-Csrf-1.x/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/Slim-Csrf-1.x/LICENSE.md"
+          }
+        ],
+        "primeira_versao_no_changelog": {
+          "valor": "1.5.2",
+          "fonte": "exemplo/Slim-Csrf-1.x/CHANGELOG.md"
+        }
+      }
+    },
+    {
+      "diretorio": "Slim-Skeleton-main",
+      "evidencia": "exemplo/Slim-Skeleton-main/public/index.php",
+      "decisao": "Compor dependências no bootstrap.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.md"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "slim/slim-skeleton",
+          "fonte": "exemplo/Slim-Skeleton-main/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/Slim-Skeleton-main/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/Slim-Skeleton-main/LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "Slim-Views-master",
+      "evidencia": "exemplo/Slim-Views-master/Twig.php",
+      "decisao": "Adaptar apresentação sem acoplar autorização.",
+      "metadados": [
+        "composer.json"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "slim/views",
+          "fonte": "exemplo/Slim-Views-master/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/Slim-Views-master/composer.json"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "tutorial-codeigniter",
+      "evidencia": "exemplo/tutorial-codeigniter/application/controllers/Auth.php",
+      "decisao": "Separar as etapas de autenticação.",
+      "metadados": [
+        "composer.json",
+        "license.txt"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "codeigniter/framework",
+          "fonte": "exemplo/tutorial-codeigniter/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/tutorial-codeigniter/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/tutorial-codeigniter/license.txt"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "tutorial-master",
+      "evidencia": "exemplo/tutorial-master/src/Controllers/SignupController.php",
+      "decisao": "Validar os campos de cadastro explicitamente.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "phalcon/tutorial",
+          "fonte": "exemplo/tutorial-master/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/tutorial-master/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/tutorial-master/LICENSE"
+          }
+        ],
+        "primeira_versao_no_changelog": {
+          "valor": "5.17.1",
+          "fonte": "exemplo/tutorial-master/CHANGELOG.md"
+        }
+      }
+    },
+    {
+      "diretorio": "Twig-View-3.x",
+      "evidencia": "exemplo/Twig-View-3.x/src/TwigMiddleware.php",
+      "decisao": "Manter estado de apresentação por requisição.",
+      "metadados": [
+        "composer.json",
+        "LICENSE.md"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "slim/twig-view",
+          "fonte": "exemplo/Twig-View-3.x/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "MIT",
+            "fonte": "exemplo/Twig-View-3.x/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "MIT",
+            "fonte": "exemplo/Twig-View-3.x/LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "diretorio": "vokuro-master",
+      "evidencia": "exemplo/vokuro-master/src/Plugins/Acl/Acl.php",
+      "decisao": "Construir matriz de papéis, recursos e ações com recusa padrão.",
+      "metadados": [
+        "composer.json",
+        "LICENSE"
+      ],
+      "identidade": {
+        "tipo": "arvore",
+        "pacote": {
+          "valor": "phalcon/vokuro",
+          "fonte": "exemplo/vokuro-master/composer.json"
+        },
+        "versao": null,
+        "licencas": [
+          {
+            "origem": "manifesto",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/vokuro-master/composer.json"
+          },
+          {
+            "origem": "arquivo",
+            "valor": "BSD-3-Clause",
+            "fonte": "exemplo/vokuro-master/LICENSE"
+          }
+        ],
+        "primeira_versao_no_changelog": {
+          "valor": "5.0.5",
+          "fonte": "exemplo/vokuro-master/CHANGELOG.md"
+        }
+      }
+    }
+  ],
+  "grupos": [
+    {
+      "diretorio": "php-mcp",
+      "entradas": [
+        {
+          "nome": "agent-router-main",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "github.com/envoyproxy/ai-gateway",
+              "fonte": "exemplo/php-mcp/agent-router-main/agent-router-main/go.mod"
+            },
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "arquivo",
+                "valor": "Apache-2.0",
+                "fonte": "exemplo/php-mcp/agent-router-main/agent-router-main/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/php-mcp/agent-router-main/agent-router-main/tests/e2e/mcp_route_authorization_test.go",
+          "decisao": "Os testes do Envoy AI Gateway distinguem autorização da seleção de rota. Usar como referência para cenários de recusa antes do encaminhamento."
+        },
+        {
+          "nome": "ai-mate-main",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "symfony/ai-mate",
+              "fonte": "exemplo/php-mcp/ai-mate-main/ai-mate-main/composer.json"
+            },
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "manifesto",
+                "valor": "MIT",
+                "fonte": "exemplo/php-mcp/ai-mate-main/ai-mate-main/composer.json"
+              },
+              {
+                "origem": "arquivo",
+                "valor": "MIT",
+                "fonte": "exemplo/php-mcp/ai-mate-main/ai-mate-main/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/php-mcp/ai-mate-main/ai-mate-main/src/Capability/ServerInfo.php",
+          "decisao": "Descrever capacidades como metadados, com a execução mantida no servidor."
+        },
+        {
+          "nome": "cakephp-synapse-main",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "josbeir/cakephp-synapse",
+              "fonte": "exemplo/php-mcp/cakephp-synapse-main/cakephp-synapse-main/composer.json"
+            },
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "manifesto",
+                "valor": "MIT",
+                "fonte": "exemplo/php-mcp/cakephp-synapse-main/cakephp-synapse-main/composer.json"
+              },
+              {
+                "origem": "arquivo",
+                "valor": "MIT",
+                "fonte": "exemplo/php-mcp/cakephp-synapse-main/cakephp-synapse-main/LICENSE.md"
+              }
+            ]
+          },
+          "evidencia": "exemplo/php-mcp/cakephp-synapse-main/cakephp-synapse-main/src/Builder/ServerBuilder.php",
+          "decisao": "Montar o servidor e seus registros pela composição de dependências."
+        },
+        {
+          "nome": "kirby-mcp-main",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "bnomei/kirby-mcp",
+              "fonte": "exemplo/php-mcp/kirby-mcp-main/kirby-mcp-main/composer.json"
+            },
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "manifesto",
+                "valor": "MIT",
+                "fonte": "exemplo/php-mcp/kirby-mcp-main/kirby-mcp-main/composer.json"
+              },
+              {
+                "origem": "arquivo",
+                "valor": "MIT",
+                "fonte": "exemplo/php-mcp/kirby-mcp-main/kirby-mcp-main/LICENSE"
+              }
+            ],
+            "primeira_versao_no_changelog": {
+              "valor": "1.15.0",
+              "fonte": "exemplo/php-mcp/kirby-mcp-main/kirby-mcp-main/CHANGELOG.md"
+            }
+          },
+          "evidencia": "exemplo/php-mcp/kirby-mcp-main/kirby-mcp-main/src/Mcp/Http/HttpAuthScopes.php",
+          "decisao": "Tratar escopos HTTP como parte explícita do contrato de acesso."
+        },
+        {
+          "nome": "mcp-bundle-main",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "symfony/mcp-bundle",
+              "fonte": "exemplo/php-mcp/mcp-bundle-main/mcp-bundle-main/composer.json"
+            },
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "manifesto",
+                "valor": "MIT",
+                "fonte": "exemplo/php-mcp/mcp-bundle-main/mcp-bundle-main/composer.json"
+              },
+              {
+                "origem": "arquivo",
+                "valor": "MIT",
+                "fonte": "exemplo/php-mcp/mcp-bundle-main/mcp-bundle-main/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/php-mcp/mcp-bundle-main/mcp-bundle-main/src/Http/MiddlewareFactory.php",
+          "decisao": "Configurar o middleware no ponto de composição do transporte."
+        },
+        {
+          "nome": "mcp-inspector-master",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "nette/mcp-inspector",
+              "fonte": "exemplo/php-mcp/mcp-inspector-master/mcp-inspector-master/composer.json"
+            },
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "manifesto",
+                "valor": "BSD-3-Clause, GPL-2.0-only, GPL-3.0-only",
+                "fonte": "exemplo/php-mcp/mcp-inspector-master/mcp-inspector-master/composer.json"
+              },
+              {
+                "origem": "arquivo",
+                "valor": "Alternativas BSD-3-Clause, GPL-2.0-only e GPL-3.0-only",
+                "fonte": "exemplo/php-mcp/mcp-inspector-master/mcp-inspector-master/license.md"
+              }
+            ]
+          },
+          "evidencia": "exemplo/php-mcp/mcp-inspector-master/mcp-inspector-master/src/McpInspector/Router/RouterExtension.php",
+          "decisao": "Acoplar inspeção ao roteador por extensão, com uso restrito ao desenvolvimento."
+        },
+        {
+          "nome": "mcp-main",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "api-platform/mcp",
+              "fonte": "exemplo/php-mcp/mcp-main/mcp-main/composer.json"
+            },
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "manifesto",
+                "valor": "MIT",
+                "fonte": "exemplo/php-mcp/mcp-main/mcp-main/composer.json"
+              }
+            ]
+          },
+          "evidencia": "exemplo/php-mcp/mcp-main/mcp-main/Security/PolicyAccessChecker.php",
+          "decisao": "Separar a política de acesso por elemento da publicação da lista de capacidades."
+        },
+        {
+          "nome": "php-sdk-main",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "mcp/sdk",
+              "fonte": "exemplo/php-mcp/php-sdk-main/php-sdk-main/composer.json"
+            },
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "manifesto",
+                "valor": "Apache-2.0",
+                "fonte": "exemplo/php-mcp/php-sdk-main/php-sdk-main/composer.json"
+              },
+              {
+                "origem": "arquivo",
+                "valor": "Aviso de transição MIT para Apache-2.0",
+                "fonte": "exemplo/php-mcp/php-sdk-main/php-sdk-main/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/php-mcp/php-sdk-main/php-sdk-main/src/Server/Transport/StatelessHttpTransport.php",
+          "decisao": "Delimitar estado na fronteira HTTP e manter a resolução de capacidades no servidor."
+        },
+        {
+          "nome": "servers-main",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "@modelcontextprotocol/servers",
+              "fonte": "exemplo/php-mcp/servers-main/servers-main/package.json"
+            },
+            "versao": {
+              "valor": "0.6.2",
+              "fonte": "exemplo/php-mcp/servers-main/servers-main/package.json"
+            },
+            "licencas": [
+              {
+                "origem": "manifesto",
+                "valor": "SEE LICENSE IN LICENSE",
+                "fonte": "exemplo/php-mcp/servers-main/servers-main/package.json"
+              },
+              {
+                "origem": "arquivo",
+                "valor": "Aviso de transição MIT para Apache-2.0",
+                "fonte": "exemplo/php-mcp/servers-main/servers-main/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/php-mcp/servers-main/servers-main/src/filesystem/__tests__/server-roots.test.ts",
+          "decisao": "Usar testes de fronteira para recursos publicados, com raízes explícitas por servidor."
+        }
+      ]
+    },
+    {
+      "diretorio": "router-gateway",
+      "entradas": [
+        {
+          "nome": "9router",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "9router-app",
+              "fonte": "exemplo/router-gateway/9router/package.json"
+            },
+            "versao": {
+              "valor": "0.5.99",
+              "fonte": "exemplo/router-gateway/9router/package.json"
+            },
+            "licencas": [
+              {
+                "origem": "arquivo",
+                "valor": "MIT",
+                "fonte": "exemplo/router-gateway/9router/LICENSE"
+              }
+            ],
+            "primeira_versao_no_changelog": {
+              "valor": "0.5.99",
+              "fonte": "exemplo/router-gateway/9router/CHANGELOG.md"
+            }
+          },
+          "evidencia": "exemplo/router-gateway/9router/open-sse/handlers/chatCore/streamingHandler.js",
+          "decisao": "Desacoplar transformação SSE e propagação de desconexão."
+        },
+        {
+          "nome": "agentgateway",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "github.com/agentgateway/agentgateway",
+              "fonte": "exemplo/router-gateway/agentgateway/go.mod"
+            },
+            "versao": {
+              "valor": "0.0.0",
+              "fonte": "exemplo/router-gateway/agentgateway/Cargo.toml",
+              "observacao": "Valor de workspace marcado como não utilizado."
+            },
+            "licencas": [
+              {
+                "origem": "arquivo",
+                "valor": "Apache-2.0",
+                "fonte": "exemplo/router-gateway/agentgateway/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/router-gateway/agentgateway/controller/api/v1alpha1/agentgateway/ai_policy.go",
+          "decisao": "Tratar o contrato de política como configuração declarada."
+        },
+        {
+          "nome": "apisix",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": null,
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "arquivo",
+                "valor": "Apache-2.0",
+                "fonte": "exemplo/router-gateway/apisix/LICENSE"
+              }
+            ],
+            "primeira_versao_no_changelog": {
+              "valor": "3.19.0",
+              "fonte": "exemplo/router-gateway/apisix/CHANGELOG.md"
+            }
+          },
+          "evidencia": "exemplo/router-gateway/apisix/apisix/balancer.lua",
+          "decisao": "Isolar escolha de upstream e estado de saúde na infraestrutura."
+        },
+        {
+          "nome": "apisix-master",
+          "vazio": true,
+          "identidade": {
+            "tipo": "diretorio_vazio",
+            "pacote": null,
+            "versao": null,
+            "licencas": []
+          }
+        },
+        {
+          "nome": "bifrost",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": null,
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "arquivo",
+                "valor": "Apache-2.0",
+                "fonte": "exemplo/router-gateway/bifrost/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/router-gateway/bifrost/core/internal/injectedauth/injectedauth.go",
+          "decisao": "Manter atributos internos de autorização no contexto do servidor."
+        },
+        {
+          "nome": "bifrost-dev",
+          "vazio": true,
+          "identidade": {
+            "tipo": "diretorio_vazio",
+            "pacote": null,
+            "versao": null,
+            "licencas": []
+          }
+        },
+        {
+          "nome": "casdoor",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "github.com/casdoor/casdoor",
+              "fonte": "exemplo/router-gateway/casdoor/go.mod"
+            },
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "arquivo",
+                "valor": "Apache-2.0",
+                "fonte": "exemplo/router-gateway/casdoor/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/router-gateway/casdoor/authz/authz.go",
+          "decisao": "Usar a fronteira do avaliador de políticas para sujeito, recurso e ação."
+        },
+        {
+          "nome": "coai",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "chat",
+              "fonte": "exemplo/router-gateway/coai/go.mod"
+            },
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "arquivo",
+                "valor": "Apache-2.0",
+                "fonte": "exemplo/router-gateway/coai/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/router-gateway/coai/auth/router.go",
+          "decisao": "Agrupar o ciclo de identidade em rotas próprias."
+        },
+        {
+          "nome": "gateway",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "@portkey-ai/gateway",
+              "fonte": "exemplo/router-gateway/gateway/package.json"
+            },
+            "versao": {
+              "valor": "1.15.2",
+              "fonte": "exemplo/router-gateway/gateway/package.json"
+            },
+            "licencas": [
+              {
+                "origem": "manifesto",
+                "valor": "MIT",
+                "fonte": "exemplo/router-gateway/gateway/package.json"
+              },
+              {
+                "origem": "arquivo",
+                "valor": "MIT",
+                "fonte": "exemplo/router-gateway/gateway/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/router-gateway/gateway/src/handlers/streamHandler.ts",
+          "decisao": "Manter estado do streaming limitado à execução da requisição."
+        },
+        {
+          "nome": "new-api",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "github.com/QuantumNous/new-api",
+              "fonte": "exemplo/router-gateway/new-api/go.mod"
+            },
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "arquivo",
+                "valor": "AGPL v3",
+                "fonte": "exemplo/router-gateway/new-api/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/router-gateway/new-api/common/limiter/limiter.go",
+          "decisao": "Separar a implementação de limites do manipulador HTTP."
+        },
+        {
+          "nome": "OmniRoute",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "omniroute",
+              "fonte": "exemplo/router-gateway/OmniRoute/package.json"
+            },
+            "versao": {
+              "valor": "3.8.52",
+              "fonte": "exemplo/router-gateway/OmniRoute/package.json"
+            },
+            "licencas": [
+              {
+                "origem": "manifesto",
+                "valor": "MIT",
+                "fonte": "exemplo/router-gateway/OmniRoute/package.json"
+              },
+              {
+                "origem": "arquivo",
+                "valor": "MIT",
+                "fonte": "exemplo/router-gateway/OmniRoute/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/router-gateway/OmniRoute/open-sse/handlers/chatCore/streamingUsageStats.ts",
+          "decisao": "Extrair a contabilidade do transporte de streaming."
+        },
+        {
+          "nome": "pangolin",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "@fosrl/pangolin",
+              "fonte": "exemplo/router-gateway/pangolin/package.json"
+            },
+            "versao": {
+              "valor": "0.0.0",
+              "fonte": "exemplo/router-gateway/pangolin/package.json",
+              "observacao": "Valor declarado no manifesto, sem release identificada."
+            },
+            "licencas": [
+              {
+                "origem": "manifesto",
+                "valor": "SEE LICENSE IN LICENSE AND README.md",
+                "fonte": "exemplo/router-gateway/pangolin/package.json"
+              },
+              {
+                "origem": "arquivo",
+                "valor": "AGPL-3 e termos comerciais por componente",
+                "fonte": "exemplo/router-gateway/pangolin/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/router-gateway/pangolin/server/lib/checkOrgAccessPolicy.ts",
+          "decisao": "Fornecer organização, recurso e sessão ao verificador de acesso."
+        },
+        {
+          "nome": "portkey-gateway-infrastructure",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": null,
+            "versao": null,
+            "licencas": []
+          },
+          "evidencia": "exemplo/router-gateway/portkey-gateway-infrastructure/terraform/ecs/gateway.tf",
+          "decisao": "Descrever a implantação do gateway separadamente do código da aplicação."
+        },
+        {
+          "nome": "router",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "weave-os/router",
+              "fonte": "exemplo/router-gateway/router/go.mod"
+            },
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "arquivo",
+                "valor": "Apache-2.0",
+                "fonte": "exemplo/router-gateway/router/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/router-gateway/router/cmd/router/policy_sidecars.go",
+          "decisao": "Manter políticas de roteamento fora dos adaptadores de transporte."
+        },
+        {
+          "nome": "semantic-router",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": null,
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "arquivo",
+                "valor": "Apache-2.0",
+                "fonte": "exemplo/router-gateway/semantic-router/LICENSE"
+              }
+            ]
+          },
+          "evidencia": "exemplo/router-gateway/semantic-router/config/config.yaml",
+          "decisao": "Tornar explícitos os modelos oferecidos pela configuração."
+        },
+        {
+          "nome": "tyk",
+          "vazio": false,
+          "identidade": {
+            "tipo": "arvore",
+            "pacote": {
+              "valor": "github.com/TykTechnologies/tyk",
+              "fonte": "exemplo/router-gateway/tyk/go.mod"
+            },
+            "versao": null,
+            "licencas": [
+              {
+                "origem": "arquivo",
+                "valor": "MPL-2.0 na árvore principal, licença comercial em ee/",
+                "fonte": "exemplo/router-gateway/tyk/LICENSE.md"
+              }
+            ]
+          },
+          "evidencia": "exemplo/router-gateway/tyk/gateway/mw_api_rate_limit.go",
+          "decisao": "Executar limites antes do encaminhamento, em middleware."
+        }
+      ]
+    },
+    {
+      "diretorio": "email",
+      "entradas": [
+        {
+          "nome": "mailmintpro-1201.rar",
+          "vazio": false,
+          "arquivo": {
+            "fonte": "exemplo/email/mailmintpro-1201.rar",
+            "sha256": "239a996fa256bff99bdcdbd90cb5a32323fb06fa602a98da2d67285300a282e7",
+            "membros_rar": 643,
+            "versao": "1.20.1",
+            "licenca": "GPLv2 ou posterior",
+            "membro": "mailmintpro-1201/mail-mint-pro/mail-mint-pro.php",
+            "observacao": "Cabeçalho do plugin e stable tag concordam."
+          }
+        },
+        {
+          "nome": "mailmintpro-1210.rar",
+          "vazio": false,
+          "arquivo": {
+            "fonte": "exemplo/email/mailmintpro-1210.rar",
+            "sha256": "f56f6916fec55af170e79a45d8a091cfb8b5daa32ab761bbaaea350d4b82939a",
+            "membros_rar": 655,
+            "versao": "1.21.0",
+            "licenca": "GPLv2 ou posterior",
+            "membro": "mailmintpro-1210/mail-mint-pro/mail-mint-pro.php",
+            "observacao": "Cabeçalho do plugin e stable tag concordam."
+          }
+        },
+        {
+          "nome": "mailpurse-178.rar",
+          "vazio": false,
+          "arquivo": {
+            "fonte": "exemplo/email/mailpurse-178.rar",
+            "sha256": "96d829b8d79b83b4c2c55d86a48ba08347518fabe040451a5f147f567ed0fa57",
+            "membros_rar": 6,
+            "versao": null,
+            "licenca": "MIT declarada no composer.json de mailpurse/saas",
+            "membro": "codecanyon-61213414-mailpurse-selfhosted-email-automation-marketing-saas/mailpurse_build_1.7.8_3797c487.zip",
+            "observacao": "O nome do build interno informa 1.7.8. O routes/web.php do ZIP declara grupos e permissões distintas para campanha.",
+            "zip_aninhados": [
+              {
+                "nome": "mailpurse_build_1.7.8_3797c487.zip",
+                "membros": 17567
+              },
+              {
+                "nome": "wp-mailpurse-integration.zip",
+                "membros": 7,
+                "sha256": "9f7917abac951b0f772709dcd33815bcd7e964560d4135a0aefcd264fa9c0074",
+                "rea": {
+                  "ocorrencias": 8,
+                  "nos": 8,
+                  "divergencias_de_integridade": 0
+                }
+              }
+            ],
+            "composer_membro": "mailpurse_build_1.7.8_3797c487.zip!composer.json"
+          }
+        },
+        {
+          "nome": "mailtrixy-11.rar",
+          "vazio": false,
+          "arquivo": {
+            "fonte": "exemplo/email/mailtrixy-11.rar",
+            "sha256": "0ac2cfe46d6a47a5d095c92b91ef683b15904381fa5b403f8745405bc9d9593b",
+            "membros_rar": 109495,
+            "versao": "1.2.0",
+            "licenca": null,
+            "membro": "codecanyon-62602989-mailtrixy-aipowered-email-bot-auto-responder-saas/MailTrixy/MailTrixy/routes/web.php",
+            "observacao": "A versão vem de config/version.php. O manifesto do pacote-base laravel/laravel declara MIT para o pacote-base, sem licença específica do produto confirmada.",
+            "versao_membro": "codecanyon-62602989-mailtrixy-aipowered-email-bot-auto-responder-saas/MailTrixy/MailTrixy/config/version.php",
+            "composer_membro": "codecanyon-62602989-mailtrixy-aipowered-email-bot-auto-responder-saas/MailTrixy/MailTrixy/composer.json"
+          }
+        },
+        {
+          "nome": "newsletter-926.rar",
+          "vazio": false,
+          "arquivo": {
+            "fonte": "exemplo/email/newsletter-926.rar",
+            "sha256": "a033421e9ff75e7b83e0425943bef889bf6ab326e6b7e533784d5b2b3d4488e3",
+            "membros_rar": 973,
+            "versao": "9.2.6",
+            "licenca": "GPLv2 ou posterior",
+            "membro": "newsletter-926/newsletter/readme.txt",
+            "observacao": "O readme do plugin declara a stable tag e a licença."
+          }
+        }
+      ]
+    }
+  ]
+}

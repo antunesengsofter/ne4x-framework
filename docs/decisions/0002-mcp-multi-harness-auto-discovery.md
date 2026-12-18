@@ -27,3 +27,4 @@ Implementamos um Servidor MCP nativo em PHP puro (sem Composer ou dependências 
 ## Consequências
 - Os 4 harnesses (Claude Code, Gemini CLI, Antigravity CLI e Cursor) descobrem e executam ferramentas, recursos URI (`ne4x://...`) e prompts corporativos automaticamente.
 - Homologação coberta por 42 asserções em [`tests/teste_mcp_harness_integration.php`](file:///c:/laragon/www/ne4x-framework/tests/teste_mcp_harness_integration.php) com 100% de sucesso e RAM em 2.00 MB.
+

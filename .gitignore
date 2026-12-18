@@ -1,5 +1,10 @@
 # Governança e Agentes de IA Locais
-.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/aiox-*/
+.agents/skills/aiox-*/*
+!.agents/skills/aiox-*/SKILL.md
 .gemini/
 docs/superpowers/
 
@@ -13,6 +18,10 @@ worktrees/
 # Armazenamento Temporário, Cache e Logs
 nucleo_framework/Armazenamento/Cache/*
 !nucleo_framework/Armazenamento/Cache/.gitkeep
+!nucleo_framework/Armazenamento/Cache/ContratoArmazenamentoCache.php
+!nucleo_framework/Armazenamento/Cache/DriverArquivoCache.php
+!nucleo_framework/Armazenamento/Cache/DriverMemoriaCache.php
+!nucleo_framework/Armazenamento/Cache/GerenciadorCache.php
 nucleo_framework/Armazenamento/Logs/*
 !nucleo_framework/Armazenamento/Logs/.gitkeep
 
@@ -36,3 +45,40 @@ desktop.ini
 __pycache__/
 *.pyc
 tests/__pycache__/
+
+# Environment & Secrets (AIOX)
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Dependencies (AIOX)
+node_modules/
+node_modules
+
+# Build & Logs (AIOX)
+dist/
+build/
+logs/
+
+# IDE & OS (AIOX)
+*.swp
+
+# AIOX Local (AIOX)
+.aiox-core/local/
+.claude/settings.local.json
+.aiox/install-log.txt
+
+# Material de referencia externo (fontes de terceiros, centenas de MB)
+exemplo/
+
+# Ferramental AIOX/IDE gerado localmente (reproduzivel via npm run sync:ide)
+.aiox-core/
+.antigravity/
+.claude/
+.cursor/
+.kimi/
+.codex/skills/
+.github/agents/
+
+.codex/agents/
