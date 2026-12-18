@@ -17,7 +17,8 @@ class ServicoAgenteCognitivo
 
     public function __construct(
         private readonly RepositorioChat $repositorioChat,
-        ?ClienteCmsHttp $clienteHttp = null
+        ?ClienteCmsHttp $clienteHttp = null,
+        private readonly ?string $chaveGemini = null
     ) {
         $this->clienteHttp = $clienteHttp ?? new ClienteCmsHttp();
     }
@@ -112,8 +113,8 @@ class ServicoAgenteCognitivo
      */
     public function consultarGeminiRest(array $contexto, string $systemPrompt): ?string
     {
-        $apiKey = getenv('GEMINI_API_KEY');
-        if (!is_string($apiKey) || trim($apiKey) === '') {
+        $apiKey = $this->chaveGemini ?? getenv('GEMINI_API_KEY');
+        if (!is_string($apiKey) || trim($apiKey) === '' || str_starts_with($apiKey, 'mock-')) {
             return null;
         }
 

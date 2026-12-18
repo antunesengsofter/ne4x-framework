@@ -54,6 +54,12 @@ class ControladorMcp
     {
         $tenantId = $this->resolverTenantId($requisicao);
         $this->servidorMcp->definirTenantId($tenantId);
+        if (ContextoTenant::temTenantAtivo()) {
+            $tenant = ContextoTenant::obterAtivo();
+            if (($tenant->metadados['integracao'] ?? null) === 'mcp.leitura') {
+                $this->servidorMcp->restringirLeitura($tenant->metadados['modulos']);
+            }
+        }
 
         $cabecalhosCors = $this->obterCabecalhosCors();
 

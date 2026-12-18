@@ -17,7 +17,7 @@ final class ParserEventosSse
      *
      * @return array{texto: string, tokens_estimados: int, finalizado: bool, bruto: array<string, mixed>}|null
      */
-    public static function interpretarLinhaSse(string $linhaBrutaSse, string $nomeProvedor = 'openai'): ?array
+    public static function interpretarLinhaSse(string $linhaBrutaSse, string $nomeProvedor = 'openai', bool $aguardarUso = false): ?array
     {
         if (!str_starts_with($linhaBrutaSse, 'data:')) {
             return null;
@@ -72,12 +72,12 @@ final class ParserEventosSse
                 $textoDelta = (string) ($jsonDecodificado['choices'][0]['delta']['content'] ?? '');
                 $motivoParada = $jsonDecodificado['choices'][0]['finish_reason'] ?? null;
                 if ($motivoParada !== null && $motivoParada !== '') {
-                    $fluxoFinalizado = true;
+                    $fluxoFinalizado = !$aguardarUso;
                 }
                 break;
         }
 
-        if ($textoDelta === '' && !$fluxoFinalizado) {
+        if ($textoDelta === '' && !$fluxoFinalizado && !isset($jsonDecodificado['usage']['total_tokens'])) {
             return null;
         }
 

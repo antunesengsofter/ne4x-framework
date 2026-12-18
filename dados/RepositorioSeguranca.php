@@ -21,6 +21,47 @@ class RepositorioSeguranca
         $this->conexaoBanco = $conexaoBanco ?? ConexaoBanco::obterInstancia();
     }
 
+    public function carregarAcesso(int $usuario, int $empresa, ?string $hashJwt = null): ?array
+    {
+        return $this->consultarAcesso($usuario, $empresa, $hashJwt, null);
+    }
+
+    public function carregarAcessoNoHost(int $usuario, int $empresa, ?string $hashJwt, string $host): ?array
+    {
+        return $this->consultarAcesso($usuario, $empresa, $hashJwt, $host);
+    }
+
+    private function consultarAcesso(int $usuario, int $empresa, ?string $hashJwt, ?string $host): ?array
+    {
+        $sql = 'SELECT t.slug, t.razao_social, t.plano_id, pl.modulos_liberados, pm.nome_permissao
+             FROM usuarios u
+             JOIN saas_tenants t ON t.id = u.id_tenant
+             JOIN saas_planos pl ON pl.id = t.plano_id
+             LEFT JOIN usuarios_papeis up ON up.id_usuario = u.id
+             LEFT JOIN papeis p ON p.id = up.id_papel AND p.id_tenant = u.id_tenant
+             LEFT JOIN papeis_permissoes pp ON pp.id_papel = p.id
+             LEFT JOIN permissoes pm ON pm.id = pp.id_permissao
+             WHERE u.id = :usuario AND u.id_tenant = :empresa AND u.status = \'ativo\' AND t.status = \'ativo\'
+             AND NOT EXISTS (SELECT 1 FROM jwt_revogados r WHERE r.hash_token = UNHEX(:jwt))';
+        $parametros = ['usuario' => $usuario, 'empresa' => $empresa, 'jwt' => $hashJwt];
+        if ($host !== null) {
+            $sql .= ' AND NOT EXISTS (
+                SELECT 1 FROM saas_dominios d WHERE d.host = :host AND d.id_tenant <> u.id_tenant
+            )';
+            $parametros['host'] = $host;
+        }
+        $stmt = $this->conexaoBanco->obterPdo()->prepare($sql);
+        $stmt->execute($parametros);
+        $linhas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        if ($linhas === []) {
+            return null;
+        }
+        return $linhas[0] + [
+            'modulos' => (array) json_decode($linhas[0]['modulos_liberados'] ?? '[]', true),
+            'permissoes' => array_values(array_unique(array_filter(array_column($linhas, 'nome_permissao')))),
+        ];
+    }
+
     public function buscarUsuarioPorEmail(string $email, int $idTenant = 1): ?array
     {
         try {
@@ -125,7 +166,7 @@ class RepositorioSeguranca
     {
         try {
             $pdo = $this->conexaoBanco->obterPdo();
-            $sql = 'SELECT * FROM tokens_acesso WHERE hash_token = :hash_token LIMIT 1';
+            $sql = 'SELECT * FROM tokens_acesso WHERE hash_token = :hash_token AND revogado_em IS NULL LIMIT 1';
             $stmt = $pdo->prepare($sql);
             $stmt->bindValue(':hash_token', $hashToken, PDO::PARAM_STR);
             $stmt->execute();

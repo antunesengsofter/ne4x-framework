@@ -25,12 +25,14 @@ $driverMemoria->excluir('chave_teste');
 assert($driverMemoria->tem('chave_teste') === false, "Chave excluída ainda persiste em memória");
 
 // 2. Validação do Driver em Arquivo Atômico
-$driverArquivo = new DriverArquivoCache();
-$driverArquivo->limpar();
+$diretorioCache = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ne4x-cache-teste-' . bin2hex(random_bytes(8));
+$driverArquivo = new DriverArquivoCache($diretorioCache);
 
 assert($driverArquivo->definir('artigo_100', 'Conteúdo do Artigo Corporativo', 3600), "Falha ao gravar em arquivo");
 assert($driverArquivo->tem('artigo_100') === true, "Arquivo de cache não detectado em tem()");
 assert($driverArquivo->obter('artigo_100') === 'Conteúdo do Artigo Corporativo', "Conteúdo lido do arquivo diverge");
+assert($driverArquivo->definir('artigo_100', 'Conteúdo atualizado', 3600), "Falha ao substituir arquivo de cache");
+assert($driverArquivo->obter('artigo_100') === 'Conteúdo atualizado', "Cache deveria devolver o valor atualizado");
 
 // 3. Validação de TTL expirado no cabeçalho em O(1)
 $driverArquivo->definir('chave_expira_rapido', 'valor_efemero', -10); // Expirado no passado
@@ -73,6 +75,7 @@ assert($gerenciador->tem('prod_1', idTenant: 1) === false, "prod_1 deveria ser i
 assert($gerenciador->tem('prod_2', idTenant: 1) === false, "prod_2 deveria ser invalidado pela tag 'produtos'");
 
 $driverArquivo->limpar();
+rmdir($diretorioCache);
 
 $tempoTotalMs = (microtime(true) - $inicioGeral) * 1000;
 $memoriaRamMb = memory_get_usage(true) / 1024 / 1024;

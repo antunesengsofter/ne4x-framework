@@ -29,22 +29,14 @@ echo "▶ [TESTE] Validando Módulos de Domínio (SaaS, CRM, ERP, CMS, IA, Trade
 
 $inicioSuite = microtime(true);
 
-$conexao = ConexaoBanco::obterInstancia([
-    'driver' => 'mysql',
-    'host' => '127.0.0.1',
-    'porta' => 3306,
-    'banco' => getenv('DB_DATABASE') ?: 'ne4x-framework',
-    'usuario' => 'root',
-    'senha' => '',
-    'charset' => 'utf8mb4',
-]);
+$conexao = ConexaoBanco::obterInstancia();
 
 $pdo = $conexao->obterPdo();
 
 $tabelasLimpar = [
     'trader_candles', 'trader_ativos', 'ia_mensagens_chat', 'ia_sessoes_chat',
     'cms_artigos', 'cms_categorias', 'erp_movimentacoes_estoque', 'erp_produtos',
-    'crm_negocios', 'crm_contatos', 'saas_tenants', 'saas_planos',
+    'com_assinaturas', 'crm_negocios', 'crm_contatos', 'saas_tenants', 'saas_planos',
 ];
 
 $pdo->exec('SET FOREIGN_KEY_CHECKS = 0;');

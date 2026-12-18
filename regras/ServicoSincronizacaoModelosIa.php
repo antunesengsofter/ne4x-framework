@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Regras;
 
 use Backend\RegistradorHistoricoSistema;
-use Nucleo\Banco\ConexaoBanco;
-use PDO;
+use Dados\RepositorioCatalogoModelos;
 use Throwable;
 
 /**
@@ -18,6 +17,9 @@ use Throwable;
  */
 class ServicoSincronizacaoModelosIa
 {
+    use DescobertaCatalogoProvedores;
+    use CacheCatalogoModelos;
+
     /** @var array<string, mixed> */
     private array $config;
     private string $caminhoCache;
@@ -47,7 +49,7 @@ class ServicoSincronizacaoModelosIa
      */
     public function obterCatalogoConsolidado(?int $tenantId = null): array
     {
-        $cache = $this->carregarCacheDoDisco();
+        $cache = $this->carregarCacheDoDisco($tenantId);
         if ($cache !== null && !empty($cache['modelos'])) {
             return (array) $cache['modelos'];
         }
@@ -124,10 +126,12 @@ class ServicoSincronizacaoModelosIa
         }
 
         // Salva catálogo no cache de alta performance
-        $this->salvarCacheEmDisco($modelosConsolidados);
+        $this->salvarCacheEmDisco($modelosConsolidados, $tenantId);
 
         // Se houver conexão com MySQL, persiste na tabela de catálogo
-        $this->persistirNoBanco($modelosConsolidados, $tenantId ?? 1);
+        if ($tenantId !== null) {
+            (new RepositorioCatalogoModelos())->atualizar($modelosConsolidados, $tenantId);
+        }
 
         RegistradorHistoricoSistema::registrarEvento(
             'IA_GATEWAY',
@@ -141,146 +145,6 @@ class ServicoSincronizacaoModelosIa
             'total_modelos' => count($modelosConsolidados),
             'erros' => $erros,
         ];
-    }
-
-    /**
-     * Sincroniza dinamicamente os modelos do Google Gemini.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public function sincronizarGoogleGemini(string $chaveApi): array
-    {
-        $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models?key=' . urlencode($chaveApi);
-        $resposta = $this->executarRequisicaoHttp('GET', $endpoint, []);
-
-        if ($resposta['status'] !== 200 || !is_array($resposta['dados'])) {
-            throw new \RuntimeException('Falha na API Google Gemini: HTTP ' . $resposta['status']);
-        }
-
-        $listaModelos = (array) ($resposta['dados']['models'] ?? []);
-        $modelosExtraidos = [];
-
-        foreach ($listaModelos as $item) {
-            $nomeCompleto = (string) ($item['name'] ?? '');
-            $metodos = (array) ($item['supportedGenerationMethods'] ?? []);
-
-            // Filtra exclusivamente modelos que suportam geração de texto/conteúdo
-            if (!in_array('generateContent', $metodos, true)) {
-                continue;
-            }
-
-            $idSemPrefixo = str_starts_with($nomeCompleto, 'models/')
-                ? substr($nomeCompleto, 7)
-                : $nomeCompleto;
-
-            $modelosExtraidos[] = [
-                'id' => 'google/' . $idSemPrefixo,
-                'id_puro' => $idSemPrefixo,
-                'nome' => (string) ($item['displayName'] ?? $idSemPrefixo),
-                'provedor' => 'google',
-                'descricao' => (string) ($item['description'] ?? ''),
-                'limite_entrada_tokens' => (int) ($item['inputTokenLimit'] ?? 0),
-                'limite_saida_tokens' => (int) ($item['outputTokenLimit'] ?? 0),
-                'ativo' => true,
-            ];
-        }
-
-        return $modelosExtraidos;
-    }
-
-    /**
-     * Sincroniza dinamicamente os modelos da OpenAI.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public function sincronizarOpenAi(string $chaveApi): array
-    {
-        $endpoint = 'https://api.openai.com/v1/models';
-        $cabecalhos = ['Authorization: Bearer ' . $chaveApi];
-        $resposta = $this->executarRequisicaoHttp('GET', $endpoint, $cabecalhos);
-
-        if ($resposta['status'] !== 200 || !is_array($resposta['dados'])) {
-            throw new \RuntimeException('Falha na API OpenAI: HTTP ' . $resposta['status']);
-        }
-
-        $listaModelos = (array) ($resposta['dados']['data'] ?? []);
-        $modelosExtraidos = [];
-
-        foreach ($listaModelos as $item) {
-            $id = (string) ($item['id'] ?? '');
-
-            // Filtro inteligente de chat
-            $ehModeloChat = str_starts_with($id, 'gpt-') || str_starts_with($id, 'o1') || str_starts_with($id, 'o3') || str_starts_with($id, 'chatgpt-');
-            $ehIndesejado = str_contains($id, 'audio') || str_contains($id, 'realtime') || str_contains($id, 'tts') || str_contains($id, 'whisper') || str_contains($id, 'embedding') || str_contains($id, 'dall-e');
-
-            if (!$ehModeloChat || $ehIndesejado) {
-                continue;
-            }
-
-            $modelosExtraidos[] = [
-                'id' => 'openai/' . $id,
-                'id_puro' => $id,
-                'nome' => $id,
-                'provedor' => 'openai',
-                'descricao' => 'Modelo de Linguagem OpenAI ' . $id,
-                'limite_entrada_tokens' => 128000,
-                'limite_saida_tokens' => 16384,
-                'ativo' => true,
-            ];
-        }
-
-        return $modelosExtraidos;
-    }
-
-    /**
-     * Sincroniza dinamicamente os modelos do OpenRouter.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public function sincronizarOpenRouter(string $chaveApi = ''): array
-    {
-        $endpoint = 'https://openrouter.ai/api/v1/models';
-        $cabecalhos = [];
-        if ($chaveApi !== '' && !str_starts_with($chaveApi, 'mock-') && !str_starts_with($chaveApi, 'sua-chave')) {
-            $cabecalhos[] = 'Authorization: Bearer ' . $chaveApi;
-        }
-
-        $resposta = $this->executarRequisicaoHttp('GET', $endpoint, $cabecalhos);
-
-        if ($resposta['status'] !== 200 || !is_array($resposta['dados'])) {
-            throw new \RuntimeException('Falha na API OpenRouter: HTTP ' . $resposta['status']);
-        }
-
-        $listaModelos = (array) ($resposta['dados']['data'] ?? []);
-        $modelosExtraidos = [];
-
-        // Limita a 100 modelos mais relevantes para não sobrecarregar
-        $contador = 0;
-        foreach ($listaModelos as $item) {
-            if ($contador >= 100) {
-                break;
-            }
-
-            $id = (string) ($item['id'] ?? '');
-            if ($id === '') {
-                continue;
-            }
-
-            $modelosExtraidos[] = [
-                'id' => 'openrouter/' . $id,
-                'id_puro' => $id,
-                'nome' => (string) ($item['name'] ?? $id),
-                'provedor' => 'openrouter',
-                'descricao' => (string) ($item['description'] ?? ''),
-                'limite_contexto' => (int) ($item['context_length'] ?? 0),
-                'precificacao' => $item['pricing'] ?? null,
-                'ativo' => true,
-            ];
-
-            $contador++;
-        }
-
-        return $modelosExtraidos;
     }
 
     /**
@@ -351,46 +215,12 @@ class ServicoSincronizacaoModelosIa
     }
 
     /**
-     * Salva o catálogo compilado em formato PHP serializado O(1).
-     *
-     * @param array<string, array<string, mixed>> $catalogo
-     */
-    public function salvarCacheEmDisco(array $catalogo): void
-    {
-        $diretorio = dirname($this->caminhoCache);
-        if (!is_dir($diretorio) && !@mkdir($diretorio, 0755, true) && !is_dir($diretorio)) {
-            return;
-        }
-
-        $dadosExportados = [
-            'atualizado_em' => date('Y-m-d H:i:s'),
-            'total' => count($catalogo),
-            'modelos' => $catalogo,
-        ];
-
-        $codigoPhp = "<?php\n\ndeclare(strict_types=1);\n\nreturn " . var_export($dadosExportados, true) . ";\n";
-        @file_put_contents($this->caminhoCache, $codigoPhp, LOCK_EX);
-    }
-
-    /**
-     * @return array{atualizado_em: string, total: int, modelos: array<string, array<string, mixed>>}|null
-     */
-    public function carregarCacheDoDisco(): ?array
-    {
-        if (!is_file($this->caminhoCache)) {
-            return null;
-        }
-
-        $dados = require $this->caminhoCache;
-        return is_array($dados) ? $dados : null;
-    }
-
-    /**
      * Executa requisição HTTP segura via cURL com controle rígido de timeout.
      *
      * @param array<int, string> $cabecalhos
      * @return array{status: int, dados: mixed, erro: string|null}
      */
+
     private function executarRequisicaoHttp(string $metodo, string $url, array $cabecalhos = []): array
     {
         $ch = curl_init();
@@ -428,59 +258,4 @@ class ServicoSincronizacaoModelosIa
         ];
     }
 
-    /**
-     * Persiste os modelos sincronizados no banco MySQL InnoDB multi-tenant se a conexão estiver ativa.
-     *
-     * @param array<string, array<string, mixed>> $catalogo
-     */
-    private function persistirNoBanco(array $catalogo, int $tenantId): void
-    {
-        try {
-            $pdo = ConexaoBanco::obterInstancia()->obterPdo();
-
-            // Criação idempotente da tabela caso não exista
-            $pdo->exec(
-                "CREATE TABLE IF NOT EXISTS ia_modelos_catalogo (
-                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                    id_tenant INT UNSIGNED NOT NULL DEFAULT 1,
-                    provedor VARCHAR(32) NOT NULL,
-                    modelo_id VARCHAR(128) NOT NULL,
-                    nome_exibicao VARCHAR(191) NOT NULL,
-                    limite_contexto INT UNSIGNED NULL,
-                    metadados_json JSON NULL,
-                    ativo TINYINT(1) NOT NULL DEFAULT 1,
-                    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                    atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                    UNIQUE KEY uk_tenant_modelo (id_tenant, provedor, modelo_id),
-                    INDEX idx_tenant_ativo (id_tenant, ativo)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;"
-            );
-
-            $stmt = $pdo->prepare(
-                "INSERT INTO ia_modelos_catalogo 
-                    (id_tenant, provedor, modelo_id, nome_exibicao, limite_contexto, metadados_json, ativo)
-                 VALUES 
-                    (:id_tenant, :provedor, :modelo_id, :nome_exibicao, :limite_contexto, :metadados_json, 1)
-                 ON DUPLICATE KEY UPDATE 
-                    nome_exibicao = VALUES(nome_exibicao),
-                    limite_contexto = VALUES(limite_contexto),
-                    metadados_json = VALUES(metadados_json),
-                    ativo = 1,
-                    atualizado_em = NOW();"
-            );
-
-            foreach ($catalogo as $item) {
-                $stmt->execute([
-                    'id_tenant' => $tenantId,
-                    'provedor' => $item['provedor'] ?? 'desconhecido',
-                    'modelo_id' => $item['id_puro'] ?? $item['id'],
-                    'nome_exibicao' => $item['nome'] ?? $item['id'],
-                    'limite_contexto' => $item['limite_contexto'] ?? $item['limite_entrada_tokens'] ?? null,
-                    'metadados_json' => json_encode($item, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                ]);
-            }
-        } catch (Throwable $e) {
-            RegistradorHistoricoSistema::registrarExcecao('IA_CATALOGO_DB', $e, ['tenant_id' => $tenantId]);
-        }
-    }
 }

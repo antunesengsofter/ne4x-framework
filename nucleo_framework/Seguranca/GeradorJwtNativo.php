@@ -15,7 +15,7 @@ class GeradorJwtNativo
 
     public function __construct(?string $chaveSecreta = null)
     {
-        $this->chaveSecreta = $chaveSecreta ?? ($_ENV['JWT_SECRET'] ?? 'ne4x_chave_secreta_padrao_jwt_2026_segura');
+        $this->chaveSecreta = $chaveSecreta ?? (getenv('JWT_SECRET') ?: '');
     }
 
     /**
@@ -25,12 +25,17 @@ class GeradorJwtNativo
      */
     public function emitir(array $payload, int $ttlSegundos = 3600): string
     {
+        if (strlen($this->chaveSecreta) < 32) {
+            throw new \RuntimeException('JWT_SECRET deve ter ao menos 32 bytes.');
+        }
+
         $cabecalho = [
             'typ' => 'JWT',
             'alg' => 'HS256',
         ];
 
         $momentoAtual = time();
+        $payload['jti'] = $payload['jti'] ?? bin2hex(random_bytes(16));
         $payload['iat'] = $payload['iat'] ?? $momentoAtual;
         $payload['exp'] = $payload['exp'] ?? ($momentoAtual + $ttlSegundos);
 
@@ -51,12 +56,23 @@ class GeradorJwtNativo
      */
     public function validar(string $token): ?array
     {
+        if (strlen($this->chaveSecreta) < 32 || strlen($token) > 8192) {
+            return null;
+        }
+        if (strlen($this->chaveSecreta) < 32 || strlen($token) > 8192) {
+            return null;
+        }
         $partes = explode('.', trim($token));
         if (count($partes) !== 3) {
             return null;
         }
 
         [$cabecalhoCodificado, $payloadCodificado, $assinaturaCodificada] = $partes;
+
+        $cabecalho = json_decode($this->base64UrlDecodificar($cabecalhoCodificado), true);
+        if (($cabecalho['alg'] ?? null) !== 'HS256') {
+            return null;
+        }
 
         // 1. Valida a integridade da assinatura em tempo constante
         $conteudoAssinatura = $cabecalhoCodificado . '.' . $payloadCodificado;
@@ -81,7 +97,7 @@ class GeradorJwtNativo
 
         // 3. Valida expiração e janelas temporais
         $agora = time();
-        if (isset($dadosPayload['exp']) && $agora > (int) $dadosPayload['exp']) {
+        if (!is_int($dadosPayload['exp'] ?? null) || $agora >= $dadosPayload['exp']) {
             return null;
         }
 

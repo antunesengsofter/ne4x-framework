@@ -34,6 +34,8 @@ class Roteador
         'PATCH' => [],
     ];
 
+    private array $politicas = [];
+
     private static ?self $instancia = null;
 
     /**
@@ -51,57 +53,57 @@ class Roteador
     /**
      * Registra uma rota com método GET (português).
      */
-    public function obter(string $caminho, callable|array $acao): self
+    public function obter(string $caminho, callable|array $acao, ?string $politica = null): self
     {
-        return $this->adicionar('GET', $caminho, $acao);
+        return $this->adicionar('GET', $caminho, $acao, $politica);
     }
 
     /**
      * Alias em inglês para obter (GET).
      */
-    public function get(string $caminho, callable|array $acao): self
+    public function get(string $caminho, callable|array $acao, ?string $politica = null): self
     {
-        return $this->obter($caminho, $acao);
+        return $this->obter($caminho, $acao, $politica);
     }
 
     /**
      * Registra uma rota com método POST (português).
      */
-    public function postar(string $caminho, callable|array $acao): self
+    public function postar(string $caminho, callable|array $acao, ?string $politica = null): self
     {
-        return $this->adicionar('POST', $caminho, $acao);
+        return $this->adicionar('POST', $caminho, $acao, $politica);
     }
 
     /**
      * Alias em inglês para postar (POST).
      */
-    public function post(string $caminho, callable|array $acao): self
+    public function post(string $caminho, callable|array $acao, ?string $politica = null): self
     {
-        return $this->postar($caminho, $acao);
+        return $this->postar($caminho, $acao, $politica);
     }
 
     /**
      * Registra uma rota com método PUT.
      */
-    public function put(string $caminho, callable|array $acao): self
+    public function put(string $caminho, callable|array $acao, ?string $politica = null): self
     {
-        return $this->adicionar('PUT', $caminho, $acao);
+        return $this->adicionar('PUT', $caminho, $acao, $politica);
     }
 
     /**
      * Registra uma rota com método DELETE.
      */
-    public function delete(string $caminho, callable|array $acao): self
+    public function delete(string $caminho, callable|array $acao, ?string $politica = null): self
     {
-        return $this->adicionar('DELETE', $caminho, $acao);
+        return $this->adicionar('DELETE', $caminho, $acao, $politica);
     }
 
     /**
      * Registra uma rota com método PATCH.
      */
-    public function patch(string $caminho, callable|array $acao): self
+    public function patch(string $caminho, callable|array $acao, ?string $politica = null): self
     {
-        return $this->adicionar('PATCH', $caminho, $acao);
+        return $this->adicionar('PATCH', $caminho, $acao, $politica);
     }
 
     /**
@@ -143,6 +145,7 @@ class Roteador
                     'metodo' => $metodo,
                     'caminho' => $caminho,
                     'tipo' => 'estatica',
+                    'politica' => $this->politicas[$metodo][$caminho],
                     'controlador' => $controladorDesc,
                 ];
             }
@@ -157,7 +160,8 @@ class Roteador
 
                 $lista[] = [
                     'metodo' => $metodo,
-                    'caminho' => $itemRota['padrao'],
+                    'caminho' => $itemRota['caminho'],
+                    'politica' => $this->politicas[$metodo][$itemRota['caminho']],
                     'tipo' => 'dinamica',
                     'controlador' => $controladorDesc,
                 ];
@@ -170,7 +174,7 @@ class Roteador
     /**
      * Registra uma rota no roteador, segregando estáticas de dinâmicas.
      */
-    public function adicionar(string $metodo, string $caminho, callable|array $acao): self
+    public function adicionar(string $metodo, string $caminho, callable|array $acao, ?string $politica = null): self
     {
         $metodo = strtoupper($metodo);
         $caminho = '/' . trim($caminho, '/');
@@ -179,6 +183,10 @@ class Roteador
         }
 
         // Se contém chaves {parametro}, é uma rota dinâmica
+        if (array_key_exists($caminho, $this->politicas[$metodo] ?? [])) {
+            throw new \LogicException("Rota duplicada: {$metodo} {$caminho}");
+        }
+
         if (str_contains($caminho, '{')) {
             $nomesParametros = [];
             $padrao = preg_replace_callback('#\{([a-zA-Z0-9_]+)\}#', static function ($matches) use (&$nomesParametros) {
@@ -190,6 +198,7 @@ class Roteador
 
             $this->rotasDinamicas[$metodo][] = [
                 'padrao' => $regexFinal,
+                'caminho' => $caminho,
                 'nomesParametros' => $nomesParametros,
                 'acao' => $acao,
             ];
@@ -198,6 +207,7 @@ class Roteador
             $this->rotasEstaticas[$metodo][$caminho] = $acao;
         }
 
+        $this->politicas[$metodo][$caminho] = $politica;
         return $this;
     }
 
@@ -206,14 +216,32 @@ class Roteador
      * 
      * @throws ExcecaoRotaNaoEncontrada Quando a rota não existir
      */
-    public function despachar(Requisicao $requisicao): Resposta
+    public function despachar(Requisicao $requisicao, ?callable $autorizar = null): Resposta
     {
         $metodo = $requisicao->metodo;
         $caminho = $requisicao->caminho;
+        $rota = $this->resolver($metodo, $caminho);
+        if ($rota === null) {
+            $permitidos = array_filter(array_keys($this->politicas),
+                fn (string $outro): bool => $this->resolver($outro, $caminho) !== null);
+            if ($permitidos !== []) {
+                return Resposta::json(['erro' => 'Método não permitido.'], 405, ['Allow' => implode(', ', $permitidos)]);
+            }
+            throw new ExcecaoRotaNaoEncontrada('Rota não encontrada.', 404);
+        }
+        [$acao, $parametros, $modelo] = $rota;
+        $politica = $this->politicas[$metodo][$modelo];
+        $negacao = $autorizar !== null
+            ? $autorizar($politica, $requisicao)
+            : ($politica !== null && $politica !== 'publico'
+                ? Resposta::json(['erro' => 'Acesso negado.'], 403) : null);
+        return $negacao ?? $this->executarAcao($acao, $requisicao, $parametros);
+    }
 
-        // 1. Resolução em Tempo Constante O(1) para Rotas Estáticas
+    private function resolver(string $metodo, string $caminho): ?array
+    {
         if (isset($this->rotasEstaticas[$metodo][$caminho])) {
-            return $this->executarAcao($this->rotasEstaticas[$metodo][$caminho], $requisicao, []);
+            return [$this->rotasEstaticas[$metodo][$caminho], [], $caminho];
         }
 
         // 2. Resolução Dinâmica com Regex Compilada
@@ -226,12 +254,12 @@ class Roteador
                         $parametros[$nome] = $correspondencias[$indice] ?? '';
                     }
 
-                    return $this->executarAcao($rota['acao'], $requisicao, $parametros);
+                    return [$rota['acao'], $parametros, $rota['caminho']];
                 }
             }
         }
 
-        throw new ExcecaoRotaNaoEncontrada("Rota [{$metodo}] {$caminho} não encontrada.", 404);
+        return null;
     }
 
     /**

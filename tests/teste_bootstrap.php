@@ -43,7 +43,8 @@ require dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public_html' . DIRECTORY_SEPAR
 $saidaIndex = (string)ob_get_clean();
 
 assert(strlen($saidaIndex) > 0, 'Saída do index.php não deve ser vazia');
-assert(str_contains($saidaIndex, 'Framework Corporativo Ágil'), 'index.php deve carregar e renderizar o framework');
+assert(str_contains($saidaIndex, 'ne4x-framework') && str_contains($saidaIndex, 'href="/documentacao"'),
+    'index.php deve renderizar a página inicial com acesso à documentação');
 
 // 6. Validação de Consumo de Memória
 $memoriaMb = memory_get_peak_usage(true) / 1024 / 1024;

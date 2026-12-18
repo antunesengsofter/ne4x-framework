@@ -105,22 +105,7 @@ assert($resumoMercado['alta'] === true);
 
 // 4. Integração com o Kernel HTTP (Rotas O(1))
 $nucleoHttp = new NucleoHttp();
-
-$respSaas = $nucleoHttp->lidar(Requisicao::criarSimulada('GET', '/api/saas/tenant', [], [], ['HTTP_X_TENANT_ID' => 'acme']));
-assert($respSaas->status === 200 && str_contains($respSaas->conteudo, 'Acme Corporation'));
-
-$respCrm = $nucleoHttp->lidar(Requisicao::criarSimulada('GET', '/api/crm/contatos'));
-assert($respCrm->status === 200 && str_contains($respCrm->conteudo, 'Alice Acme'));
-
-$respErp = $nucleoHttp->lidar(Requisicao::criarSimulada('GET', '/api/erp/produtos'));
-assert($respErp->status === 200 && str_contains($respErp->conteudo, 'SKU-001'));
-
-$respCms = $nucleoHttp->lidar(Requisicao::criarSimulada('GET', '/api/cms/artigos'));
-assert($respCms->status === 200 && str_contains($respCms->conteudo, 'lancamento-do-framework-ne4x-2026'));
-
-$respIa = $nucleoHttp->lidar(Requisicao::criarSimulada('GET', '/api/ia/sessoes'));
-assert($respIa->status === 200 && str_contains($respIa->conteudo, 'Dúvidas de Engenharia'));
-
-$respTrader = $nucleoHttp->lidar(Requisicao::criarSimulada('GET', '/api/trader/ativos'));
-assert($respTrader->status === 200 && str_contains($respTrader->conteudo, 'PETR4'));
-
+foreach (['/api/saas/tenant', '/api/crm/contatos', '/api/erp/produtos', '/api/cms/artigos', '/api/ia/sessoes', '/api/trader/ativos'] as $rotaProtegida) {
+    $resposta = $nucleoHttp->lidar(Requisicao::criarSimulada('GET', $rotaProtegida, [], [], ['X-Tenant-Id' => 'acme']));
+    assert($resposta->status === 401, 'Uma rota aberta sem identidade: ' . $rotaProtegida);
+}

@@ -1,0 +1,5 @@
+[mcp_servers.ne4x-framework]
+command = "node"
+args = ["bin/codex-mcp.mjs", "--tenant=1"]
+env = { NE4X_AMBIENTE = "desenvolvimento" }
+env_vars = ["NE4X_PHP"]

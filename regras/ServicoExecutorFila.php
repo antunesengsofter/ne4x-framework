@@ -7,6 +7,8 @@ namespace Regras;
 use Backend\RegistradorHistoricoSistema;
 use Dados\RepositorioFilaTarefas;
 use Nucleo\Filas\ContratoTrabalhoFila;
+use Nucleo\Modulos\Saas\ContextoTenant;
+use Nucleo\Modulos\Saas\Repositorios\RepositorioTenants;
 use Throwable;
 
 /**
@@ -40,8 +42,20 @@ class ServicoExecutorFila
 
         $inicioExecucao = microtime(true);
 
+        $contextoAnterior = ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo() : null;
+        ContextoTenant::limpar();
         try {
-            if (!class_exists($classeTrabalho)) {
+            $tenant = (new RepositorioTenants())->buscarEntidadePorId((int) $tarefa['id_tenant']);
+            if ($tenant?->status === 'suspenso') {
+                $this->repositorioFila->devolverReserva($idTarefa);
+                return null;
+            }
+            if (!$tenant?->estaAtivo()) {
+                throw new \RuntimeException('Empresa da tarefa indisponível.');
+            }
+            ContextoTenant::definirAtivo(new ContextoTenant($tenant->id, $tenant->slug, $tenant->razaoSocial, $tenant->status, $tenant->planoId));
+
+            if (!is_subclass_of($classeTrabalho, ContratoTrabalhoFila::class)) {
                 throw new \RuntimeException("Classe de trabalho [{$classeTrabalho}] não encontrada em tempo de execução.");
             }
 
@@ -75,6 +89,11 @@ class ServicoExecutorFila
             ]);
 
             return false;
+        } finally {
+            ContextoTenant::limpar();
+            if ($contextoAnterior !== null) {
+                ContextoTenant::definirAtivo($contextoAnterior);
+            }
         }
     }
 

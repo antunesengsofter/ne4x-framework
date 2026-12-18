@@ -18,8 +18,6 @@ use Regras\SimuladorCognitivoIa;
 use Throwable;
 
 /**
- * Motor Central do Ne4x IA Gateway.
- *
  * Orquestra chamadas síncronas e streaming SSE com Generators, verificação de cotas SaaS
  * por Tenant e telemetria, delegando roteamento e simulação para a camada regras/.
  */
@@ -63,14 +61,16 @@ class ServicoGatewayIa
      * @param array<int, array{role: string, content: string}> $messages
      * @return array<string, mixed>|Generator
      */
-    public function processarChat(array $messages, ?string $model = null, ?float $temperature = null, ?int $sessaoId = null, bool $stream = false): array|Generator
+    public function processarChat(array $messages, ?string $model = null, ?float $temperature = null, ?int $sessaoId = null, bool $stream = false, bool $limitarConsumo = false): array|Generator
     {
         if ($messages === []) {
             throw new ExcecaoGeral("O campo 'messages' é obrigatório e deve conter ao menos uma mensagem.", 400);
         }
 
         $tenantId = ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo()->id : 1;
-        $this->validarCotasSaaS($tenantId);
+        if (!$limitarConsumo) {
+            $this->validarCotasSaaS($tenantId);
+        }
 
         $modeloEscolhido = $model ?? (string) ($this->config['modelo_padrao'] ?? 'google/gemini-2.5-flash');
         $temperatura = $temperature ?? (float) ($this->config['temperatura_padrao'] ?? 0.7);
@@ -85,10 +85,32 @@ class ServicoGatewayIa
         $endpoint = (string) ($dadosFornecedor['endpoint'] ?? '');
         $protocolo = (string) ($dadosFornecedor['protocolo'] ?? 'openai');
 
+        $reserva = null;
+        $maximoSaida = min(2048, max(1, (int) ($this->config['max_tokens_padrao'] ?? 2048)));
+        if ($limitarConsumo) {
+            if ($protocolo !== 'openai' || count($messages) > 32 || !array_is_list($messages)) {
+                throw new ExcecaoGeral('Formato de provedor ou quantidade de mensagens incompatível.', 422);
+            }
+            $bytes = 0;
+            foreach ($messages as $item) {
+                if (!is_array($item) || !is_string($item['content'] ?? null)
+                    || !in_array($item['role'] ?? null, ['system', 'user', 'assistant'], true)
+                    || array_diff_key($item, ['role' => true, 'content' => true]) !== []) {
+                    throw new ExcecaoGeral('O gateway aceita apenas mensagens de texto.', 422);
+                }
+                $bytes += strlen($item['content']);
+            }
+            if ($bytes > 32768) {
+                throw new ExcecaoGeral('Mensagens excedem o limite de 32 KiB.', 422);
+            }
+            $reserva = (new \Dados\RepositorioConsumoIa())->reservar($tenantId, $bytes + $maximoSaida + 512);
+        }
+
         $this->registarLog('INFO', "Tenant [{$tenantId}] solicitou {$fornecedor}/{$modeloReal}");
 
         if ($chaveApi === '' || str_starts_with($chaveApi, 'sua-chave') || str_starts_with($chaveApi, 'mock-')) {
             $calculo = SimuladorCognitivoIa::calcularInteracaoFallback($messages, $fornecedor, $modeloReal, $tenantId);
+            $this->conciliarConsumo($tenantId, $reserva, $calculo['tokens_total']);
             $this->persistirHistoricoETelemetria($tenantId, $sessaoId, $calculo['pergunta'], $calculo['resposta'], $calculo['tokens_total'], "{$fornecedor}/{$modeloReal}");
             return $stream
                 ? SimuladorCognitivoIa::criarGeneratorStreaming($calculo['resposta'])
@@ -96,18 +118,24 @@ class ServicoGatewayIa
         }
 
         $payload = ['model' => $modeloReal, 'messages' => $messages, 'temperature' => $temperatura, 'stream' => $stream];
+        if ($limitarConsumo) {
+            $payload['max_tokens'] = $maximoSaida;
+            if ($stream) {
+                $payload['stream_options'] = ['include_usage' => true];
+            }
+        }
         $cabecalhos = RoteadorFornecedoresIa::montarCabecalhosFornecedor($fornecedor, $chaveApi);
 
         return $stream
-            ? $this->executarStreaming($endpoint, $payload, $cabecalhos, $protocolo, $tenantId, $fornecedor, $modeloReal, $sessaoId, $messages)
-            : $this->executarSincrono($endpoint, $payload, $cabecalhos, $tenantId, $fornecedor, $modeloReal, $sessaoId, $messages);
+            ? $this->executarStreaming($endpoint, $payload, $cabecalhos, $protocolo, $tenantId, $fornecedor, $modeloReal, $sessaoId, $messages, $reserva)
+            : $this->executarSincrono($endpoint, $payload, $cabecalhos, $tenantId, $fornecedor, $modeloReal, $sessaoId, $messages, $reserva);
     }
 
     /** @return array<string, mixed> */
-    public function obterCatalogoModelos(): array
+    public function obterCatalogoModelos(?int $tenantId = null): array
     {
         $base = RoteadorFornecedoresIa::formatarCatalogoModelos($this->config);
-        $catalogoDinamico = $this->sincronizadorModelos->obterCatalogoConsolidado();
+        $catalogoDinamico = $this->sincronizadorModelos->obterCatalogoConsolidado($tenantId);
 
         // Enriquece modelos dinâmicos por fornecedor
         foreach ($catalogoDinamico as $m) {
@@ -161,7 +189,7 @@ class ServicoGatewayIa
      * @param array<int, array{role: string, content: string}> $messages
      * @return array<string, mixed>
      */
-    private function executarSincrono(string $endpoint, array $payload, array $cabecalhos, int $tenantId, string $fornecedor, string $modeloReal, ?int $sessaoId, array $messages): array
+    private function executarSincrono(string $endpoint, array $payload, array $cabecalhos, int $tenantId, string $fornecedor, string $modeloReal, ?int $sessaoId, array $messages, ?int $reserva): array
     {
         try {
             $resultado = $this->clienteStream->executarSincrono($endpoint, $payload, $cabecalhos, (int) ($this->config['tempo_limite'] ?? 60));
@@ -177,6 +205,7 @@ class ServicoGatewayIa
         }
 
         $dados = is_array($resultado['corpo']) ? $resultado['corpo'] : [];
+        $this->conciliarConsumo($tenantId, $reserva, $dados['usage']['total_tokens'] ?? null);
         $textoResposta = (string) ($dados['choices'][0]['message']['content'] ?? '');
         $tokensGastos = (int) ($dados['usage']['total_tokens'] ?? ClienteStreamIa::estimarTokensO1($textoResposta));
 
@@ -191,30 +220,53 @@ class ServicoGatewayIa
      * @param array<string, string> $cabecalhos
      * @param array<int, array{role: string, content: string}> $messages
      */
-    private function executarStreaming(string $endpoint, array $payload, array $cabecalhos, string $protocolo, int $tenantId, string $fornecedor, string $modeloReal, ?int $sessaoId, array $messages): Generator
+    private function executarStreaming(string $endpoint, array $payload, array $cabecalhos, string $protocolo, int $tenantId, string $fornecedor, string $modeloReal, ?int $sessaoId, array $messages, ?int $reserva): Generator
     {
         $fluxo = $this->clienteStream->stream($endpoint, $payload, $cabecalhos, $protocolo);
         $textoCompleto = '';
         $tokensTotais = 0;
+        $eventoFinal = null;
 
         foreach ($fluxo as $indice => $evento) {
+            $this->conciliarConsumo($tenantId, $reserva, $evento['bruto']['usage']['total_tokens'] ?? null);
             if ($evento['texto'] !== '') {
                 $textoCompleto .= $evento['texto'];
                 $tokensTotais += $evento['tokens_estimados'];
             }
+            if ($evento['finalizado']) {
+                $eventoFinal = $evento;
+                break;
+            }
             yield $indice => $evento;
+        }
+        unset($fluxo);
+
+        if (connection_aborted() === 1) {
+            return;
         }
 
         $this->persistirHistoricoETelemetria($tenantId, $sessaoId, SimuladorCognitivoIa::extrairUltimaPerguntaUsuario($messages), $textoCompleto, $tokensTotais, "{$fornecedor}/{$modeloReal}");
+        if ($eventoFinal !== null) {
+            yield $indice => $eventoFinal;
+        }
+    }
+
+    private function conciliarConsumo(int $empresa, ?int $reserva, mixed $tokens): void
+    {
+        if ($reserva === null || !is_int($tokens) || $tokens < 0 || $tokens > 4294967295) {
+            return;
+        }
+        try {
+            (new \Dados\RepositorioConsumoIa())->conciliar($empresa, $reserva, $tokens);
+        } catch (\PDOException | \Nucleo\Comum\ExcecaoBanco $erro) {
+            RegistradorHistoricoSistema::registrarExcecao('IA_CONSUMO', $erro, ['tenant_id' => $empresa]);
+        }
     }
 
     private function validarCotasSaaS(int $tenantId): void
     {
         try {
             $this->verificadorSaas->validarAcessoModulo('ia');
-            if ($this->repositorioChat !== null) {
-                $this->verificadorSaas->validarLimiteTokensIa($this->repositorioChat->obterTotalTokensConsumidosMes($tenantId));
-            }
         } catch (ExcecaoLimiteTenant $excecaoLimite) {
             throw $excecaoLimite;
         } catch (Throwable $erroContexto) {

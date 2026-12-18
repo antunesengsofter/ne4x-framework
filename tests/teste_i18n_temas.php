@@ -52,11 +52,12 @@ assert(str_contains($compilado, '\Nucleo\I18n\Tradutor::instancia()->traduzir(\'
 
 // 4. Renderização do Dashboard com Temas e Idiomas
 $controlador = new ControladorDashboard();
+\Nucleo\Modulos\Saas\ContextoTenant::definirAtivo(new \Nucleo\Modulos\Saas\ContextoTenant(1, 'acme', 'Acme Corporation'));
 
 // 4.1 Requisição em Português
 $reqPt = Requisicao::criarSimulada('GET', '/api_app/', ['lang' => 'pt-BR']);
 $respPt = $controlador->inicio($reqPt);
-assert(str_contains($respPt->conteudo, 'Painel Principal'));
+assert(str_contains($respPt->conteudo, $tradutor->traduzir('menu.painel')));
 assert(str_contains($respPt->conteudo, 'data-tema="sistema"'));
 assert(str_contains($respPt->conteudo, 'localStorage.getItem(\'ne4x_tema\')'));
 

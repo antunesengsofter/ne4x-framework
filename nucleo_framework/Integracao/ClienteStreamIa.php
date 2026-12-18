@@ -92,6 +92,7 @@ final class ClienteStreamIa
         curl_multi_add_handle($mh, $ch);
         $ativos = null;
         $indiceFragmento = 0;
+        $aguardarUso = ($payload['stream_options']['include_usage'] ?? false) === true;
 
         try {
             do {
@@ -100,7 +101,7 @@ final class ClienteStreamIa
                     throw new RuntimeException($erroStream);
                 }
                 while ($filaLinhasSse !== []) {
-                    $evento = self::interpretarLinhaSse(array_shift($filaLinhasSse), $provedor);
+                    $evento = ParserEventosSse::interpretarLinhaSse(array_shift($filaLinhasSse), $provedor, $aguardarUso);
                     if ($evento !== null) {
                         yield $indiceFragmento++ => $evento;
                         if ($evento['finalizado']) {
@@ -114,7 +115,7 @@ final class ClienteStreamIa
             } while ($ativos > 0 && $statusMulti === CURLM_OK);
 
             if (trim($bufferTcpResidual) !== '') {
-                $eventoFinal = self::interpretarLinhaSse(trim($bufferTcpResidual), $provedor);
+                $eventoFinal = ParserEventosSse::interpretarLinhaSse(trim($bufferTcpResidual), $provedor, $aguardarUso);
                 if ($eventoFinal !== null) {
                     yield $indiceFragmento => $eventoFinal;
                 }

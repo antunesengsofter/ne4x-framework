@@ -7,11 +7,21 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Ignorar arquivos e diretórios físicos existentes
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
+    # Arquivos públicos permitidos quando a raiz legada do projeto é o DocumentRoot.
+    RewriteRule ^(?:index\.php|public_html/ativos/(?:administracao\.js|tema-publico\.js|acesso\.css|painel(?:-oficial)?\.css|inicio\.css))$ - [L]
+    RewriteRule ^ativos/(administracao\.js|tema-publico\.js|acesso\.css|painel(?:-oficial)?\.css|inicio\.css)$ public_html/ativos/$1 [L]
+    RewriteRule ^$ index.php [L]
 
-    # Encaminhar todas as outras requisições para o index.php raiz
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^\.well-known/acme-challenge/[A-Za-z0-9_-]+$ - [L]
+
+    RewriteRule (^|/)\. - [F,L]
+    RewriteRule ^(?:backend|bin|dados|database|docs|exemplo|frontend|nucleo_framework|public_html|regras|tasks|tests|backups_seguranca)(?:/|$) - [F,NC,L]
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [F,L]
+
+    # Encaminha as rotas para o ponto de entrada legado.
     RewriteRule ^ index.php [QSA,L]
 </IfModule>
 

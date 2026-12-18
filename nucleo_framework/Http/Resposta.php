@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Nucleo\Http;
 
+use Closure;
+
 /**
  * Gerenciador e transmissor de Resposta HTTP.
  * 
@@ -15,14 +17,16 @@ class Resposta
     public function __construct(
         public readonly string $conteudo,
         public readonly int $status = 200,
-        public readonly array $cabecalhos = []
+        public readonly array $cabecalhos = [],
+        public readonly array $auditoria = [],
+        private readonly ?Closure $transmitir = null
     ) {
     }
 
     /**
      * Cria uma resposta JSON formatada.
      */
-    public static function json(array $dados, int $status = 200, array $cabecalhosAdicionais = []): self
+    public static function json(array $dados, int $status = 200, array $cabecalhosAdicionais = [], array $auditoria = []): self
     {
         $corpo = json_encode($dados, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $cabecalhos = array_merge([
@@ -32,7 +36,8 @@ class Resposta
         return new self(
             conteudo: $corpo !== false ? $corpo : '{}',
             status: $status,
-            cabecalhos: $cabecalhos
+            cabecalhos: $cabecalhos,
+            auditoria: $auditoria
         );
     }
 
@@ -61,6 +66,18 @@ class Resposta
             conteudo: '',
             status: $status,
             cabecalhos: ['Location' => $url]
+        );
+    }
+
+    public static function sse(Closure $transmitir): self
+    {
+        return new self('', cabecalhos: ['Content-Type' => 'text/event-stream; charset=utf-8'], transmitir: $transmitir);
+    }
+
+    public function comCabecalhos(array $cabecalhos): self
+    {
+        return new self(
+            $this->conteudo, $this->status, array_merge($this->cabecalhos, $cabecalhos), $this->auditoria, $this->transmitir
         );
     }
 
@@ -97,6 +114,10 @@ class Resposta
             }
         }
 
+        if ($this->transmitir !== null) {
+            ($this->transmitir)();
+            return;
+        }
         echo $this->conteudo;
     }
 }

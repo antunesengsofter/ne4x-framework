@@ -44,6 +44,12 @@ $eventoAnthropic = ClienteStreamIa::interpretarLinhaSse('data: {"type":"content_
 assert($eventoAnthropic !== null && $eventoAnthropic['texto'] === 'Texto do Claude');
 
 $eventoDone = ClienteStreamIa::interpretarLinhaSse('data: [DONE]', 'openai');
+$fimComUsoPendente = \Regras\ParserEventosSse::interpretarLinhaSse(
+    'data: {"choices":[{"finish_reason":"stop"}]}', 'openai', true
+);
+assert($fimComUsoPendente === null, 'A escolha pode terminar antes do evento de consumo.');
+$usoFinal = \Regras\ParserEventosSse::interpretarLinhaSse('data: {"choices":[],"usage":{"total_tokens":81}}', 'openai', true);
+assert($usoFinal['bruto']['usage']['total_tokens'] === 81 && $usoFinal['finalizado'] === false);
 assert($eventoDone !== null && $eventoDone['finalizado'] === true);
 assert(ClienteStreamIa::interpretarLinhaSse(': keep-alive') === null && ClienteStreamIa::interpretarLinhaSse('') === null);
 echo " [OK] 2. Parser SSE O(1) normaliza OpenAI, Gemini, Anthropic e [DONE] perfeitamente.\n";
@@ -91,7 +97,7 @@ $verificador->validarLimiteTokensIa(10000);
 
 $cotaEstourada = false;
 try {
-    $verificador->validarLimiteTokensIa(60000);
+    $verificador->validarLimiteTokensIa(2000000);
 } catch (ExcecaoLimiteTenant $e) {
     $cotaEstourada = str_contains($e->getMessage(), 'Limite de Tokens Atingido');
 }

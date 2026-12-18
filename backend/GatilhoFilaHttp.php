@@ -24,12 +24,10 @@ class GatilhoFilaHttp
 
     public function processar(Requisicao $requisicao): Resposta
     {
-        // 1. Autenticação via segredo de cron em tempo constante
-        $tokenEsperado = $_ENV['CRON_SECRET_TOKEN'] ?? 'ne4x_segredo_cron_2026';
-        $tokenRecebido = $requisicao->obterCabecalho('x-token-cron') ?? $requisicao->obterParametro('token', '');
-
-        if (!hash_equals($tokenEsperado, (string) $tokenRecebido)) {
-            return Resposta::json(['erro' => 'Acesso negado: token de cron inválido.'], 403);
+        $contexto = \Nucleo\Modulos\Saas\ContextoTenant::temTenantAtivo()
+            ? \Nucleo\Modulos\Saas\ContextoTenant::obterAtivo() : null;
+        if (($contexto?->metadados['integracao'] ?? null) !== 'filas.processar') {
+            return Resposta::json(['erro' => 'Credencial de integração necessária.'], 403);
         }
 
         // 2. Trava atômica (mutex) para prevenir concorrência
@@ -46,7 +44,7 @@ class GatilhoFilaHttp
             $canal = (string) $requisicao->obterParametro('canal', 'padrao');
 
             $inicio = microtime(true);
-            $metricas = $this->executor->processarLote(min(100, max(1, $limite)), $canal);
+            $metricas = $this->executor->processarLote(min(100, max(1, $limite)), $canal, $contexto->id);
             $tempoMs = (microtime(true) - $inicio) * 1000;
 
             return Resposta::json([

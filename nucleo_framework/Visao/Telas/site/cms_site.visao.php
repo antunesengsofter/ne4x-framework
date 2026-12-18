@@ -69,6 +69,7 @@
                 <a href="/blog" class="hover:text-emerald-400 transition-colors">Blog</a>
                 <a href="/admin/blog" class="hover:text-emerald-400 transition-colors">Admin Blog</a>
                 <a href="/templates" class="hover:text-emerald-400 transition-colors">Templates</a>
+                <a href="/documentacao#cms" class="hover:text-emerald-400 transition-colors">Documentação</a>
             </nav>
 
             <div class="flex items-center gap-3">

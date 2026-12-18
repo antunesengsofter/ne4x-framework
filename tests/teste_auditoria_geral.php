@@ -163,22 +163,14 @@ assert($respStatus->status === 200, 'Endpoint /api/status deve responder HTTP 20
 $jsonStatus = json_decode($respStatus->conteudo, true);
 assert(is_array($jsonStatus), 'Resposta de /api/status deve ser JSON válido');
 assert($jsonStatus['status'] === 'operacional', "Status geral deve ser 'operacional'");
-assert(isset($jsonStatus['banco_dados']), 'Resposta deve conter nó banco_dados');
-assert($jsonStatus['banco_dados']['status'] === 'conectado', "Status do banco deve ser 'conectado'");
-assert($jsonStatus['banco_dados']['driver'] === 'mysql', "Driver deve ser 'mysql'");
-$bancoEsperado = getenv('DB_DATABASE') ?: 'ne4x-framework';
-assert($jsonStatus['banco_dados']['banco'] === $bancoEsperado, "Banco deve ser '{$bancoEsperado}'");
-assert(is_numeric($jsonStatus['banco_dados']['latencia_ms']), 'Latência do banco deve ser numérica');
+assert($jsonStatus === ['status' => 'operacional'], 'Healthcheck público não deve expor infraestrutura.');
 
 // ---------------------------------------------------------------------
 // 7. Navegação no Módulo ERP com Tenant Resolvido
 // ---------------------------------------------------------------------
 $reqErp = Requisicao::criarSimulada('GET', '/api/erp/produtos', ['tenant' => '1']);
 $respErp = $nucleo->lidar($reqErp);
-assert($respErp->status === 200, 'Endpoint /api/erp/produtos?tenant=1 deve responder HTTP 200');
-$jsonErp = json_decode($respErp->conteudo, true);
-assert($jsonErp['sucesso'] === true, 'Módulo ERP deve retornar sucesso: true');
-assert($jsonErp['tenant_id'] === 1, 'Módulo ERP deve operar no tenant_id 1');
+assert($respErp->status === 401, 'Selecionar empresa não substitui autenticação.');
 
 // ---------------------------------------------------------------------
 // 8. Validação de Telemetria e Teto de Memória (< 4.0 MB)

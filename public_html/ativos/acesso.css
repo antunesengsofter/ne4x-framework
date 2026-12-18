@@ -1,0 +1,103 @@
+:root {
+    color-scheme: light dark;
+    --fundo: light-dark(#f8fafc, #0b0f19);
+    --superficie: light-dark(#fff, #131c2e);
+    --texto: light-dark(#0f172a, #f8fafc);
+    --borda: light-dark(#64748b, #94a3b8);
+    --acao: light-dark(#075985, #7dd3fc);
+    --sobre-acao: light-dark(#fff, #0b0f19);
+    --erro: light-dark(#991b1b, #fca5a5);
+}
+
+[data-tema="light"] { color-scheme: light; }
+[data-tema="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--fundo, Canvas);
+    color: var(--texto, CanvasText);
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: clamp(1rem, 5vw, 3rem);
+}
+
+.acesso-login main {
+    max-width: 30rem;
+    margin-block: clamp(1rem, 8vh, 6rem) 1rem;
+    width: calc(100% - 2rem);
+    background: var(--superficie, Canvas);
+    border-radius: 1rem;
+    box-shadow: 0 0 0 1px light-dark(#e2e8f0, #1f2d48);
+}
+
+.links-login { display: flex; flex-wrap: wrap; gap: .6rem 1.1rem; font-size: .9rem; }
+
+h1, h2, h3 { line-height: 1.18; }
+h1 { margin-block: .4em; font-size: clamp(1.75rem, 5vw, 2.75rem); }
+a { color: var(--acao, LinkText); text-underline-offset: .18em; }
+[role="alert"] { color: var(--erro, CanvasText); }
+:focus-visible { outline: 3px solid var(--acao, Highlight); outline-offset: 3px; }
+
+form, section { margin-block: 1.5rem; }
+form { display: grid; gap: .8rem; max-width: 37rem; }
+form h3, form p { margin: 0; }
+label { display: grid; gap: .25rem; font-weight: 600; }
+input, select, button { font: inherit; }
+input:not([type="checkbox"]), select, button {
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: .45rem .7rem;
+    border: 1px solid var(--borda, ButtonBorder);
+    border-radius: .35rem;
+}
+
+input:not([type="checkbox"]), select {
+    width: 100%;
+    background: var(--superficie, Field);
+    color: inherit;
+}
+
+button {
+    justify-self: start;
+    background: var(--acao, ButtonFace);
+    color: var(--sobre-acao, ButtonText);
+    font-weight: 650;
+}
+
+button:disabled { opacity: .65; }
+fieldset { min-inline-size: 0; border: 1px solid var(--borda, ButtonBorder); }
+fieldset label {
+    display: flex;
+    align-items: baseline;
+    overflow-wrap: anywhere;
+    gap: .5rem;
+    padding-block: .3rem;
+    font-weight: 400;
+}
+
+.tabela { overflow: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: start; padding: .55rem .75rem; border-bottom: 1px solid var(--borda, ButtonBorder); }
+nav[aria-label^="Páginas"] { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: .75rem; }
+
+.acesso-painel dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: .75rem;
+}
+
+.acesso-painel dl div { padding: 1rem; border: 1px solid var(--borda, ButtonBorder); border-radius: .5rem; }
+.acesso-painel dd { margin: 0; font-size: 1.6rem; font-weight: 650; }
+
+@media (max-width: 38rem) {
+    table { table-layout: fixed; }
+    th:first-child { width: 26%; }
+    th:nth-child(2) { width: 45%; }
+    th, td { overflow-wrap: anywhere; padding: .45rem .35rem; }
+}

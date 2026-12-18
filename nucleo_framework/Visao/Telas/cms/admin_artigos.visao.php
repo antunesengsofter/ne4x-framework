@@ -104,6 +104,7 @@
                             ✏️ Editar
                         </a>
                         <form method="POST" action="/admin/blog/{{ $artigo->id }}/excluir" style="display: inline-block;" onsubmit="return confirm('Deseja realmente excluir este artigo?');">
+        <input type="hidden" name="_csrf" value="<?= \Nucleo\Seguranca\GerenciadorSessao::tokenCsrf() ?>">
                             <button type="submit" style="padding: 4px 8px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 6px; color: #ef4444; cursor: pointer; font-size: 0.8rem; font-weight: 600;">
                                 🗑️ Excluir
                             </button>

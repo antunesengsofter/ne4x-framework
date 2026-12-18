@@ -223,86 +223,6 @@ return array (
       ),
     ),
   ),
-  'ne4x_obter_schema_banco' => 
-  array (
-    'nome' => 'ne4x_obter_schema_banco',
-    'descricao' => 'Inspeciona o banco MySQL InnoDB em tempo real retornando tabelas existentes ou colunas, tipos de dados, chaves primárias e constraints de uma tabela específica.',
-    'modulo' => 'sistema',
-    'somente_leitura' => true,
-    'classe' => 'Nucleo\\Mcp\\Ferramentas\\FerramentasIntrospeccaoSistema',
-    'metodo' => 'obterSchemaBanco',
-    'requer_tenant_id' => false,
-    'parametros_ordem' => 
-    array (
-      0 => 
-      array (
-        'nome' => 'tabela',
-        'tipo_php' => 'string',
-        'obrigatorio' => false,
-        'padrao' => '',
-      ),
-    ),
-    'schema_json' => 
-    array (
-      'type' => 'object',
-      'properties' => 
-      array (
-        'tabela' => 
-        array (
-          'type' => 'string',
-          'description' => 'Nome da tabela para detalhamento (deixe vazio para listar todas as tabelas)',
-        ),
-      ),
-    ),
-  ),
-  'ne4x_consultar_banco_leitura' => 
-  array (
-    'nome' => 'ne4x_consultar_banco_leitura',
-    'descricao' => 'Executa consulta somente-leitura (SELECT, SHOW, EXPLAIN, DESCRIBE) no MySQL com mascaramento automático de credenciais e proteção transacional contra escrita.',
-    'modulo' => 'sistema',
-    'somente_leitura' => true,
-    'classe' => 'Nucleo\\Mcp\\Ferramentas\\FerramentasIntrospeccaoSistema',
-    'metodo' => 'consultarBancoLeitura',
-    'requer_tenant_id' => false,
-    'parametros_ordem' => 
-    array (
-      0 => 
-      array (
-        'nome' => 'querySql',
-        'tipo_php' => 'string',
-        'obrigatorio' => true,
-        'padrao' => NULL,
-      ),
-      1 => 
-      array (
-        'nome' => 'limite',
-        'tipo_php' => 'int',
-        'obrigatorio' => false,
-        'padrao' => 50,
-      ),
-    ),
-    'schema_json' => 
-    array (
-      'type' => 'object',
-      'properties' => 
-      array (
-        'querySql' => 
-        array (
-          'type' => 'string',
-          'description' => 'Instrução SQL de leitura a ser executada',
-        ),
-        'limite' => 
-        array (
-          'type' => 'integer',
-          'description' => 'Limite máximo de linhas a retornar (padrão 50, máx 100)',
-        ),
-      ),
-      'required' => 
-      array (
-        0 => 'querySql',
-      ),
-    ),
-  ),
   'ne4x_obter_logs_auditoria' => 
   array (
     'nome' => 'ne4x_obter_logs_auditoria',
@@ -410,6 +330,86 @@ return array (
       'type' => 'object',
       'properties' => 
       array (
+      ),
+    ),
+  ),
+  'ne4x_obter_schema_banco' => 
+  array (
+    'nome' => 'ne4x_obter_schema_banco',
+    'descricao' => 'Inspeciona o banco MySQL InnoDB em tempo real retornando tabelas existentes ou colunas, tipos de dados, chaves primárias e constraints de uma tabela específica.',
+    'modulo' => 'sistema',
+    'somente_leitura' => true,
+    'classe' => 'Nucleo\\Mcp\\Ferramentas\\FerramentasIntrospeccaoSistema',
+    'metodo' => 'obterSchemaBanco',
+    'requer_tenant_id' => false,
+    'parametros_ordem' => 
+    array (
+      0 => 
+      array (
+        'nome' => 'tabela',
+        'tipo_php' => 'string',
+        'obrigatorio' => false,
+        'padrao' => '',
+      ),
+    ),
+    'schema_json' => 
+    array (
+      'type' => 'object',
+      'properties' => 
+      array (
+        'tabela' => 
+        array (
+          'type' => 'string',
+          'description' => 'Nome da tabela para detalhamento (deixe vazio para listar todas as tabelas)',
+        ),
+      ),
+    ),
+  ),
+  'ne4x_consultar_banco_leitura' => 
+  array (
+    'nome' => 'ne4x_consultar_banco_leitura',
+    'descricao' => 'Executa consulta somente-leitura (SELECT, SHOW, EXPLAIN, DESCRIBE) no MySQL com mascaramento automático de credenciais e proteção transacional contra escrita.',
+    'modulo' => 'sistema',
+    'somente_leitura' => true,
+    'classe' => 'Nucleo\\Mcp\\Ferramentas\\FerramentasIntrospeccaoSistema',
+    'metodo' => 'consultarBancoLeitura',
+    'requer_tenant_id' => false,
+    'parametros_ordem' => 
+    array (
+      0 => 
+      array (
+        'nome' => 'querySql',
+        'tipo_php' => 'string',
+        'obrigatorio' => true,
+        'padrao' => NULL,
+      ),
+      1 => 
+      array (
+        'nome' => 'limite',
+        'tipo_php' => 'int',
+        'obrigatorio' => false,
+        'padrao' => 50,
+      ),
+    ),
+    'schema_json' => 
+    array (
+      'type' => 'object',
+      'properties' => 
+      array (
+        'querySql' => 
+        array (
+          'type' => 'string',
+          'description' => 'Instrução SQL de leitura a ser executada',
+        ),
+        'limite' => 
+        array (
+          'type' => 'integer',
+          'description' => 'Limite máximo de linhas a retornar (padrão 50, máx 100)',
+        ),
+      ),
+      'required' => 
+      array (
+        0 => 'querySql',
       ),
     ),
   ),

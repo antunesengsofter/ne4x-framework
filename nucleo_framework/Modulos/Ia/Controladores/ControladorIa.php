@@ -33,8 +33,13 @@ class ControladorIa
         ?ServicoGatewayIa $servicoGateway = null
     ) {
         $this->repositorioChat = $repChat ?? new RepositorioChat();
-        $this->servicoAgente = new ServicoAgenteCognitivo($this->repositorioChat);
+        $config = ContextoTenant::temTenantAtivo()
+            ? \Regras\ConfiguracaoProvedoresEmpresa::carregar(ContextoTenant::obterAtivo()->slug) : null;
+        $this->servicoAgente = new ServicoAgenteCognitivo(
+            $this->repositorioChat, chaveGemini: $config['fornecedores']['google']['chave_api'] ?? null
+        );
         $this->servicoGateway = $servicoGateway ?? new ServicoGatewayIa(
+            config: $config,
             repositorioChat: $this->repositorioChat
         );
     }
@@ -48,18 +53,22 @@ class ControladorIa
             return Resposta::json(['sucesso' => false, 'erro' => 'Tenant não inicializado.'], 400);
         }
 
-        $sessoes = $this->repositorioChat->listarSessoes();
-        return Resposta::json([
-            'sucesso' => true,
-            'tenant_id' => ContextoTenant::obterAtivo()->id,
-            'total' => count($sessoes),
-            'sessoes' => array_map(static fn($s): array => [
-                'id' => $s->id,
-                'titulo' => $s->titulo,
-                'modelo' => $s->modelo,
-                'temperatura' => $s->temperatura,
-            ], $sessoes),
-        ]);
+        $tenant = ContextoTenant::obterAtivo();
+        $usuario = (int) ($tenant->metadados['usuario'] ?? 0);
+        $sessoes = (new \Dados\RepositorioConversasPrivadas())->listar($tenant->id, $usuario);
+        return Resposta::json(['sucesso' => true, 'tenant_id' => $tenant->id, 'total' => count($sessoes), 'sessoes' => $sessoes]);
+    }
+
+    public function criarConversa(Requisicao $requisicao): Resposta
+    {
+        $tenant = ContextoTenant::obterAtivo();
+        $usuario = (int) ($tenant->metadados['usuario'] ?? 0);
+        $titulo = $requisicao->obterDado('titulo');
+        if (!is_string($titulo) || trim($titulo) === '' || mb_strlen($titulo) > 255) {
+            return Resposta::json(['erro' => 'Informe um título de até 255 caracteres.'], 422);
+        }
+        $id = (new \Dados\RepositorioConversasPrivadas())->criar($tenant->id, $usuario, trim($titulo));
+        return Resposta::json(['id' => $id], 201);
     }
 
     /**
@@ -71,13 +80,30 @@ class ControladorIa
             return Resposta::json(['sucesso' => false, 'erro' => 'Tenant não inicializado.'], 400);
         }
 
-        $sessaoId = (int) ($requisicao->obterDado('sessao_id') ?? 1);
+        $sessaoId = filter_var($requisicao->obterDado('sessao_id'), FILTER_VALIDATE_INT);
+        $tenant = ContextoTenant::obterAtivo();
+        $usuario = (int) ($tenant->metadados['usuario'] ?? 0);
+        if (!$sessaoId || !(new \Dados\RepositorioConversasPrivadas())->possui($tenant->id, $usuario, $sessaoId)) {
+            return Resposta::json(['erro' => 'Conversa não encontrada.'], 404);
+        }
         $mensagem = (string) ($requisicao->obterDado('mensagem') ?? '');
 
         if (trim($mensagem) === '') {
             return Resposta::json(['sucesso' => false, 'erro' => 'Mensagem não pode ser vazia.'], 422);
         }
 
+        if (strlen($mensagem) > 8192) {
+            return Resposta::json(['erro' => 'Mensagem acima de 8 KiB.'], 422);
+        }
+        if ($usuario > 0) {
+            $contexto = $this->servicoAgente->montarJanelaContexto($sessaoId, '', 10);
+            $bytes = array_sum(array_map(static fn (array $item): int => strlen($item['content']), $contexto));
+            try {
+                (new \Dados\RepositorioConsumoIa())->reservar($tenant->id, $bytes + strlen($mensagem) + 1536);
+            } catch (ExcecaoLimiteTenant) {
+                return Resposta::json(['erro' => 'Cota mensal de IA atingida.'], 429);
+            }
+        }
         $resultado = $this->servicoAgente->interagir($sessaoId, $mensagem);
 
         return Resposta::json([
@@ -95,7 +121,9 @@ class ControladorIa
     {
         // 1. Autenticação Corporativa (Bearer Token)
         $cabecalhoAuth = $requisicao->obterCabecalho('authorization');
-        if (!$this->servicoGateway->autenticarRequisicao($cabecalhoAuth)) {
+        $tenant = ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo() : null;
+        $integracao = ($tenant?->metadados['integracao'] ?? null) === 'ia.gateway.conversar';
+        if (!$integracao && !$this->servicoGateway->autenticarRequisicao($cabecalhoAuth)) {
             return Resposta::json([
                 'error' => [
                     'message' => 'Acesso negado: Chave de API corporativa (NE4X_INTERNAL_API_KEY) ausente ou inválida.',
@@ -125,6 +153,9 @@ class ControladorIa
         $sessaoId = $requisicao->obterDado('sessao_id');
         $sessaoId = is_numeric($sessaoId) ? (int) $sessaoId : null;
 
+        if ($integracao && $requisicao->obterDado('sessao_id') !== null) {
+            return Resposta::json(['error' => ['message' => 'A integração não pode vincular conversas privadas.']], 422);
+        }
         $stream = (bool) ($requisicao->obterDado('stream') ?? false);
 
         // 3. Execução no Gateway com tratamento de cotas e erros
@@ -134,18 +165,27 @@ class ControladorIa
                 model: $model,
                 temperature: $temperature,
                 sessaoId: $sessaoId,
-                stream: $stream
+                stream: $stream,
+                limitarConsumo: $integracao
             );
 
             // 4. Se for streaming, transmite pacote a pacote via EmissorSse
             if ($stream && $resultado instanceof Generator) {
-                $emissor = new EmissorSse();
-                $emissor->transmitirGeneratorOpenAi(
-                    fluxo: $resultado,
-                    modelo: $model ?? 'google/gemini-2.5-flash'
-                );
-
-                return new Resposta('', 200, ['Content-Type' => 'text/event-stream']);
+                return Resposta::sse(static function () use ($resultado, $model, $tenant): void {
+                    $anterior = ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo() : null;
+                    ContextoTenant::limpar();
+                    if ($tenant !== null) {
+                        ContextoTenant::definirAtivo($tenant);
+                    }
+                    try {
+                        (new EmissorSse())->transmitirGeneratorOpenAi($resultado, $model ?? 'google/gemini-2.5-flash');
+                    } finally {
+                        ContextoTenant::limpar();
+                        if ($anterior !== null) {
+                            ContextoTenant::definirAtivo($anterior);
+                        }
+                    }
+                });
             }
 
             // 5. Retorno síncrono padrão em JSON
@@ -169,7 +209,7 @@ class ControladorIa
         } catch (Throwable $e) {
             return Resposta::json([
                 'error' => [
-                    'message' => 'Erro interno ao processar requisição no Ne4x IA Gateway: ' . $e->getMessage(),
+                    'message' => 'Erro interno no gateway de IA.',
                     'type' => 'server_error',
                 ],
             ], 500);
@@ -192,61 +232,14 @@ class ControladorIa
         ]);
     }
 
-    /**
-     * Dispara a sincronização dinâmica de modelos com as APIs externas (POST /api/ia/provedores/sincronizar).
-     */
     public function sincronizarModelos(Requisicao $requisicao): Resposta
     {
-        $tenantId = ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo()->id : 1;
-
-        // Permite envio de chaves no corpo da requisição para validação imediata
-        $dadosPost = (array) ($requisicao->obterJson() ?? $requisicao->dadosPost ?? []);
-        $chaves = [];
-        if (isset($dadosPost['chaves']) && is_array($dadosPost['chaves'])) {
-            $chaves = $dadosPost['chaves'];
-        } elseif (isset($dadosPost['google']) || isset($dadosPost['openai']) || isset($dadosPost['openrouter'])) {
-            $chaves = [
-                'google' => (string) ($dadosPost['google'] ?? ''),
-                'openai' => (string) ($dadosPost['openai'] ?? ''),
-                'openrouter' => (string) ($dadosPost['openrouter'] ?? ''),
-            ];
-        }
-
-        $resultado = $this->servicoGateway->sincronizarCatalogoModelos($chaves, $tenantId);
-
-        return Resposta::json([
-            'sucesso' => true,
-            'mensagem' => 'Sincronização dinâmica de modelos concluída.',
-            'resultado' => $resultado,
-        ], 200);
+        return (new ControladorProvedoresIa($this->servicoGateway))->sincronizar($requisicao);
     }
 
-    /**
-     * Retorna o status de conexão e configuração dos provedores (GET /api/ia/provedores/status).
-     */
     public function statusProvedores(Requisicao $requisicao): Resposta
     {
-        $tenantId = ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo()->id : 1;
-        $catalogo = $this->servicoGateway->obterCatalogoModelos();
-        $modelosConsolidados = $this->servicoGateway->obterCatalogoModelosConsolidado($tenantId);
-
-        $statusProvedores = [];
-        foreach (['google', 'openai', 'openrouter'] as $prov) {
-            $infoProv = $catalogo['fornecedores'][$prov] ?? null;
-            $modelosProv = array_filter($modelosConsolidados, static fn(array $m) => ($m['provedor'] ?? '') === $prov);
-
-            $statusProvedores[$prov] = [
-                'nome' => $infoProv['nome'] ?? ucfirst($prov),
-                'configurado' => !empty($infoProv['tem_chave']),
-                'total_modelos' => count($modelosProv),
-            ];
-        }
-
-        return Resposta::json([
-            'sucesso' => true,
-            'provedores_principais' => $statusProvedores,
-            'total_modelos_disponiveis' => count($modelosConsolidados),
-        ]);
+        return (new ControladorProvedoresIa($this->servicoGateway))->status($requisicao);
     }
 
     /**

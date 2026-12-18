@@ -7,7 +7,8 @@ namespace Nucleo\Http;
 use Throwable;
 use Nucleo\Comum\ExcecaoRotaNaoEncontrada;
 use Nucleo\Comum\ExcecaoSeguranca;
-use Nucleo\Comum\ExcecaoFramework;
+use Backend\Middlewares\AutorizarRota;
+use Nucleo\Modulos\Saas\ContextoTenant;
 
 /**
  * Kernel HTTP do ne4x-framework.
@@ -20,7 +21,7 @@ class NucleoHttp
     private Roteador $roteador;
     private array $configApp;
 
-    public function __construct(?Roteador $roteador = null)
+    public function __construct(?Roteador $roteador = null, private ?AutorizarRota $autorizador = null)
     {
         $this->roteador = $roteador ?? new Roteador();
         $this->carregarRotasPadrao();
@@ -35,10 +36,15 @@ class NucleoHttp
     public function lidar(Requisicao $requisicao): Resposta
     {
         $inicio = microtime(true);
+        $correlacao = bin2hex(random_bytes(16));
 
         try {
-            $this->inicializarContextoTenant($requisicao);
-            $resposta = $this->roteador->despachar($requisicao);
+            ContextoTenant::limpar();
+            $this->autorizador ??= new AutorizarRota();
+            $resposta = $this->roteador->despachar($requisicao, $this->autorizador);
+            if (ContextoTenant::temTenantAtivo() && !isset($resposta->cabecalhos['Cache-Control'])) {
+                $resposta = $resposta->comCabecalhos(['Cache-Control' => 'private, no-store']);
+            }
         } catch (ExcecaoRotaNaoEncontrada $e) {
             $resposta = Resposta::json([
                 'sucesso' => false,
@@ -54,6 +60,9 @@ class NucleoHttp
                 'codigo' => 403,
             ], 403);
         } catch (Throwable $e) {
+            \Backend\RegistradorHistoricoSistema::registrarEvento('BACKEND', 'ERRO', 'Falha ao processar requisição.', [
+                'correlacao' => $correlacao, 'excecao' => $e::class,
+            ]);
             $debug = (bool)($this->configApp['debug'] ?? false);
 
             $resposta = Resposta::json([
@@ -66,22 +75,27 @@ class NucleoHttp
                 ] : null,
                 'codigo' => 500,
             ], 500);
+        } finally {
+            try {
+                if (isset($resposta)) {
+                    (new \Backend\AuditoriaHttp())->registrar($requisicao, $resposta, $correlacao);
+                }
+            } finally {
+                ContextoTenant::limpar();
+            }
         }
 
-        // Medição e cabeçalhos de telemetria corporativa
+        // Telemetria do kernel
         $tempoMs = round((microtime(true) - $inicio) * 1000, 2);
         $memoriaMb = round(memory_get_peak_usage(true) / 1024 / 1024, 2);
 
         $cabecalhosAdicionais = [
+            'X-Request-Id' => $correlacao,
             'X-Tempo-Execucao-Ms' => (string)$tempoMs,
             'X-Memoria-Pico-Mb' => (string)$memoriaMb,
         ];
 
-        return new Resposta(
-            conteudo: $resposta->conteudo,
-            status: $resposta->status,
-            cabecalhos: array_merge($resposta->cabecalhos, $cabecalhosAdicionais)
-        );
+        return $resposta->comCabecalhos($cabecalhosAdicionais);
     }
 
     /**
@@ -106,40 +120,4 @@ class NucleoHttp
         }
     }
 
-    /**
-     * Inicializa o contexto de multi-tenancy se um locatário for identificado na requisição.
-     */
-    private function inicializarContextoTenant(Requisicao $requisicao): void
-     {
-         if (!class_exists(\Nucleo\Modulos\Saas\ResolvedorTenant::class) || !class_exists(\Nucleo\Modulos\Saas\ContextoTenant::class)) {
-             return;
-         }
-
-         try {
-             $resolvedor = new \Nucleo\Modulos\Saas\ResolvedorTenant();
-             $identificador = $resolvedor->resolverIdentificador($requisicao, true);
-
-             if ($identificador !== null && trim($identificador) !== '') {
-                 $repo = new \Nucleo\Modulos\Saas\Repositorios\RepositorioTenants();
-                 $tenant = is_numeric($identificador) 
-                     ? $repo->buscarEntidadePorId((int)$identificador) 
-                     : $repo->buscarPorSlug($identificador);
-
-                 if ($tenant !== null) {
-                     \Nucleo\Modulos\Saas\ContextoTenant::definirAtivo(
-                         new \Nucleo\Modulos\Saas\ContextoTenant(
-                             id: $tenant->id,
-                             slug: $tenant->slug,
-                             razaoSocial: $tenant->razaoSocial,
-                             status: $tenant->status,
-                             planoId: $tenant->planoId
-                         )
-                     );
-                 }
-             }
-         } catch (Throwable) {
-             // Ignora falhas de resolução de tenant silenciosamente para rotas públicas
-         }
-     }
 }
-

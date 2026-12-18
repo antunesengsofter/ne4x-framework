@@ -30,11 +30,18 @@ class ControladorSite
         Tradutor::instancia()->definirIdioma($idioma);
 
         $html = $this->gerenciadorVisao->renderizar('site/inicio_framework', [
-            'titulo' => 'ne4x-framework — Framework Corporativo Ágil para SaaS B2B em PHP 8.3+',
+            'titulo' => 'ne4x-framework — Framework PHP para SaaS B2B',
             'idiomaAtual' => $idioma,
         ]);
 
         return Resposta::html($html);
+    }
+
+    public function documentacao(Requisicao $requisicao): Resposta
+    {
+        return Resposta::html($this->gerenciadorVisao->renderizar('site/documentacao', [
+            'titulo' => 'Documentação | ne4x-framework',
+        ]));
     }
 
     /**

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return array (
-  'atualizado_em' => '2026-11-09 21:31:19',
+  'atualizado_em' => '2026-12-14 12:03:39',
   'total' => 16,
   'modelos' => 
   array (

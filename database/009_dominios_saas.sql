@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS saas_dominios (
+    host VARCHAR(253) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    id_tenant INT UNSIGNED NOT NULL,
+    FOREIGN KEY (id_tenant) REFERENCES saas_tenants (id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

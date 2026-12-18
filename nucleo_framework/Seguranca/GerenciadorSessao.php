@@ -9,22 +9,15 @@ namespace Nucleo\Seguranca;
  */
 class GerenciadorSessao
 {
-    private static bool $iniciada = false;
-
-    public function __construct()
-    {
-        $this->iniciar();
-    }
-
     public function iniciar(): bool
     {
-        if (self::$iniciada || session_status() === PHP_SESSION_ACTIVE) {
-            self::$iniciada = true;
+        if (session_status() === PHP_SESSION_ACTIVE) {
             return true;
         }
 
         if (!headers_sent()) {
-            $eHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+            $eHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || !in_array(getenv('APP_ENV'), ['local', 'desenvolvimento', 'testing'], true);
             session_set_cookie_params([
                 'lifetime' => 86400,
                 'path' => '/',
@@ -38,13 +31,23 @@ class GerenciadorSessao
         }
 
         $sucesso = @session_start();
-        self::$iniciada = $sucesso;
 
         if ($sucesso) {
             $this->validarIntegridadeSessao();
         }
 
         return $sucesso;
+    }
+
+    public static function tokenCsrf(): string
+    {
+        return $_SESSION['_csrf'] ??= bin2hex(random_bytes(32));
+    }
+
+    public static function validarCsrf(mixed $token): bool
+    {
+        $esperado = $_SESSION['_csrf'] ?? null;
+        return is_string($esperado) && is_string($token) && hash_equals($esperado, $token);
     }
 
     public function regenerar(): bool
@@ -85,14 +88,16 @@ class GerenciadorSessao
                 setcookie(
                     session_name(),
                     '',
-                    time() - 42000,
-                    $params['path'],
-                    $params['domain'],
-                    $params['secure'],
-                    $params['httponly']
+                    [
+                        'expires' => time() - 42000,
+                        'path' => $params['path'],
+                        'domain' => $params['domain'],
+                        'secure' => $params['secure'],
+                        'httponly' => $params['httponly'],
+                        'samesite' => $params['samesite'],
+                    ]
                 );
             }
-            self::$iniciada = false;
             return session_destroy();
         }
 

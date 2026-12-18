@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Teste Automatizado da Camada de Persistência PDO e RepositorioBase com MySQL / MariaDB.
  * 
- * Conecta-se diretamente à instância MySQL local (127.0.0.1:3306 / ne4x_banco)
+ * Conecta-se à instância MySQL configurada para a suíte
  * validando operações relacionais reais com engine InnoDB, Prepared Statements estritos,
  * Anti-Mass Assignment e transações ACID com rollback automático.
  */
@@ -19,15 +19,7 @@ use Nucleo\Comum\ExcecaoBanco;
 $inicio = microtime(true);
 
 // 1. Conexão Nativa com o MySQL / MariaDB Local
-$conexao = ConexaoBanco::obterInstancia([
-    'driver' => 'mysql',
-    'host' => '127.0.0.1',
-    'porta' => 3306,
-    'banco' => getenv('DB_DATABASE') ?: 'ne4x-framework',
-    'usuario' => 'root',
-    'senha' => '',
-    'charset' => 'utf8mb4',
-]);
+$conexao = ConexaoBanco::obterInstancia();
 
 $pdo = $conexao->obterPdo();
 

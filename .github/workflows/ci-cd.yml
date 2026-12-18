@@ -1,34 +1,125 @@
 name: CI/CD - Validação Contínua
 
 on:
+  workflow_call:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   testes:
-    name: Testes PHP ${{ matrix.php-version }} no ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    name: PHP ${{ matrix.php-version }} com MySQL 8.4
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest ]
-        php-version: [ '8.2', '8.3' ]
+        php-version: ['8.2', '8.3']
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_ROOT_HOST: '%'
+        ports:
+          - 127.0.0.1:3306:3306
+        options: >-
+          --health-cmd "mysqladmin --protocol=TCP --host=127.0.0.1 --user=root status"
+          --health-interval 5s
+          --health-timeout 4s
+          --health-retries 20
+    env:
+      APP_ENV: testing
+      APP_DEBUG: '0'
+      DB_DRIVER: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+      DB_DATABASE: ne4x_saas_verificacao_ci
+      JWT_SECRET: chave-fixture-ci-descartavel-ne4x-saas-2026
+      GEMINI_API_KEY: mock-ci
+      OPENAI_API_KEY: mock-ci
+      OPENROUTER_API_KEY: mock-ci
+      ANTHROPIC_API_KEY: mock-ci
+      GROQ_API_KEY: mock-ci
 
     steps:
-      - name: Checkout do Repositório
-        uses: actions/checkout@v4
-
-      - name: Configurar Ambiente PHP
-        uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php-version }}
           extensions: mbstring, pdo, pdo_mysql, curl, json
+          ini-values: zend.assertions=1
           coverage: none
 
-      - name: Validar Versão do PHP
-        run: php -v
+      - name: Preparar bancos descartáveis
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          docker exec "$MYSQL_CONTAINER" mysql --execute "CREATE DATABASE ne4x_saas_verificacao_ci CHARACTER SET utf8mb4; CREATE DATABASE ne4x_saas_verificacao_integracao_ci CHARACTER SET utf8mb4;"
+          php bin/migrador.php migrar
+          DB_DATABASE=ne4x_saas_verificacao_integracao_ci php bin/migrador.php migrar
 
-      - name: Executar Suíte de Testes do Ne4x Framework
-        run: php tests/executar_todos.php
+      - name: Atualizar a base legada e restaurar o backup anterior
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+          DB_DATABASE: ne4x_saas_verificacao_legado_ci
+          DB_RESTAURO: ne4x_saas_verificacao_legado_restauro_ci
+        run: |
+          docker exec "$MYSQL_CONTAINER" mysql --execute "CREATE DATABASE $DB_DATABASE CHARACTER SET utf8mb4; CREATE DATABASE $DB_RESTAURO CHARACTER SET utf8mb4;"
+          php tests/teste_migracao_legada_mysql.php preflight
+          legado=$(mktemp -d)
+          git archive a06de64a4bad7dbfb606dceca7405bad29e4c026 | tar -x -C "$legado"
+          php "$legado/bin/migrador.php" migrar
+          php tests/teste_migracao_legada_mysql.php dados
+          dump=(docker exec "$MYSQL_CONTAINER" mysqldump --single-transaction --order-by-primary --hex-blob)
+          "${dump[@]}" "$DB_DATABASE" > "$legado/backup.sql"
+          "${dump[@]}" --compact --no-create-info "$DB_DATABASE" > "$legado/antes.sql"
+          test -s "$legado/antes.sql"
+          php tests/teste_migracao_legada_mysql.php integridade
+          php bin/migrador.php migrar
+          php bin/ne4x.php integridade:verificar --dominio
+          php tests/teste_migracao_legada_mysql.php antes
+          php bin/ne4x.php conversas:atribuir acme 901 901
+          php tests/teste_migracao_legada_mysql.php depois
+          docker exec -i "$MYSQL_CONTAINER" mysql "$DB_RESTAURO" < "$legado/backup.sql"
+          DB_DATABASE="$DB_RESTAURO" php "$legado/bin/migrador.php" migrar
+          "${dump[@]}" --compact --no-create-info "$DB_RESTAURO" > "$legado/restaurado.sql"
+          cmp "$legado/antes.sql" "$legado/restaurado.sql"
+
+      - name: Sintaxe e contratos
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run build
+
+      - name: Suíte de regressão
+        run: |
+          mkdir -p backups_seguranca
+          npm test
+
+      - name: Integração SaaS e streaming
+        env:
+          DB_DATABASE: ne4x_saas_verificacao_integracao_ci
+          NE4X_TESTE_PROVEDOR_LOCAL: http://127.0.0.1:8118
+        run: |
+          mkdir -p backups_seguranca/sessoes-ci
+          php -S 127.0.0.1:8118 -t public_html tests/apoio/provedor_ia_local.php > backups_seguranca/provedor-ci.log 2>&1 &
+          provedor=$!
+          trap 'kill "$provedor" 2>/dev/null || true' EXIT
+          curl --silent --output /dev/null --retry 10 --retry-connrefused --retry-delay 1 -H 'Content-Type: application/json' -d '{}' "$NE4X_TESTE_PROVEDOR_LOCAL"
+          php -d session.save_path=backups_seguranca/sessoes-ci tests/teste_acesso_saas_mysql.php
+
+      - name: Auditoria arquitetural
+        run: |
+          python3 auditor_projeto.py --backup
+          python3 tests/teste_camadas_raiz_governanca.py

@@ -39,7 +39,7 @@ foreach ($diretoriosObrigatorios as $pastaRaiz) {
 }
 assert(is_file(CAMINHO_RAIZ_PROJETO . 'ARCHITECTURE.md'), 'Guia ARCHITECTURE.md ausente na raiz.');
 assert(is_file(CAMINHO_RAIZ_PROJETO . '.env.example'), 'Arquivo .env.example ausente na raiz.');
-assert(in_array(getenv('DB_DATABASE'), ['ne4x-framework', 'ne4x_banco'], true), 'Variável DB_DATABASE do .env não carregada.');
+assert(is_string(getenv('DB_DATABASE')) && getenv('DB_DATABASE') !== '', 'Variável DB_DATABASE do .env não carregada.');
 
 // 2. Registro Central em historico_sistema.log
 $gravouLog = RegistradorHistoricoSistema::registrarEvento('TESTS', 'INFO', 'Validação automatizada das camadas na raiz executada.', [

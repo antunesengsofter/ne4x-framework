@@ -38,15 +38,16 @@ class ServicoAutenticador
     /**
      * Autentica usuário com e-mail, senha e segundo fator opcional/obrigatório.
      * 
-     * @return array{sucesso: bool, requer_2fa?: bool, usuario?: array, token_jwt?: string, mensagem?: string}
+     * @return array{sucesso: bool, requer_2fa?: bool, segundo_fator_invalido?: bool, usuario?: array, token_jwt?: string, mensagem?: string}
      */
-    public function autenticar(string $email, string $senha, ?string $codigo2Fa = null, int $idTenant = 1): array
+    public function autenticar(string $email, string $senha, ?string $codigo2Fa = null, int $idTenant = 1, ?bool $web = null): array
     {
         $identificadorThrottle = "login:{$idTenant}:" . strtolower(trim($email));
         if ($this->limitador->atingiuLimite($identificadorThrottle, 5, 300)) {
             $restam = $this->limitador->segundosRestantes($identificadorThrottle);
             return [
                 'sucesso' => false,
+                'retry_after' => $restam,
                 'mensagem' => "Muitas tentativas falhas. Tente novamente em {$restam} segundos.",
             ];
         }
@@ -67,7 +68,6 @@ class ServicoAutenticador
                 return [
                     'sucesso' => false,
                     'requer_2fa' => true,
-                    'usuario_id' => (int) $usuario['id'],
                     'mensagem' => 'Código 2FA de 6 dígitos obrigatório.',
                 ];
             }
@@ -75,6 +75,13 @@ class ServicoAutenticador
             $segredo2Fa = (string) ($usuario['segredo_2fa'] ?? '');
             if (!$this->totp->validarCodigo($segredo2Fa, $codigo2Fa)) {
                 $this->limitador->registrarTentativa($identificadorThrottle, 300);
+                if ($web === true) {
+                    return [
+                        'sucesso' => false,
+                        'segundo_fator_invalido' => true,
+                        'mensagem' => 'Código 2FA incorreto ou expirado.',
+                    ];
+                }
                 return ['sucesso' => false, 'mensagem' => 'Código 2FA incorreto ou expirado.'];
             }
         }
@@ -88,16 +95,21 @@ class ServicoAutenticador
         $this->rbac->definirPapeis((int) $usuario['id'], $papeis);
 
         // Registra Sessão Web Segura
-        $this->sessao->regenerar();
-        $this->sessao->definir('usuario_autenticado', [
-            'id' => (int) $usuario['id'],
-            'id_tenant' => $idTenant,
-            'email' => $usuario['email'],
-            'nome' => $usuario['nome'],
-        ]);
+        if ($web !== false && (!$this->sessao->iniciar() || !$this->sessao->regenerar())) {
+            return ['sucesso' => false, 'indisponivel' => true, 'mensagem' => 'Sessão indisponível.'];
+        }
+        if ($web !== false) {
+            $this->sessao->excluir('_csrf');
+            $this->sessao->definir('usuario_autenticado', [
+                'id' => (int) $usuario['id'],
+                'id_tenant' => $idTenant,
+                'email' => $usuario['email'],
+                'nome' => $usuario['nome'],
+            ]);
+        }
 
         // Emite JWT
-        $tokenJwt = $this->jwt->emitir([
+        $tokenJwt = $web === true ? null : $this->jwt->emitir([
             'sub' => (int) $usuario['id'],
             'tenant_id' => $idTenant,
             'email' => $usuario['email'],
@@ -124,13 +136,14 @@ class ServicoAutenticador
     {
         // 1. Tenta Header Authorization: Bearer <token>
         $cabecalhoAuth = $requisicao->obterCabecalho('authorization') ?? $requisicao->obterCabecalho('Authorization');
-        if ($cabecalhoAuth && str_starts_with($cabecalhoAuth, 'Bearer ')) {
-            $token = trim(substr($cabecalhoAuth, 7));
-            return $this->resolverPorToken($token);
+        if ($cabecalhoAuth !== null) {
+            return preg_match('/^Bearer ([^\s]+)$/iD', $cabecalhoAuth, $partes) === 1
+                ? $this->resolverPorToken($partes[1]) : null;
         }
 
         // 2. Tenta Sessão Web
-        if ($this->sessao->tem('usuario_autenticado')) {
+        if ((session_status() === PHP_SESSION_ACTIVE || isset($_COOKIE[session_name()]))
+            && $this->sessao->iniciar() && $this->sessao->tem('usuario_autenticado')) {
             return (array) $this->sessao->obter('usuario_autenticado');
         }
 
@@ -141,13 +154,16 @@ class ServicoAutenticador
     {
         // Tenta decodificar como JWT
         $payloadJwt = $this->jwt->validar($token);
-        if ($payloadJwt && isset($payloadJwt['sub'])) {
+        if (isset($payloadJwt['sub'], $payloadJwt['tenant_id'])
+            && is_int($payloadJwt['sub']) && is_int($payloadJwt['tenant_id'])
+            && $payloadJwt['sub'] > 0 && $payloadJwt['tenant_id'] > 0) {
             return [
                 'id' => (int) $payloadJwt['sub'],
-                'id_tenant' => (int) ($payloadJwt['tenant_id'] ?? 1),
+                'id_tenant' => $payloadJwt['tenant_id'],
                 'email' => $payloadJwt['email'] ?? '',
                 'nome' => $payloadJwt['nome'] ?? '',
                 'tipo_auth' => 'jwt',
+                'hash_jwt' => hash('sha256', $token),
             ];
         }
 
@@ -159,6 +175,8 @@ class ServicoAutenticador
                 'id' => (int) $pat['id_usuario'],
                 'id_tenant' => (int) $pat['id_tenant'],
                 'tipo_auth' => 'pat',
+                'id_token' => (int) ($pat['id'] ?? 0),
+                'escopos' => array_values(array_filter(explode(',', (string) ($pat['escopos'] ?? '')))),
                 'nome_token' => $pat['nome_token'],
             ];
         }
@@ -169,13 +187,15 @@ class ServicoAutenticador
     /**
      * Emite um Personal Access Token (PAT) opaco de 64 caracteres.
      */
-    public function gerarPersonalAccessToken(int $idUsuario, string $nomeToken, ?int $diasValidade = 30, int $idTenant = 1): array
+    public function gerarPersonalAccessToken(int $idUsuario, string $nomeToken, ?int $diasValidade = 30, int $idTenant = 1, array $escopos = []): array
     {
         $tokenBruto = 'ne4x_pat_' . bin2hex(random_bytes(24));
         $hashToken = hash('sha256', $tokenBruto);
         $expiracao = $diasValidade !== null ? date('Y-m-d H:i:s', time() + ($diasValidade * 86400)) : null;
 
-        $this->repositorio->criarTokenAcesso($idUsuario, $nomeToken, $hashToken, '*', $expiracao, $idTenant);
+        if (!$this->repositorio->criarTokenAcesso($idUsuario, $nomeToken, $hashToken, implode(',', $escopos), $expiracao, $idTenant)) {
+            throw new \RuntimeException('Não foi possível registrar o token.');
+        }
 
         return [
             'token_bruto' => $tokenBruto,

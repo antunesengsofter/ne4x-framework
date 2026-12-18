@@ -107,7 +107,7 @@ class ControladorCms
         }
 
         $artigo = $this->repositorioArtigos->obterPorSlug($slug, $tenantId);
-        if ($artigo === null) {
+        if ($artigo === null || !$artigo->estaPublicado()) {
             return Resposta::html('<h1>Artigo não encontrado</h1><p><a href="/blog">&larr; Voltar ao Blog</a></p>', 404);
         }
 
@@ -124,9 +124,6 @@ class ControladorCms
         return Resposta::html($html);
     }
 
-    /**
-     * Painel de Gestão Editorial de Artigos (GET /admin/blog).
-     */
     public function adminListar(Requisicao $requisicao): Resposta
     {
         $tenantId = ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo()->id : 1;
@@ -206,9 +203,6 @@ class ControladorCms
         return Resposta::html($html);
     }
 
-    /**
-     * Processa a gravação de artigo via formulário POST (POST /admin/blog/salvar).
-     */
     public function adminSalvar(Requisicao $requisicao): Resposta
     {
         $tenantId = ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo()->id : 1;
@@ -218,7 +212,7 @@ class ControladorCms
         $tempoLeitura = $this->renderizadorGutenberg->calcularTempoLeitura($conteudo);
 
         $dadosParaSalvar = [
-            'id' => !empty($dadosPost['id']) ? (int) $dadosPost['id'] : null,
+            'id' => filter_var($dadosPost['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null,
             'categoria_id' => (int) ($dadosPost['categoria_id'] ?? 1),
             'titulo' => (string) ($dadosPost['titulo'] ?? ''),
             'slug' => (string) ($dadosPost['slug'] ?? ''),
@@ -230,16 +224,19 @@ class ControladorCms
             'status' => (string) ($dadosPost['status'] ?? 'rascunho'),
         ];
 
-        $this->repositorioArtigos->salvar($dadosParaSalvar, $tenantId);
+        if (ContextoTenant::temTenantAtivo()) {
+            $permissoes = ContextoTenant::obterAtivo()->metadados['permissoes'] ?? [];
+            $somenteRascunho = !in_array('cms.artigos.publicar', $permissoes, true);
+            if ($this->repositorioArtigos->salvar($dadosParaSalvar, $tenantId, $somenteRascunho) === 0) {
+                return Resposta::html('Artigo indisponível para esta operação.', 404);
+            }
+        } else {
+            $this->repositorioArtigos->salvar($dadosParaSalvar, $tenantId);
+        }
 
         return Resposta::redirecionar('/admin/blog');
     }
 
-    /**
-     * Processa a exclusão lógica de artigo (POST /admin/blog/{id}/excluir).
-     *
-     * @param array<string, string> $params
-     */
     public function adminExcluir(Requisicao $requisicao, array $params = []): Resposta
     {
         $tenantId = ContextoTenant::temTenantAtivo() ? ContextoTenant::obterAtivo()->id : 1;

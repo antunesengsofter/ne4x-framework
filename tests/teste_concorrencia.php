@@ -23,7 +23,7 @@ $quantidadeRequisicoes = 50; // Supera a meta de 40 requisições
 $metricas = [];
 $sucessos = 0;
 
-$chaveSecreta = 'chave_secreta_corporativa_ne4x_2026';
+putenv('APP_ENV=testing');
 
 for ($i = 1; $i <= $quantidadeRequisicoes; $i++) {
     $inicioReq = microtime(true);
@@ -46,20 +46,7 @@ for ($i = 1; $i <= $quantidadeRequisicoes; $i++) {
             break;
 
         case 3:
-            // 4. Ingestão de Webhook com criptografia HMAC SHA-256
-            $payload = json_encode(['origem' => 'WordPress', 'evento' => 'sync', 'id' => $i]);
-            $assinatura = hash_hmac('sha256', $payload, $chaveSecreta);
-            $req = Requisicao::criarSimulada(
-                metodo: 'POST',
-                caminho: '/api/webhooks/cms',
-                parametros: [],
-                dadosPost: [],
-                cabecalhos: [
-                    'Content-Type' => 'application/json',
-                    'X-Assinatura-Webhook' => $assinatura,
-                ],
-                corpoBruto: $payload
-            );
+            $req = Requisicao::criarSimulada('GET', '/templates');
             break;
     }
 

@@ -61,12 +61,13 @@ class RepositorioFilaTarefas
     {
         try {
             $pdo = $this->conexaoBanco->obterPdo();
-            $filtroTenant = $idTenant !== null ? ' AND id_tenant = :id_tenant' : '';
+            $filtroTenant = $idTenant !== null ? ' AND f.id_tenant = :id_tenant' : '';
 
-            // Tenta bloqueio atômico de linha
-            $sqlBusca = "SELECT id FROM fila_tarefas 
-                         WHERE status = 'pendente' AND canal = :canal AND executar_apos <= NOW() {$filtroTenant}
-                         ORDER BY id ASC LIMIT 1";
+            $sqlBusca = "SELECT f.id FROM fila_tarefas f
+                         JOIN saas_tenants t ON t.id = f.id_tenant AND t.status = 'ativo'
+                         JOIN saas_planos p ON p.id = t.plano_id
+                         WHERE f.status = 'pendente' AND f.canal = :canal AND f.executar_apos <= NOW() {$filtroTenant}
+                         ORDER BY f.id ASC LIMIT 1";
 
             $stmtBusca = $pdo->prepare($sqlBusca);
             $stmtBusca->bindValue(':canal', $canal, PDO::PARAM_STR);
@@ -81,9 +82,11 @@ class RepositorioFilaTarefas
             }
 
             // Atualização atômica para garantir posse única da tarefa
-            $sqlReserva = "UPDATE fila_tarefas 
-                           SET status = 'processando', iniciado_em = NOW(), tentativas = tentativas + 1 
-                           WHERE id = :id AND status = 'pendente'";
+            $sqlReserva = "UPDATE fila_tarefas f
+                           JOIN saas_tenants t ON t.id = f.id_tenant AND t.status = 'ativo'
+                           JOIN saas_planos p ON p.id = t.plano_id
+                           SET f.status = 'processando', f.iniciado_em = NOW(), f.tentativas = f.tentativas + 1
+                           WHERE f.id = :id AND f.status = 'pendente'";
             $stmtReserva = $pdo->prepare($sqlReserva);
             $stmtReserva->bindValue(':id', (int) $idCandidato, PDO::PARAM_INT);
             $stmtReserva->execute();
@@ -104,6 +107,14 @@ class RepositorioFilaTarefas
             RegistradorHistoricoSistema::registrarExcecao('DADOS', $e, ['acao' => 'reservarProximaTarefa']);
             return null;
         }
+    }
+
+    public function devolverReserva(int $idTarefa): void
+    {
+        $stmt = $this->conexaoBanco->obterPdo()->prepare("UPDATE fila_tarefas
+            SET status = 'pendente', iniciado_em = NULL, tentativas = tentativas - 1
+            WHERE id = :id AND status = 'processando' AND tentativas > 0");
+        $stmt->execute(['id' => $idTarefa]);
     }
 
     public function concluirTarefa(int $idTarefa): bool

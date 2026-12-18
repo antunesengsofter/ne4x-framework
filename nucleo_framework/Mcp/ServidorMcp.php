@@ -24,6 +24,7 @@ class ServidorMcp
     private int $tenantId;
     /** @var array<int, string>|null */
     private ?array $modulosPermitidos;
+    private ?array $ferramentasPermitidas = null;
     private bool $inicializado = false;
     private string $nomeServidor = 'ne4x-framework-mcp';
     private string $versaoServidor = '1.0.0';
@@ -63,6 +64,25 @@ class ServidorMcp
         }
 
         CatalogoMcpCorporativo::configurarCatalogoPadrao($this);
+    }
+
+    public function restringirLeitura(array $modulos): void
+    {
+        $this->modulosPermitidos = $modulos;
+        $this->ferramentasPermitidas = [];
+        if (in_array('erp', $modulos, true)) {
+            $this->ferramentasPermitidas = ['erp_consultar_produto_sku', 'erp_resumo_financeiro_estoque'];
+        }
+        if (in_array('crm', $modulos, true)) {
+            $this->ferramentasPermitidas[] = 'crm_consultar_assinatura';
+        }
+        foreach (array_keys($this->catalogoRecursos) as $uri) {
+            $modulo = explode('/', substr($uri, strlen('ne4x://')), 2)[0];
+            if ($modulo !== 'saas' && !in_array($modulo, $modulos, true)) {
+                unset($this->catalogoRecursos[$uri]);
+            }
+        }
+        $this->catalogoPrompts = [];
     }
 
     public function definirTenantId(int $tenantId): self
@@ -135,10 +155,11 @@ class ServidorMcp
 
         $metodo = (string) $requisicao['method'];
         $params = is_array($requisicao['params'] ?? null) ? $requisicao['params'] : [];
-
-        if (isset($params['_meta']['tenant_id']) && is_numeric($params['_meta']['tenant_id'])) {
-            $this->tenantId = max(1, (int) $params['_meta']['tenant_id']);
+        if ($this->ferramentasPermitidas !== null && $metodo === 'tools/call'
+            && !in_array($params['name'] ?? null, $this->ferramentasPermitidas, true)) {
+            return $isNotificacao ? null : ProtocoloMcp::criarRespostaErro($id, -32003, 'Operação não autorizada.');
         }
+
 
         try {
             return match ($metodo) {
@@ -146,8 +167,9 @@ class ServidorMcp
                 'notifications/initialized', 'initialized' => $this->executarInitialized($id, $isNotificacao),
                 'notifications/cancelled' => null,
                 'ping' => ProtocoloMcp::criarRespostaSucesso($id, []),
-                'roots/list' => $this->executarListarRoots($id),
-                'tools/list' => ProtocoloMcp::criarRespostaSucesso($id, ['tools' => $this->registroFerramentas->exportarSchemaMcp($this->modulosPermitidos)]),
+                'roots/list' => $this->ferramentasPermitidas === null ? $this->executarListarRoots($id)
+                    : ProtocoloMcp::criarRespostaSucesso($id, ['roots' => []]),
+                'tools/list' => ProtocoloMcp::criarRespostaSucesso($id, ['tools' => $this->listarFerramentas()]),
                 'tools/call' => DespachanteProtocoloMcp::executarChamadaFerramenta($id, $params, $this->registroFerramentas, $this->tenantId, $this->modulosPermitidos),
                 'resources/list' => DespachanteProtocoloMcp::listarRecursos($id, $this->catalogoRecursos),
                 'resources/read' => DespachanteProtocoloMcp::lerRecurso($id, $params, $this->catalogoRecursos, $this->tenantId),
@@ -166,6 +188,14 @@ class ServidorMcp
     }
 
     /** @return array<string, mixed> */
+    private function listarFerramentas(): array
+    {
+        $catalogo = $this->registroFerramentas->exportarSchemaMcp($this->modulosPermitidos);
+        return $this->ferramentasPermitidas === null ? $catalogo : array_values(array_filter(
+            $catalogo, fn (array $item): bool => in_array($item['name'], $this->ferramentasPermitidas, true)
+        ));
+    }
+
     private function executarInitialize(int|string|null $id): array
     {
         return ProtocoloMcp::criarRespostaSucesso($id, [

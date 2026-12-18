@@ -1,0 +1,10 @@
+{
+  "name": "ne4x-framework",
+  "private": true,
+  "scripts": {
+    "lint": "node bin/qualidade.mjs lint",
+    "typecheck": "node bin/qualidade.mjs typecheck",
+    "test": "node bin/qualidade.mjs test",
+    "build": "node bin/qualidade.mjs build"
+  }
+}

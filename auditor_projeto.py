@@ -27,7 +27,8 @@ EXTENSOES_MONITORADAS = {
 
 PASTAS_IGNORADAS = {
     ".git", "node_modules", ".venv", "venv", "env", "__pycache__",
-    "vendor", "dist", "build", ".next", "origem", ".gemini", ".agents",
+    "vendor", "dist", "build", ".next", "origem", "exemplo", ".gemini", ".agents",
+    ".aiox-core", ".antigravity", ".claude", ".codex", ".cursor", ".github", ".kimi",
     "Cache", "scratch", PASTA_DE_BACKUPS
 }
 
@@ -54,7 +55,9 @@ def criar_ponto_de_restauracao(diretorio_raiz: Path) -> Path:
             for raiz_atual, subpastas, arquivos in os.walk(diretorio_raiz):
                 subpastas[:] = [p for p in subpastas if p not in PASTAS_IGNORADAS]
                 for nome_arquivo in arquivos:
-                    if nome_arquivo == ARQUIVO_DE_LOG:
+                    if nome_arquivo == ARQUIVO_DE_LOG or nome_arquivo == ".env" or (
+                        nome_arquivo.startswith(".env.") and nome_arquivo != ".env.example"
+                    ):
                         continue
                     caminho_completo = Path(raiz_atual) / nome_arquivo
                     caminho_relativo = caminho_completo.relative_to(diretorio_raiz)
@@ -98,6 +101,8 @@ def auditar_estrutura_projeto(diretorio_raiz: Path) -> int:
         subpastas[:] = [p for p in subpastas if p not in PASTAS_IGNORADAS]
         for nome_arquivo in arquivos:
             caminho_completo = Path(raiz_atual) / nome_arquivo
+            if nome_arquivo in {"cache_ferramentas_ia.php", "cache_modelos_ia.php"}:
+                continue
             if caminho_completo.suffix in EXTENSOES_MONITORADAS:
                 total_arquivos_auditados += 1
                 total_linhas = contar_linhas_arquivo(caminho_completo)

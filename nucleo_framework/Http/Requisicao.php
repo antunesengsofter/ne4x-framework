@@ -34,7 +34,7 @@ class Requisicao
         $caminho = parse_url($uriCompleta, PHP_URL_PATH) ?: '/';
 
         // Remoção de prefixos de subpastas comuns em hospedagem compartilhada (ex: /api_app)
-        $caminho = preg_replace('#^/api_app#', '', $caminho) ?: '/';
+        $caminho = preg_replace('#^/api_app(?=/|$)#', '', $caminho) ?: '/';
         if ($caminho === '') {
             $caminho = '/';
         }

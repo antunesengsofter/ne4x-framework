@@ -9,6 +9,8 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'nucleo_framework' . DIRECTORY_SEPARATOR . 'inicializador.php';
 
 use Dados\RepositorioSeguranca;
+use Nucleo\Armazenamento\Cache\DriverArquivoCache;
+use Nucleo\Armazenamento\Cache\GerenciadorCache;
 use Nucleo\Http\Requisicao;
 use Nucleo\Seguranca\ControleAcessoRbac;
 use Nucleo\Seguranca\GeradorJwtNativo;
@@ -70,7 +72,9 @@ $uriQrCode = $totp->gerarUriQrCode('Ne4x Corp', 'usuario@empresa.com', $novoSegr
 assert(str_starts_with($uriQrCode, 'otpauth://totp/'), "URI para app autenticador deve seguir RFC");
 
 // 3. Validação do Limitador de Taxa (Anti-Brute Force)
-$limitador = new LimitadorRequisicoes();
+$diretorioCache = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ne4x-login-teste-' . bin2hex(random_bytes(8));
+$driverCache = new DriverArquivoCache($diretorioCache);
+$limitador = new LimitadorRequisicoes(new GerenciadorCache($driverCache));
 $identificadorTeste = 'usuario_teste_ip_127_0_0_1';
 $limitador->limparTentativas($identificadorTeste);
 
@@ -146,7 +150,7 @@ assert($resultadoSem2Fa['sucesso'] === false && !empty($resultadoSem2Fa['requer_
 
 // Tentativa com código 2FA válido
 $codigoValido = $totp->calcularCodigo('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
-$resultadoCom2Fa = $autenticador->autenticar('teste@empresa.com', 'SenhaSegura123!', $codigoValido, 1);
+$resultadoCom2Fa = $autenticador->autenticar('teste@empresa.com', 'SenhaSegura123!', $codigoValido, 1, false);
 assert($resultadoCom2Fa['sucesso'] === true, "Autenticação com 2FA válido deve passar");
 assert(!empty($resultadoCom2Fa['token_jwt']), "JWT deve ser emitido no login bem-sucedido");
 
@@ -164,6 +168,8 @@ $reqComPat = Requisicao::criarSimulada('GET', '/api/auth/perfil', [], [], [
 $usuarioResolvidoPat = $autenticador->resolverUsuarioRequisicao($reqComPat);
 assert($usuarioResolvidoPat !== null && $usuarioResolvidoPat['id'] === 100, "Usuário deve ser resolvido via PAT");
 
+$driverCache->limpar();
+rmdir($diretorioCache);
 $tempoTotalMs = (microtime(true) - $inicioGeral) * 1000;
 $memoriaRamMb = memory_get_usage(true) / 1024 / 1024;
 assert($memoriaRamMb < 4.0, "Consumo de memória excedeu teto de 4 MB");

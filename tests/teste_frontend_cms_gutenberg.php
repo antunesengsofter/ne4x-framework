@@ -168,6 +168,12 @@ echo "\n3. Testando Controladores e Rotas do Frontend, CMS e Templates...\n";
 $roteador = new Roteador();
 $registradorRotas = require dirname(__DIR__) . DIRECTORY_SEPARATOR . 'nucleo_framework' . DIRECTORY_SEPARATOR . 'Configuracao' . DIRECTORY_SEPARATOR . 'rotas.php';
 $registradorRotas($roteador);
+$autorizador = new \Backend\Middlewares\AutorizarRota(
+    static fn (): array => ['id' => 1, 'id_tenant' => 1, 'tipo_auth' => 'jwt'],
+    static fn (): array => ['slug' => 'acme', 'razao_social' => 'Acme Corporation', 'plano_id' => 1,
+        'modulos' => ['cms'], 'permissoes' => ['cms.artigos.visualizar', 'cms.artigos.criar']]
+);
+$kernelAutorizado = new \Nucleo\Http\NucleoHttp(autorizador: $autorizador);
 
 // 3.1 Rota GET / (Site Oficial do Framework)
 $reqHome = new Requisicao('GET', '/');
@@ -177,7 +183,7 @@ asserir(str_contains($resHome->conteudo, 'ne4x-framework') && str_contains($resH
 
 // 3.2 Rota GET /painel (Dashboard Corporativo)
 $reqPainel = new Requisicao('GET', '/painel');
-$resPainel = $roteador->despachar($reqPainel);
+$resPainel = $kernelAutorizado->lidar($reqPainel);
 asserir($resPainel instanceof Resposta && $resPainel->status === 200, 'GET /painel (Dashboard) retornou HTTP 200');
 
 // 3.3 Rota GET /templates (Galeria de Templates)
@@ -199,28 +205,28 @@ asserir(str_contains($resMod2->conteudo, 'Professor Bob') || str_contains($resMo
 
 // 3.5 Rota GET /site (CMS Site)
 $reqSiteCms = new Requisicao('GET', '/site');
-$resSiteCms = $roteador->despachar($reqSiteCms);
+$resSiteCms = $kernelAutorizado->lidar($reqSiteCms);
 asserir($resSiteCms instanceof Resposta && $resSiteCms->status === 200, 'GET /site (CMS Público) retornou HTTP 200');
 
 // 3.6 Rota GET /blog (Catálogo do Blog)
 $reqBlog = new Requisicao('GET', '/blog');
-$resBlog = $roteador->despachar($reqBlog);
+$resBlog = $kernelAutorizado->lidar($reqBlog);
 asserir($resBlog instanceof Resposta && $resBlog->status === 200, 'GET /blog (Catálogo) retornou HTTP 200');
 asserir(str_contains($resBlog->conteudo, 'blog-artigo-card') || str_contains($resBlog->conteudo, 'Blog'), 'Página do blog possui estrutura de listagem');
 
 // 3.7 Rota GET /blog/mcp-gateways-ia-conectando-agentes (Artigo com Gutenberg)
 $reqArtigoSlug = new Requisicao('GET', '/blog/mcp-gateways-ia-conectando-agentes');
-$resArtigoSlug = $roteador->despachar($reqArtigoSlug);
+$resArtigoSlug = $kernelAutorizado->lidar($reqArtigoSlug);
 asserir($resArtigoSlug instanceof Resposta && $resArtigoSlug->status === 200, 'GET /blog/{slug} retornou HTTP 200 para post existente');
 asserir(str_contains($resArtigoSlug->conteudo, 'wp-block-heading') || str_contains($resArtigoSlug->conteudo, 'artigo-topo') || str_contains($resArtigoSlug->conteudo, 'gutenberg-corpo'), 'Artigo renderizado com container Gutenberg');
 
 // 3.8 Rotas do Admin do Blog (/admin/blog e /admin/blog/criar)
 $reqAdminBlog = new Requisicao('GET', '/admin/blog');
-$resAdminBlog = $roteador->despachar($reqAdminBlog);
+$resAdminBlog = $kernelAutorizado->lidar($reqAdminBlog);
 asserir($resAdminBlog instanceof Resposta && $resAdminBlog->status === 200, 'GET /admin/blog retornou HTTP 200');
 
 $reqAdminCriar = new Requisicao('GET', '/admin/blog/criar');
-$resAdminCriar = $roteador->despachar($reqAdminCriar);
+$resAdminCriar = $kernelAutorizado->lidar($reqAdminCriar);
 asserir($resAdminCriar instanceof Resposta && $resAdminCriar->status === 200, 'GET /admin/blog/criar retornou HTTP 200 com Editor Gutenberg');
 asserir(str_contains($resAdminCriar->conteudo, 'editorGutenbergApp'), 'Editor interativo Alpine.js inicializado na visão');
 

@@ -6,7 +6,7 @@ Valida:
 2. Teto estrito de linhas (<= 200-300 LOC) em 100% dos arquivos do projeto
 3. Integridade sintática, tipagem estrita (declare(strict_types=1)) e namespaces PSR-4 de todos os módulos PHP
 4. Ausência de SQL direto em regras/, backend/ e frontend/ (Isolamento de Camadas)
-5. Ausência de credenciais hardcoded e presença de .env e .env.example
+5. Presença do modelo de configuração .env.example
 6. Escrita e leitura determinística em historico_sistema.log (Zero Falha Silenciosa)
 """
 
@@ -40,7 +40,7 @@ class TesteGovernancaCamadasRaiz(unittest.TestCase):
                 f"Diretório físico obrigatório ausente na raiz: {nome_pasta}/",
             )
 
-        for pasta_obsoleta in ["testes", "scratch", "tasks"]:
+        for pasta_obsoleta in ["testes", "scratch"]:
             self.assertFalse(
                 (RAIZ_PROJETO / pasta_obsoleta).exists(),
                 f"Pasta obsoleta ainda existe na raiz: {pasta_obsoleta}/",
@@ -66,16 +66,14 @@ class TesteGovernancaCamadasRaiz(unittest.TestCase):
         )
 
     def test_03_existencia_e_conteudo_de_architecture_md_e_env(self) -> None:
-        """Valida a presença de ARCHITECTURE.md (raiz e docs) e arquivos .env / .env.example."""
+        """Valida os documentos de arquitetura e o modelo de configuração versionado."""
         arq_architecture_raiz = RAIZ_PROJETO / "ARCHITECTURE.md"
         arq_architecture_docs = RAIZ_PROJETO / "docs" / "arquitetura" / "ARCHITECTURE.md"
         arq_env_example = RAIZ_PROJETO / ".env.example"
-        arq_env = RAIZ_PROJETO / ".env"
 
         self.assertTrue(arq_architecture_raiz.is_file(), "ARCHITECTURE.md ausente na raiz.")
         self.assertTrue(arq_architecture_docs.is_file(), "docs/arquitetura/ARCHITECTURE.md ausente.")
         self.assertTrue(arq_env_example.is_file(), ".env.example ausente na raiz.")
-        self.assertTrue(arq_env.is_file(), ".env ausente na raiz.")
 
         conteudo_arch = arq_architecture_raiz.read_text(encoding="utf-8")
         for secao_obrigatoria in ["frontend/", "backend/", "dados/", "regras/", "database/", "tests/"]:

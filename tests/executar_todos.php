@@ -29,6 +29,7 @@ $suitesDeTeste = [
     '18. CRM: Gestão de Assinaturas Recorrentes & PIX' => 'teste_crud_assinaturas.php',
     '19. Integração MCP Multi-Harness (Claude, Gemini, Antigravity)' => 'teste_mcp_harness_integration.php',
     '20. Gateway IA Multi-Provedor & Auto-Discovery de Modelos' => 'teste_gateway_modelos_ia.php',
+    '22. Autorização central de rotas' => 'teste_autorizacao_rotas.php',
     '21. Frontend Oficial, CMS com Gutenberg & Templates de Desenvolvedor' => 'teste_frontend_cms_gutenberg.php',
 ];
 
@@ -41,7 +42,7 @@ $binarioPhp = defined('PHP_BINARY') && PHP_BINARY !== '' ? escapeshellarg(PHP_BI
 
 foreach ($suitesDeTeste as $rotuloSuite => $arquivoSuite) {
     echo "▶ Executando: {$rotuloSuite} ({$arquivoSuite})...\n";
-    $comandoExecucao = $binarioPhp . ' ' . escapeshellarg(__DIR__ . DIRECTORY_SEPARATOR . $arquivoSuite);
+    $comandoExecucao = $binarioPhp . ' -d zend.assertions=1 -d assert.exception=1 ' . escapeshellarg(__DIR__ . DIRECTORY_SEPARATOR . $arquivoSuite);
 
     $linhasSaida = [];
     $codigoRetorno = 0;
@@ -66,7 +67,7 @@ echo str_repeat('=', 70) . "\n";
 
 if ($totalFalhas === 0) {
     echo sprintf("🎉 TODAS AS %d SUÍTES PASSARAM COM 100%% DE SUCESSO! (Tempo Total: %.2f ms)\n", count($suitesDeTeste), $tempoTotalMs);
-    echo "Ambiente pronto para produção em cPanel / LiteSpeed / CloudLinux.\n";
+    echo "Suíte executada no ambiente de teste.\n";
     exit(0);
 }
 

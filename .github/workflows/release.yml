@@ -27,55 +27,40 @@ on:
         type: boolean
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   testar:
-    name: Quality Gate - PHP ${{ matrix.php-version }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        php-version: [ '8.2', '8.3' ]
-
-    steps:
-      - name: Checkout do Código
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Configurar PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php-version }}
-          extensions: mbstring, pdo, pdo_mysql, curl, json
-          coverage: none
-
-      - name: Executar Suíte de Testes (14 Grupos)
-        run: php tests/executar_todos.php
+    uses: ./.github/workflows/ci-cd.yml
 
   publicar:
     name: Publicar Release Oficial
     needs: testar
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout Completo com Histórico de Tags
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Determinar e Garantir Tag da Release
         id: definir_tag
         shell: bash
+        env:
+          INPUT_VERSAO: ${{ inputs.versao }}
+          INPUT_INCREMENTO: ${{ inputs.tipo_incremento }}
         run: |
           set -e
           
-          if [ "${{ github.event_name }}" = "push" ]; then
-            TAG="${{ github.ref_name }}"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            TAG="$GITHUB_REF_NAME"
             echo "Disparo por push de tag detectado: $TAG"
           else
-            INPUT_VER="${{ github.event.inputs.versao }}"
+            INPUT_VER="$INPUT_VERSAO"
             if [ -n "$INPUT_VER" ]; then
               # Normalizar para sempre iniciar com 'v'
               if [[ "$INPUT_VER" != v* ]]; then
@@ -96,7 +81,7 @@ jobs:
               MINOR="${PARTES[1]:-2}"
               PATCH="${PARTES[2]:-0}"
               
-              TIPO="${{ github.event.inputs.tipo_incremento }}"
+              TIPO="$INPUT_INCREMENTO"
               case "$TIPO" in
                 major)
                   MAJOR=$((MAJOR + 1))
@@ -115,18 +100,23 @@ jobs:
               TAG="v${MAJOR}.${MINOR}.${PATCH}"
               echo "Nova versão calculada por incremento ($TIPO): $TAG"
             fi
-            
-            # Configurar bot do Git e criar a tag caso ela ainda não exista
+          fi
+
+          git check-ref-format "refs/tags/$TAG"
+          REVISAO=$(git rev-parse HEAD)
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            if [ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$REVISAO" ]; then
+              echo "A tag $TAG aponta para uma revisão diferente da validada." >&2
+              exit 1
+            fi
+          elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            
-            if ! git rev-parse "$TAG" >/dev/null 2>&1; then
-              echo "Criando e enviando nova tag $TAG para o repositório remoto..."
-              git tag -a "$TAG" -m "Release $TAG"
-              git push origin "$TAG"
-            else
-              echo "A tag $TAG já existe localmente ou no remoto."
-            fi
+            git tag -a "$TAG" "$REVISAO" -m "Release $TAG"
+            git push origin "refs/tags/$TAG"
+          else
+            echo "A tag de disparo $TAG não foi encontrada." >&2
+            exit 1
           fi
           
           echo "tag=$TAG" >> $GITHUB_OUTPUT

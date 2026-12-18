@@ -149,7 +149,6 @@ $executor->processarProxima('padrao');
 assert($repoMock->tabela[$idFalha]['status'] === 'falhou', "Segunda falha deve marcar como 'falhou'");
 
 // 6. Validação do Gatilho HTTP (Web-Cron para cPanel)
-$_ENV['CRON_SECRET_TOKEN'] = 'token_segredo_cron_teste_123';
 $gatilhoHttp = new GatilhoFilaHttp($executor);
 
 // 6.1 Acesso negado sem token
@@ -158,9 +157,13 @@ $resSemToken = $gatilhoHttp->processar($reqSemToken);
 assert($resSemToken->status === 403, "Sem token deve retornar 403 Proibido");
 
 // 6.2 Acesso autorizado com token
-$reqComToken = Requisicao::criarSimulada('GET', '/api/filas/processar', ['token' => 'token_segredo_cron_teste_123']);
+\Nucleo\Modulos\Saas\ContextoTenant::definirAtivo(new \Nucleo\Modulos\Saas\ContextoTenant(
+    1, 'acme', 'Acme', metadados: ['integracao' => 'filas.processar']
+));
+$reqComToken = Requisicao::criarSimulada('POST', '/api/filas/processar');
 $resComToken = $gatilhoHttp->processar($reqComToken);
 assert($resComToken->status === 200, "Com token válido deve retornar 200 OK");
+\Nucleo\Modulos\Saas\ContextoTenant::limpar();
 $jsonRetorno = json_decode($resComToken->conteudo, true);
 assert($jsonRetorno['status'] === 'sucesso', "Corpo JSON deve indicar status de sucesso");
 
