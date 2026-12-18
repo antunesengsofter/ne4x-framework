@@ -3,6 +3,8 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
 ## [Não lançado]
+
+## [1.3.0] - 2026-12-18
 ### Adicionado
 - Acesso centralizado por empresa: middlewares, controladores e repositórios SaaS (credenciais, domínios, auditoria, consumo de IA, conversas privadas) — ver [ADR 0005](docs/decisions/0005-acesso-centralizado-por-empresa.md).
 - Migrações SQL 006–020 (catálogo de acesso, domínios, credenciais de integração, auditoria, consumo mensal de IA, integridade de vínculos, índices do CMS).
